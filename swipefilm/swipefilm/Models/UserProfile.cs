@@ -27,6 +27,13 @@
         public float PreferredRuntimeMax { get; set; } = 180;
         public float IndieVsBlockbuster { get; set; } = 0.5f; // 0=indie, 1=blockbuster
         public int TotalSignals { get; set; } = 0;
+
+        /// <summary>Profil court terme (~45 derniers jours) : dimension → poids. Voir TasteDecay.</summary>
+        public Dictionary<string, Dictionary<string, float>> ShortTermWeights { get; set; } = [];
+
+        /// <summary>Part du long terme dans le score (0-1), ajustée selon l'écart entre les deux profils.</summary>
+        public float RecencyAlpha { get; set; } = 0.85f;
+
         public DateTime UpdatedAt { get; set; }
 
         // Navigation

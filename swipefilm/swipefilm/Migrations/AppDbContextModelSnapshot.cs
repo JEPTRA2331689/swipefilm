@@ -969,8 +969,15 @@ namespace swipefilm.Migrations
                     b.Property<float>("PreferredRuntimeMax")
                         .HasColumnType("real");
 
+                    b.Property<float>("RecencyAlpha")
+                        .HasColumnType("real");
+
                     b.Property<float>("RepeatViewRate")
                         .HasColumnType("real");
+
+                    b.Property<Dictionary<string, Dictionary<string, float>>>("ShortTermWeights")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
 
                     b.Property<int>("TotalSignals")
                         .HasColumnType("integer");
@@ -1074,6 +1081,13 @@ namespace swipefilm.Migrations
                         .HasColumnType("jsonb");
 
                     b.Property<Dictionary<string, float>>("PreferredDecadeWeights")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<float>("RecencyAlpha")
+                        .HasColumnType("real");
+
+                    b.Property<Dictionary<string, Dictionary<string, float>>>("ShortTermWeights")
                         .IsRequired()
                         .HasColumnType("jsonb");
 

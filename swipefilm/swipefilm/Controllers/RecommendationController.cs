@@ -47,6 +47,7 @@ namespace swipefilm.Controllers
             var profile = section switch
             {
                 "for_you" => SectionProfile.ForYou,
+                "right_now" => SectionProfile.RightNow,
                 "daily_discovery" => SectionProfile.DailyDiscovery,
                 "because_you_liked" => basedOnMovieId.HasValue
                                         ? SectionProfile.BecauseYouLiked(basedOnMovieId.Value)
@@ -136,6 +137,7 @@ namespace swipefilm.Controllers
             var resolved = baseId switch
             {
                 "for_you" => SectionProfile.ForYou,
+                "right_now" => SectionProfile.RightNow,
                 "hidden_gems" => SectionProfile.HiddenGemsList,
                 "surprise_me" => SectionProfile.SurpriseMe,
                 "recent_releases" => SectionProfile.RecentReleases,
@@ -143,7 +145,7 @@ namespace swipefilm.Controllers
                 "weekly_discovery" => SectionProfile.WeeklyDiscovery,
                 "favorite_actors" => SectionProfile.FavoriteActors,
                 "favorite_directors" => SectionProfile.FavoriteDirectors,
-                "seasonal" => SectionProfile.Seasonal() ?? SectionProfile.ForYou,
+                "seasonal" => SectionProfile.Seasonal(forSeries: isSeries) ?? SectionProfile.ForYou,
                 _ => SectionProfile.ForYou,
             };
 

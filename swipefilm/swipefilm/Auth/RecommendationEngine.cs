@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using swipefilm.Auth.swipefilm.Services;
 using swipefilm.Data;
@@ -499,6 +501,17 @@ namespace swipefilm.Auth
                 new() { Profile = SectionProfile.SurpriseMe with { Id = "surprise_me_series", Title = "Séries — surprise-moi" }, IsSeries = true },
             };
 
+            // Seulement si le court terme a assez de signaux et s'écarte du long terme :
+            // sinon la rangée dupliquerait « Pour vous ».
+            if (userProfile.ShortTermWeights.Count > 0 && userProfile.RecencyAlpha < 0.85f)
+                descriptors.Add(new() { Profile = SectionProfile.RightNow });
+            if (seriesProfile.ShortTermWeights.Count > 0 && seriesProfile.RecencyAlpha < 0.85f)
+                descriptors.Add(new()
+                {
+                    Profile = SectionProfile.RightNow with { Id = "right_now_series", Title = "Séries — en ce moment pour vous" },
+                    IsSeries = true
+                });
+
             if (userProfile.ActorWeights.Any())
                 descriptors.Add(new() { Profile = SectionProfile.FavoriteActors });
 
@@ -568,11 +581,11 @@ namespace swipefilm.Auth
                     IsSeries = true
                 });
 
-            var seasonalSeries = SectionProfile.Seasonal();
+            var seasonalSeries = SectionProfile.Seasonal(forSeries: true);
             if (seasonalSeries is not null)
                 descriptors.Add(new()
                 {
-                    Profile = seasonalSeries with { Id = "seasonal_series", Title = $"{seasonalSeries.Title} (séries)" },
+                    Profile = seasonalSeries,
                     UseCache = true,
                     IsSeries = true
                 });
@@ -903,14 +916,12 @@ namespace swipefilm.Auth
 
             foreach (var swipe in swipes.Where(s => s.Movie != null))
             {
-                float signal = swipe.Direction == SwipeDirection.Right
-                    ? swipe.DurationMs < 1500 ? 0.4f : 0.3f
-                    : swipe.DurationMs < 1500 ? -0.2f : -0.12f;
+                float signal = SwipeSignal(swipe.Direction, swipe.DurationMs);
 
-                UpdateWeightsIncremental(swipe.Movie!.Genres, signal, movieProfile.GenreWeights, movieProfile.GenreCounts);
-                UpdateWeightsIncremental(swipe.Movie.Directors, signal, movieProfile.DirectorWeights, movieProfile.DirectorCounts);
-                UpdateWeightsIncremental(swipe.Movie.CastTop5, signal, movieProfile.ActorWeights, movieProfile.ActorCounts);
-                UpdateWeightsIncremental(swipe.Movie.Keywords, signal, movieProfile.KeywordWeights, movieProfile.KeywordCounts);
+                ApplySwipeWeights(swipe.Movie!.Genres, signal, movieProfile.GenreWeights, movieProfile.GenreCounts);
+                ApplySwipeWeights(swipe.Movie.Directors, signal, movieProfile.DirectorWeights, movieProfile.DirectorCounts);
+                ApplySwipeWeights(swipe.Movie.CastTop5, signal, movieProfile.ActorWeights, movieProfile.ActorCounts);
+                ApplySwipeWeights(swipe.Movie.Keywords, signal, movieProfile.KeywordWeights, movieProfile.KeywordCounts);
                 movieProfile.TotalSignals++;
             }
             movieProfile.GenreWeights = Normalize(movieProfile.GenreWeights, movieProfile.GenreCounts);
@@ -920,14 +931,12 @@ namespace swipefilm.Auth
 
             foreach (var swipe in swipes.Where(s => s.Series != null))
             {
-                float signal = swipe.Direction == SwipeDirection.Right
-                    ? swipe.DurationMs < 1500 ? 0.4f : 0.3f
-                    : swipe.DurationMs < 1500 ? -0.28f : -0.12f;
+                float signal = SwipeSignal(swipe.Direction, swipe.DurationMs);
 
-                UpdateWeightsIncremental(swipe.Series!.Genres, signal, seriesProfile.GenreWeights, seriesProfile.GenreCounts);
-                UpdateWeightsIncremental(swipe.Series.CreatedBy, signal, seriesProfile.CreatorWeights, seriesProfile.CreatorCounts);
-                UpdateWeightsIncremental(swipe.Series.CastTop5, signal, seriesProfile.ActorWeights, seriesProfile.ActorCounts);
-                UpdateWeightsIncremental(swipe.Series.Keywords, signal, seriesProfile.KeywordWeights, seriesProfile.KeywordCounts);
+                ApplySwipeWeights(swipe.Series!.Genres, signal, seriesProfile.GenreWeights, seriesProfile.GenreCounts);
+                ApplySwipeWeights(swipe.Series.CreatedBy, signal, seriesProfile.CreatorWeights, seriesProfile.CreatorCounts);
+                ApplySwipeWeights(swipe.Series.CastTop5, signal, seriesProfile.ActorWeights, seriesProfile.ActorCounts);
+                ApplySwipeWeights(swipe.Series.Keywords, signal, seriesProfile.KeywordWeights, seriesProfile.KeywordCounts);
                 seriesProfile.TotalSeriesSignals++;
             }
             seriesProfile.GenreWeights = Normalize(seriesProfile.GenreWeights, seriesProfile.GenreCounts);
@@ -1004,6 +1013,7 @@ namespace swipefilm.Auth
             SectionProfile section, HashSet<int> available,
             float globalMean)
         {
+            userProfile = Blended(userProfile, section.RecencyBias);
             float historyScore = ComputeHistoryScore(movie, userProfile);
             float genreScore = ComputeGenreScore(movie, userProfile);
             float actorScore = ComputeActorScore(movie, userProfile);
@@ -1110,7 +1120,7 @@ namespace swipefilm.Auth
 
         private float ComputeDirectorScore(Movie movie, UserProfile profile)
         {
-            if (!profile.DirectorWeights.Any() || !movie.Directors.Any()) return 0f;
+            if (!profile.DirectorWeights.Any() || !movie.Directors.Any()) return 0.5f;
             var raw = movie.Directors
                 .Select(d => profile.DirectorWeights.GetValueOrDefault(d, 0f)).Average();
             return (raw + 1f) / 2f;
@@ -1397,6 +1407,7 @@ namespace swipefilm.Auth
             Series series, UserSeriesProfile userProfile,
             SectionProfile section, HashSet<int> available, float globalMean)
         {
+            userProfile = Blended(userProfile, section.RecencyBias);
             float historyScore = ComputeSeriesHistoryScore(series, userProfile);
             float genreScore = ComputeSeriesGenreScore(series, userProfile);
             float actorScore = ComputeSeriesActorScore(series, userProfile);
@@ -1477,7 +1488,7 @@ namespace swipefilm.Auth
 
         private float ComputeSeriesCreatorScore(Series series, UserSeriesProfile profile)
         {
-            if (!profile.CreatorWeights.Any() || !series.CreatedBy.Any()) return 0f;
+            if (!profile.CreatorWeights.Any() || !series.CreatedBy.Any()) return 0.5f;
             var raw = series.CreatedBy.Select(c => profile.CreatorWeights.GetValueOrDefault(c, 0f)).Average();
             return (raw + 1f) / 2f;
         }
@@ -1700,14 +1711,38 @@ namespace swipefilm.Auth
             var movie = await db.Movies.FindAsync(movieId);
             if (movie is null) return;
 
-            float signal = direction == SwipeDirection.Right
-                ? durationMs < 1500 ? 0.4f : 0.3f
-                : durationMs < 1500 ? -0.28f : -0.12f;
+            float signal = SwipeSignal(direction, durationMs);
 
-            UpdateWeightsIncremental(movie.Genres, signal, profile.GenreWeights, profile.GenreCounts);
-            UpdateWeightsIncremental(movie.Directors, signal, profile.DirectorWeights, profile.DirectorCounts);
-            UpdateWeightsIncremental(movie.CastTop5, signal, profile.ActorWeights, profile.ActorCounts);
-            UpdateWeightsIncremental(movie.Keywords, signal, profile.KeywordWeights, profile.KeywordCounts);
+            ApplySwipeWeights(movie.Genres, signal, profile.GenreWeights, profile.GenreCounts);
+            ApplySwipeWeights(movie.Directors, signal, profile.DirectorWeights, profile.DirectorCounts);
+            ApplySwipeWeights(movie.CastTop5, signal, profile.ActorWeights, profile.ActorCounts);
+            ApplySwipeWeights(movie.Keywords, signal, profile.KeywordWeights, profile.KeywordCounts);
+
+            // Mêmes dimensions que le recalcul complet, pour que le profil ne change pas
+            // tout seul à la synchro suivante.
+            if (!string.IsNullOrEmpty(movie.OriginalLanguage))
+                ApplySwipeWeights([movie.OriginalLanguage], signal * 0.1f,
+                    profile.OriginalLanguageWeights, profile.LanguageCounts);
+            if (movie.ReleaseDate.HasValue)
+                ApplySwipeWeights([(movie.ReleaseDate.Value.Year / 10 * 10).ToString()], signal * 0.2f,
+                    profile.PreferredDecadeWeights, []);
+
+            profile.ShortTermWeights = WithLiveShortTerm(profile.ShortTermWeights, signal,
+                (TasteDecay.Genre, movie.Genres), (TasteDecay.People, movie.Directors),
+                (TasteDecay.Actor, movie.CastTop5), (TasteDecay.Keyword, movie.Keywords));
+
+            // Colonnes JSON modifiées en place : sans nouvelle instance, EF ne les écrit pas.
+            profile.GenreWeights = new(profile.GenreWeights);
+            profile.DirectorWeights = new(profile.DirectorWeights);
+            profile.ActorWeights = new(profile.ActorWeights);
+            profile.KeywordWeights = new(profile.KeywordWeights);
+            profile.OriginalLanguageWeights = new(profile.OriginalLanguageWeights);
+            profile.PreferredDecadeWeights = new(profile.PreferredDecadeWeights);
+            profile.GenreCounts = new(profile.GenreCounts);
+            profile.DirectorCounts = new(profile.DirectorCounts);
+            profile.ActorCounts = new(profile.ActorCounts);
+            profile.KeywordCounts = new(profile.KeywordCounts);
+            profile.LanguageCounts = new(profile.LanguageCounts);
 
             profile.TotalSignals++;
             profile.UpdatedAt = DateTime.UtcNow;
@@ -1753,6 +1788,8 @@ namespace swipefilm.Auth
             profile.ActorCounts = new Dictionary<string, int>();
             profile.KeywordCounts = new Dictionary<string, int>();
             profile.LanguageCounts = new Dictionary<string, int>();
+            var now = DateTime.UtcNow;
+            var shortTerm = new TasteDecay.ShortTermBuilder();
 
             var history = await _db.WatchHistory
                 .Include(w => w.Movie)
@@ -1788,16 +1825,20 @@ namespace swipefilm.Auth
                 if (w.IsFavorite) behaviorSignal = MathF.Min(behaviorSignal + 0.2f, 1f);
                 if (w.ViewCount > 1) behaviorSignal = MathF.Min(behaviorSignal + 0.15f * (w.ViewCount - 1), 1f);
 
-                float contentSignal = behaviorSignal;
+                var age = (now - w.LastWatchedAt).TotalDays;
+                float Decayed(float halfLife) =>
+                    behaviorSignal * TasteDecay.LongTerm(age, halfLife, w.ViewCount);
 
-                UpdateWeightsIncremental(w.Movie.Genres, contentSignal, profile.GenreWeights, profile.GenreCounts);
-                UpdateWeightsIncremental(w.Movie.Directors, contentSignal, profile.DirectorWeights, profile.DirectorCounts);
-                UpdateWeightsIncremental(w.Movie.CastTop5, contentSignal, profile.ActorWeights, profile.ActorCounts);
-                UpdateWeightsIncremental(w.Movie.Keywords, contentSignal, profile.KeywordWeights, profile.KeywordCounts);
+                UpdateWeightsIncremental(w.Movie.Genres, Decayed(TasteDecay.GenreHalfLife), profile.GenreWeights, profile.GenreCounts);
+                UpdateWeightsIncremental(w.Movie.Directors, Decayed(TasteDecay.PeopleHalfLife), profile.DirectorWeights, profile.DirectorCounts);
+                UpdateWeightsIncremental(w.Movie.CastTop5, Decayed(TasteDecay.PeopleHalfLife), profile.ActorWeights, profile.ActorCounts);
+                UpdateWeightsIncremental(w.Movie.Keywords, Decayed(TasteDecay.KeywordHalfLife), profile.KeywordWeights, profile.KeywordCounts);
 
                 if (!string.IsNullOrEmpty(w.Movie.OriginalLanguage))
                     UpdateWeightsIncremental(
-                        [w.Movie.OriginalLanguage], contentSignal, profile.OriginalLanguageWeights, profile.LanguageCounts);
+                        [w.Movie.OriginalLanguage], Decayed(TasteDecay.LanguageHalfLife), profile.OriginalLanguageWeights, profile.LanguageCounts);
+
+                AddMovieShortTerm(shortTerm, w.Movie, behaviorSignal * TasteDecay.ShortTerm(age), additive: false);
 
                 if (w.Movie.ReleaseDate.HasValue)
                 {
@@ -1837,24 +1878,27 @@ namespace swipefilm.Auth
             {
                 if (swipe.Movie is null) continue;
 
-                float signal = swipe.Direction == SwipeDirection.Right
-                    ? swipe.DurationMs < 1500 ? 0.4f : 0.3f
-                    : swipe.DurationMs < 1500 ? -0.2f : -0.12f;
+                float signal = SwipeSignal(swipe.Direction, swipe.DurationMs);
+                var age = (now - swipe.CreatedAt).TotalDays;
+                var negative = signal < 0;
+                float Decayed(float halfLife) =>
+                    signal * TasteDecay.LongTerm(age, halfLife, negative: negative);
 
-                UpdateWeightsIncremental(swipe.Movie.Genres, signal, profile.GenreWeights, profile.GenreCounts);
-                UpdateWeightsIncremental(swipe.Movie.Directors, signal, profile.DirectorWeights, profile.DirectorCounts);
-                UpdateWeightsIncremental(swipe.Movie.CastTop5, signal, profile.ActorWeights, profile.ActorCounts);
-                UpdateWeightsIncremental(swipe.Movie.Keywords, signal, profile.KeywordWeights, profile.KeywordCounts);
+                ApplySwipeWeights(swipe.Movie.Genres, Decayed(TasteDecay.GenreHalfLife), profile.GenreWeights, profile.GenreCounts);
+                ApplySwipeWeights(swipe.Movie.Directors, Decayed(TasteDecay.PeopleHalfLife), profile.DirectorWeights, profile.DirectorCounts);
+                ApplySwipeWeights(swipe.Movie.CastTop5, Decayed(TasteDecay.PeopleHalfLife), profile.ActorWeights, profile.ActorCounts);
+                ApplySwipeWeights(swipe.Movie.Keywords, Decayed(TasteDecay.KeywordHalfLife), profile.KeywordWeights, profile.KeywordCounts);
 
-                float langSignal = signal * 0.1f;
                 if (!string.IsNullOrEmpty(swipe.Movie.OriginalLanguage))
-                    UpdateWeightsIncremental(
-                        [swipe.Movie.OriginalLanguage], langSignal, profile.OriginalLanguageWeights, profile.LanguageCounts);
+                    ApplySwipeWeights(
+                        [swipe.Movie.OriginalLanguage], Decayed(TasteDecay.LanguageHalfLife) * 0.1f, profile.OriginalLanguageWeights, profile.LanguageCounts);
+
+                AddMovieShortTerm(shortTerm, swipe.Movie, signal * TasteDecay.ShortTerm(age, negative), additive: true);
 
                 if (swipe.Movie.ReleaseDate.HasValue)
                 {
                     var decade = (swipe.Movie.ReleaseDate.Value.Year / 10 * 10).ToString();
-                    var daysSince = (DateTime.UtcNow - swipe.CreatedAt).TotalDays;
+                    var daysSince = age;
                     var recency = (float)Math.Max(0.3, 1.0 - (daysSince / 730.0));
                     decadeScores[decade] = decadeScores.GetValueOrDefault(decade, 0f)
                         + (signal * recency * 0.2f);
@@ -1869,6 +1913,11 @@ namespace swipefilm.Auth
             profile.KeywordWeights = Normalize(profile.KeywordWeights, profile.KeywordCounts);
             profile.OriginalLanguageWeights = Normalize(profile.OriginalLanguageWeights, profile.LanguageCounts);
             profile.PreferredDecadeWeights = Normalize(decadeScores); // pas de compteurs pour les décennies
+
+            profile.ShortTermWeights = shortTerm.Build(Normalize);
+            profile.RecencyAlpha = TasteDecay.Alpha(
+                shortTerm.Signals,
+                TasteDecay.ProfileSimilarity(profile.GenreWeights, profile.KeywordWeights, profile.ShortTermWeights));
             profile.UpdatedAt = DateTime.UtcNow;
 
             var likedMovies = new List<Movie>();
@@ -1941,14 +1990,26 @@ namespace swipefilm.Auth
             var series = await db.Series.FindAsync(seriesId);
             if (series is null) return;
 
-            float signal = direction == SwipeDirection.Right
-                ? durationMs < 1500 ? 0.4f : 0.3f
-                : durationMs < 1500 ? -0.28f : -0.12f;
+            float signal = SwipeSignal(direction, durationMs);
 
-            UpdateWeightsIncremental(series.Genres, signal, profile.GenreWeights, profile.GenreCounts);
-            UpdateWeightsIncremental(series.CreatedBy, signal, profile.CreatorWeights, profile.CreatorCounts);
-            UpdateWeightsIncremental(series.CastTop5, signal, profile.ActorWeights, profile.ActorCounts);
-            UpdateWeightsIncremental(series.Keywords, signal, profile.KeywordWeights, profile.KeywordCounts);
+            ApplySwipeWeights(series.Genres, signal, profile.GenreWeights, profile.GenreCounts);
+            ApplySwipeWeights(series.CreatedBy, signal, profile.CreatorWeights, profile.CreatorCounts);
+            ApplySwipeWeights(series.CastTop5, signal, profile.ActorWeights, profile.ActorCounts);
+            ApplySwipeWeights(series.Keywords, signal, profile.KeywordWeights, profile.KeywordCounts);
+
+            profile.ShortTermWeights = WithLiveShortTerm(profile.ShortTermWeights, signal,
+                (TasteDecay.Genre, series.Genres), (TasteDecay.People, series.CreatedBy),
+                (TasteDecay.Actor, series.CastTop5), (TasteDecay.Keyword, series.Keywords));
+
+            // Colonnes JSON modifiées en place : sans nouvelle instance, EF ne les écrit pas.
+            profile.GenreWeights = new(profile.GenreWeights);
+            profile.CreatorWeights = new(profile.CreatorWeights);
+            profile.ActorWeights = new(profile.ActorWeights);
+            profile.KeywordWeights = new(profile.KeywordWeights);
+            profile.GenreCounts = new(profile.GenreCounts);
+            profile.CreatorCounts = new(profile.CreatorCounts);
+            profile.ActorCounts = new(profile.ActorCounts);
+            profile.KeywordCounts = new(profile.KeywordCounts);
 
             profile.TotalSeriesSignals++;
             profile.UpdatedAt = DateTime.UtcNow;
@@ -1990,6 +2051,8 @@ namespace swipefilm.Auth
             profile.ActorCounts = new Dictionary<string, int>();
             profile.KeywordCounts = new Dictionary<string, int>();
             profile.TotalSeriesSignals = 0;
+            var now = DateTime.UtcNow;
+            var shortTerm = new TasteDecay.ShortTermBuilder();
 
             var history = await _db.SeriesWatchHistory
                 .Include(w => w.SeriesSeason).ThenInclude(s => s.Series)
@@ -2034,10 +2097,16 @@ namespace swipefilm.Auth
 
                 if (combined < 0.05f && !anyFavorite) continue;
 
-                UpdateWeightsIncremental(series.Genres, engagementScore, profile.GenreWeights, profile.GenreCounts);
-                UpdateWeightsIncremental(series.CreatedBy, engagementScore, profile.CreatorWeights, profile.CreatorCounts);
-                UpdateWeightsIncremental(series.CastTop5, engagementScore, profile.ActorWeights, profile.ActorCounts);
-                UpdateWeightsIncremental(series.Keywords, engagementScore, profile.KeywordWeights, profile.KeywordCounts);
+                var age = (now - watchedRows.Max(w => w.LastWatchedAt)).TotalDays;
+                float Decayed(float halfLife) =>
+                    engagementScore * TasteDecay.LongTerm(age, halfLife, watchedCount);
+
+                UpdateWeightsIncremental(series.Genres, Decayed(TasteDecay.GenreHalfLife), profile.GenreWeights, profile.GenreCounts);
+                UpdateWeightsIncremental(series.CreatedBy, Decayed(TasteDecay.PeopleHalfLife), profile.CreatorWeights, profile.CreatorCounts);
+                UpdateWeightsIncremental(series.CastTop5, Decayed(TasteDecay.PeopleHalfLife), profile.ActorWeights, profile.ActorCounts);
+                UpdateWeightsIncremental(series.Keywords, Decayed(TasteDecay.KeywordHalfLife), profile.KeywordWeights, profile.KeywordCounts);
+
+                AddSeriesShortTerm(shortTerm, series, engagementScore * TasteDecay.ShortTerm(age), additive: false);
 
                 profile.TotalSeriesSignals++;
             }
@@ -2054,14 +2123,18 @@ namespace swipefilm.Auth
             {
                 if (swipe.Series is null) continue;
 
-                float signal = swipe.Direction == SwipeDirection.Right
-                    ? swipe.DurationMs < 1500 ? 0.4f : 0.3f
-                    : swipe.DurationMs < 1500 ? -0.2f : -0.12f;
+                float signal = SwipeSignal(swipe.Direction, swipe.DurationMs);
+                var age = (now - swipe.CreatedAt).TotalDays;
+                var negative = signal < 0;
+                float Decayed(float halfLife) =>
+                    signal * TasteDecay.LongTerm(age, halfLife, negative: negative);
 
-                UpdateWeightsIncremental(swipe.Series.Genres, signal, profile.GenreWeights, profile.GenreCounts);
-                UpdateWeightsIncremental(swipe.Series.CreatedBy, signal, profile.CreatorWeights, profile.CreatorCounts);
-                UpdateWeightsIncremental(swipe.Series.CastTop5, signal, profile.ActorWeights, profile.ActorCounts);
-                UpdateWeightsIncremental(swipe.Series.Keywords, signal, profile.KeywordWeights, profile.KeywordCounts);
+                ApplySwipeWeights(swipe.Series.Genres, Decayed(TasteDecay.GenreHalfLife), profile.GenreWeights, profile.GenreCounts);
+                ApplySwipeWeights(swipe.Series.CreatedBy, Decayed(TasteDecay.PeopleHalfLife), profile.CreatorWeights, profile.CreatorCounts);
+                ApplySwipeWeights(swipe.Series.CastTop5, Decayed(TasteDecay.PeopleHalfLife), profile.ActorWeights, profile.ActorCounts);
+                ApplySwipeWeights(swipe.Series.Keywords, Decayed(TasteDecay.KeywordHalfLife), profile.KeywordWeights, profile.KeywordCounts);
+
+                AddSeriesShortTerm(shortTerm, swipe.Series, signal * TasteDecay.ShortTerm(age, negative), additive: true);
 
                 profile.TotalSeriesSignals++;
             }
@@ -2070,6 +2143,10 @@ namespace swipefilm.Auth
             profile.CreatorWeights = Normalize(profile.CreatorWeights, profile.CreatorCounts);
             profile.ActorWeights = Normalize(profile.ActorWeights, profile.ActorCounts);
             profile.KeywordWeights = Normalize(profile.KeywordWeights, profile.KeywordCounts);
+            profile.ShortTermWeights = shortTerm.Build(Normalize);
+            profile.RecencyAlpha = TasteDecay.Alpha(
+                shortTerm.Signals,
+                TasteDecay.ProfileSimilarity(profile.GenreWeights, profile.KeywordWeights, profile.ShortTermWeights));
             profile.UpdatedAt = DateTime.UtcNow;
 
             await _db.SaveChangesAsync();
@@ -2078,7 +2155,138 @@ namespace swipefilm.Auth
 
         // ─── Helpers ──────────────────────────────────────────────────
 
-        private void UpdateWeightsIncremental(
+        // ─── Profil court terme & mélange ─────────────────────────────
+
+        private static void AddMovieShortTerm(TasteDecay.ShortTermBuilder st, Movie m, float signal, bool additive)
+        {
+            if (signal == 0f) return;
+            st.Add(TasteDecay.Genre, m.Genres, signal, additive, UpdateWeightsIncremental, ApplySwipeWeights);
+            st.Add(TasteDecay.People, m.Directors, signal, additive, UpdateWeightsIncremental, ApplySwipeWeights);
+            st.Add(TasteDecay.Actor, m.CastTop5, signal, additive, UpdateWeightsIncremental, ApplySwipeWeights);
+            st.Add(TasteDecay.Keyword, m.Keywords, signal, additive, UpdateWeightsIncremental, ApplySwipeWeights);
+            if (!string.IsNullOrEmpty(m.OriginalLanguage))
+                st.Add(TasteDecay.Language, [m.OriginalLanguage], additive ? signal * 0.1f : signal,
+                    additive, UpdateWeightsIncremental, ApplySwipeWeights);
+            st.CountSignal();
+        }
+
+        private static void AddSeriesShortTerm(TasteDecay.ShortTermBuilder st, Series s, float signal, bool additive)
+        {
+            if (signal == 0f) return;
+            st.Add(TasteDecay.Genre, s.Genres, signal, additive, UpdateWeightsIncremental, ApplySwipeWeights);
+            st.Add(TasteDecay.People, s.CreatedBy, signal, additive, UpdateWeightsIncremental, ApplySwipeWeights);
+            st.Add(TasteDecay.Actor, s.CastTop5, signal, additive, UpdateWeightsIncremental, ApplySwipeWeights);
+            st.Add(TasteDecay.Keyword, s.Keywords, signal, additive, UpdateWeightsIncremental, ApplySwipeWeights);
+            st.CountSignal();
+        }
+
+        // Le mélange long/court terme est calculé une fois par profil chargé et par alpha,
+        // puis réutilisé pour tous les films scorés de la section.
+        private static readonly ConditionalWeakTable<UserProfile, ConcurrentDictionary<float, UserProfile>> BlendedMovieProfiles = new();
+        private static readonly ConditionalWeakTable<UserSeriesProfile, ConcurrentDictionary<float, UserSeriesProfile>> BlendedSeriesProfiles = new();
+
+        private static UserProfile Blended(UserProfile p, float? recencyBias)
+        {
+            if (p.ShortTermWeights.Count == 0) return p;
+            var st = p.ShortTermWeights;
+
+            return BlendedMovieProfiles.GetOrCreateValue(p).GetOrAdd(recencyBias ?? p.RecencyAlpha, a => new UserProfile
+            {
+                Id = p.Id,
+                UserId = p.UserId,
+                GenreWeights = TasteDecay.Blend(p.GenreWeights, st.GetValueOrDefault(TasteDecay.Genre), a),
+                DirectorWeights = TasteDecay.Blend(p.DirectorWeights, st.GetValueOrDefault(TasteDecay.People), a),
+                ActorWeights = TasteDecay.Blend(p.ActorWeights, st.GetValueOrDefault(TasteDecay.Actor), a),
+                KeywordWeights = TasteDecay.Blend(p.KeywordWeights, st.GetValueOrDefault(TasteDecay.Keyword), a),
+                OriginalLanguageWeights = TasteDecay.Blend(p.OriginalLanguageWeights, st.GetValueOrDefault(TasteDecay.Language), a),
+                PreferredDecadeWeights = p.PreferredDecadeWeights,
+                GenreCounts = p.GenreCounts,
+                DirectorCounts = p.DirectorCounts,
+                ActorCounts = p.ActorCounts,
+                KeywordCounts = p.KeywordCounts,
+                LanguageCounts = p.LanguageCounts,
+                AvgCompletionRate = p.AvgCompletionRate,
+                AvgUserRating = p.AvgUserRating,
+                FavoriteCount = p.FavoriteCount,
+                RepeatViewRate = p.RepeatViewRate,
+                PreferredMinYear = p.PreferredMinYear,
+                PreferredRuntimeMax = p.PreferredRuntimeMax,
+                TotalSignals = p.TotalSignals,
+                RecencyAlpha = a,
+                UpdatedAt = p.UpdatedAt,
+            });
+        }
+
+        private static UserSeriesProfile Blended(UserSeriesProfile p, float? recencyBias)
+        {
+            if (p.ShortTermWeights.Count == 0) return p;
+            var st = p.ShortTermWeights;
+
+            return BlendedSeriesProfiles.GetOrCreateValue(p).GetOrAdd(recencyBias ?? p.RecencyAlpha, a => new UserSeriesProfile
+            {
+                Id = p.Id,
+                UserId = p.UserId,
+                GenreWeights = TasteDecay.Blend(p.GenreWeights, st.GetValueOrDefault(TasteDecay.Genre), a),
+                CreatorWeights = TasteDecay.Blend(p.CreatorWeights, st.GetValueOrDefault(TasteDecay.People), a),
+                ActorWeights = TasteDecay.Blend(p.ActorWeights, st.GetValueOrDefault(TasteDecay.Actor), a),
+                KeywordWeights = TasteDecay.Blend(p.KeywordWeights, st.GetValueOrDefault(TasteDecay.Keyword), a),
+                OriginalLanguageWeights = p.OriginalLanguageWeights,
+                PreferredDecadeWeights = p.PreferredDecadeWeights,
+                GenreCounts = p.GenreCounts,
+                CreatorCounts = p.CreatorCounts,
+                ActorCounts = p.ActorCounts,
+                KeywordCounts = p.KeywordCounts,
+                LanguageCounts = p.LanguageCounts,
+                AvgSeasonCompletionRate = p.AvgSeasonCompletionRate,
+                AvgSeasonsWatchedRatio = p.AvgSeasonsWatchedRatio,
+                TotalSeriesSignals = p.TotalSeriesSignals,
+                RecencyAlpha = a,
+                UpdatedAt = p.UpdatedAt,
+            });
+        }
+
+        // Ajoute un swipe direct au profil court terme. Copie les dictionnaires :
+        // EF ne détecte pas une modification en place d'une colonne JSON.
+        private static Dictionary<string, Dictionary<string, float>> WithLiveShortTerm(
+            Dictionary<string, Dictionary<string, float>> current,
+            float signal, params (string Dimension, string[] Items)[] dims)
+        {
+            var updated = current.ToDictionary(kv => kv.Key, kv => new Dictionary<string, float>(kv.Value));
+            foreach (var (dimension, items) in dims)
+            {
+                if (!updated.TryGetValue(dimension, out var weights))
+                    updated[dimension] = weights = [];
+                ApplySwipeWeights(items, signal, weights, []);
+            }
+            return updated;
+        }
+
+        // Source unique : swipe direct, recalcul complet et session de groupe doivent
+        // donner le même poids au même geste.
+        private static float SwipeSignal(SwipeDirection direction, int durationMs) =>
+            direction == SwipeDirection.Right
+                ? durationMs < 1500 ? 0.4f : 0.3f
+                : durationMs < 1500 ? -0.28f : -0.12f;
+
+        // Additif, pas une moyenne glissante : un like ne peut qu'augmenter un poids,
+        // même s'il était déjà au maximum après normalisation.
+        private static void ApplySwipeWeights(
+            string[] items, float signal,
+            Dictionary<string, float> weights,
+            Dictionary<string, int> counts)
+        {
+            foreach (var item in items)
+            {
+                if (string.IsNullOrEmpty(item)) continue;
+
+                var n = counts.GetValueOrDefault(item, 0) + 1;
+                var current = weights.GetValueOrDefault(item, 0f);
+                weights[item] = Math.Clamp(current + signal / MathF.Sqrt(n), -1f, 1f);
+                counts[item] = n;
+            }
+        }
+
+        private static void UpdateWeightsIncremental(
             string[] items, float signal,
             Dictionary<string, float> weights,
             Dictionary<string, int> counts)
@@ -2096,7 +2304,7 @@ namespace swipefilm.Auth
             }
         }
 
-        private Dictionary<string, float> Normalize(
+        private static Dictionary<string, float> Normalize(
             Dictionary<string, float> weights,
             Dictionary<string, int>? counts = null)
         {
@@ -2120,17 +2328,6 @@ namespace swipefilm.Auth
                 if (v.Value < 0) return v.Value / Math.Abs(minNeg);
                 return 0f;
             });
-        }
-
-        private float CosineSimilarity(
-            Dictionary<string, float> a, Dictionary<string, float> b)
-        {
-            var common = a.Keys.Intersect(b.Keys).ToList();
-            if (!common.Any()) return 0f;
-            float dot = common.Sum(k => a[k] * b[k]);
-            float normA = MathF.Sqrt(a.Values.Sum(v => v * v));
-            float normB = MathF.Sqrt(b.Values.Sum(v => v * v));
-            return normA == 0 || normB == 0 ? 0f : dot / (normA * normB);
         }
     }
 

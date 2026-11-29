@@ -36,6 +36,8 @@ namespace swipefilm.Data.Configurations
                 .HasColumnType("jsonb");
             builder.Property(p => p.LanguageCounts)
                 .HasColumnType("jsonb");
+            builder.Property(p => p.ShortTermWeights)
+                .HasColumnType("jsonb");
 
             builder.HasOne(p => p.User)
                 .WithOne(u => u.Profile)

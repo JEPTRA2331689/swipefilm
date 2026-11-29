@@ -331,7 +331,7 @@ namespace swipefilm.Auth
             int? rating = null;
             if (userData.TryGetProperty("Rating", out var r)
                 && r.ValueKind != JsonValueKind.Null)
-                rating = (int)(r.GetDouble() * 10);
+                rating = (int)Math.Round(r.GetDouble()); // déjà sur 10 chez Jellyfin
 
             int playCount = userData.TryGetProperty("PlayCount", out var pc)
                 ? pc.GetInt32() : 1;
@@ -353,7 +353,8 @@ namespace swipefilm.Auth
                 UserRating: rating,
                 LastWatchedAt: lastPlayed,
                 FirstWatchedAt: lastPlayed,
-                ContentHash: hash
+                ContentHash: hash,
+                Type: item.TryGetProperty("Type", out var t) && t.GetString() == "Series" ? "series" : "movie"
             );
         }
 

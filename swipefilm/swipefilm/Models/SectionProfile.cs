@@ -105,6 +105,12 @@ namespace swipefilm.Models
         /// <summary>Genres ciblés quand FilterByTargetGenres est activé.</summary>
         public string[]? TargetGenres { get; init; } = null;
 
+        /// <summary>
+        /// Part du long terme dans le score (0-1). null = alpha adaptatif du profil ;
+        /// bas = suit les envies du moment, haut = goûts de fond.
+        /// </summary>
+        public float? RecencyBias { get; init; } = null;
+
         /// <summary>Pré-filtre : le film doit porter au moins un de ces mots-clés TMDB.</summary>
         public string[]? TargetKeywords { get; init; } = null;
 
@@ -235,7 +241,17 @@ namespace swipefilm.Models
             UseBayesianRating = true,
             MinVoteCount = 50,
             MaxPopularity = 20f,
+            RecencyBias = 0.9f, // goûts de fond, pas l'envie du moment
             Weight = 55,
+        };
+
+        /// <summary>Comme « Pour vous », mais guidé par le profil court terme (~45 jours).</summary>
+        public static SectionProfile RightNow => ForYou with
+        {
+            Id = "right_now",
+            Title = "En ce moment pour vous",
+            RecencyBias = 0.25f,
+            Weight = 95,
         };
 
         /// <summary>
@@ -371,32 +387,51 @@ namespace swipefilm.Models
         };
 
         /// <summary>
-        /// Section saisonnière — ignore le profil utilisateur, cible des genres
-        /// liés au mois en cours. Retourne null si le mois courant n'a pas de
-        /// thème associé.
+        /// Section saisonnière — ignore le profil utilisateur, cible le mois en
+        /// cours par genres ou mots-clés TMDB. Les séries ont leurs propres règles :
+        /// TMDB n'a ni « Horreur », ni « Action », ni « Romance » côté TV.
+        /// Retourne null si le mois courant n'a pas de thème associé.
         /// </summary>
-        public static SectionProfile? Seasonal(int? month = null)
+        public static SectionProfile? Seasonal(int? month = null, bool forSeries = false)
         {
-            var (genres, title) = (month ?? DateTime.UtcNow.Month) switch
-            {
-                10 => (new[] { "Horreur", "Thriller" }, "Frissons d'Halloween"),
-                12 => (new[] { "Familial", "Comédie", "Romance" }, "Ambiance de Noël"),
-                6 or 7 or 8 => (new[] { "Action", "Aventure" }, "Blockbusters de l'été"),
-                2 => (new[] { "Romance" }, "Spécial Saint-Valentin"),
-                _ => (null, null)
-            };
+            string[]? genres = null, keywords = null;
+            string? title = null;
 
-            if (genres is null) return null;
+            switch (month ?? DateTime.UtcNow.Month)
+            {
+                case 10:
+                    title = "Frissons d'Halloween";
+                    if (forSeries) keywords = ["halloween", "supernatural", "horror", "ghost", "vampire", "zombie"];
+                    else genres = ["Horreur", "Thriller"];
+                    break;
+                case 12:
+                    title = "Ambiance de Noël";
+                    if (forSeries) genres = ["Familial", "Comédie"];
+                    else keywords = ["christmas", "santa claus", "holiday"];
+                    break;
+                case 6 or 7 or 8:
+                    title = "Blockbusters de l'été";
+                    genres = forSeries ? ["Action & Adventure"] : ["Action", "Aventure"];
+                    break;
+                case 2:
+                    title = "Spécial Saint-Valentin";
+                    if (forSeries) keywords = ["romance", "love"];
+                    else genres = ["Romance"];
+                    break;
+            }
+
+            if (title is null) return null;
 
             return new SectionProfile
             {
-                Id = "seasonal",
-                Title = title!,
+                Id = forSeries ? "seasonal_series" : "seasonal",
+                Title = forSeries ? $"{title} (séries)" : title,
+                TargetKeywords = keywords,
                 Rating = 0.5f,
                 Popularity = 0.2f,
                 Randomness = 0.25f,
                 QualityFilter = true,
-                FilterByTargetGenres = true,
+                FilterByTargetGenres = genres is not null,
                 TargetGenres = genres,
                 RefreshDays = 1,
                 UseBayesianRating = true,

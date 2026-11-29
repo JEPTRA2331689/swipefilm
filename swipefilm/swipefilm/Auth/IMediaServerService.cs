@@ -50,7 +50,8 @@
         int? UserRating,        // 1-10
         DateTime LastWatchedAt,
         DateTime FirstWatchedAt,
-        string? ContentHash = null
+        string? ContentHash = null,
+        string Type = "movie"   // movie | series — les ids TMDB films et séries se recoupent
     );
 
     // Une saison d'une série — possession + complétion en un seul DTO

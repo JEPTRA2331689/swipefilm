@@ -41,14 +41,17 @@ namespace swipefilm.Auth
                 .ToListAsync();
 
             // ✅ Bibliothèque — la liste des films/séries ne dépend pas de
-            // qui regarde, donc un seul passage suffit. On emprunte l'id
-            // du premier utilisateur disponible juste pour que l'appel API
-            // soit valide (Jellyfin exige un contexte utilisateur).
+            // qui regarde, donc un seul passage suffit. Jellyfin exige un
+            // contexte utilisateur : on prend un admin, qui voit toutes les
+            // bibliothèques (un compte restreint en masquerait une partie).
+            var libraryUser = users
+                .OrderByDescending(u => (u.Permissions & (long)Permission.Admin) != 0)
+                .FirstOrDefault();
             var libraryUserId = server.Type == ServerType.Jellyfin
-                ? users.FirstOrDefault()?.JellyfinUserId
-                : users.FirstOrDefault()?.PlexUserId;
+                ? libraryUser?.JellyfinUserId
+                : libraryUser?.PlexUserId;
 
-            await SyncLibraryAsync(mediaService, libraryUserId, since, db);
+            await SyncLibraryAsync(mediaService, libraryUserId, db);
 
             // ✅ Historique — vraiment per-user, même si le serveur ne l'est plus
             foreach (var user in users)
@@ -65,26 +68,22 @@ namespace swipefilm.Auth
 
         // ─── Sync bibliothèque (système-wide) ──────────────────────────
 
+        // Toujours complète : une liste incrémentale (« ajoutés depuis ») ne voit ni
+        // les titres supprimés, ni les nouvelles saisons d'une série déjà connue.
         private async Task SyncLibraryAsync(
             IMediaServerService mediaService,
             string? libraryUserId,
-            DateTime? since,
             AppDbContext db)
         {
-            List<MediaItem> items;
-
-            if (since.HasValue && mediaService is JellyfinService jellyfin)
-                items = await jellyfin.GetLibraryIncrementalAsync(since, libraryUserId);
-            else if (since.HasValue && mediaService is PlexService plex)
-                items = await plex.GetLibraryIncrementalAsync(since, libraryUserId);
-            else
-                items = await mediaService.GetLibraryAsync(libraryUserId);
+            var items = await mediaService.GetLibraryAsync(libraryUserId);
 
             Console.WriteLine($"[Sync] Items reçus: {items.Count}");
 
+            // Une liste vide vient presque toujours d'une erreur côté serveur :
+            // sans ce garde-fou, la réconciliation viderait toute la disponibilité.
             if (!items.Any())
             {
-                Console.WriteLine("[Sync] Bibliothèque — aucun nouveau film");
+                Console.WriteLine("[Sync] Bibliothèque vide — synchro ignorée");
                 return;
             }
 
@@ -92,9 +91,40 @@ namespace swipefilm.Auth
             var seriesItems = items.Where(i => i.Type != "movie").ToList();
 
             await SyncMoviesAsync(movieItems, db);
+            await SyncSeriesAsync(mediaService, seriesItems, libraryUserId, db);
+            await RemoveMissingAsync(movieItems, seriesItems, db);
+        }
 
-            if (seriesItems.Any())
-                await SyncSeriesAsync(mediaService, seriesItems, libraryUserId, db);
+        // Retire la disponibilité des films/séries qui ne sont plus sur le serveur.
+        // Les fiches Movie/Series restent (historique, swipes, requêtes y pointent).
+        private static async Task RemoveMissingAsync(
+            List<MediaItem> movieItems, List<MediaItem> seriesItems, AppDbContext db)
+        {
+            var presentMovieIds = movieItems.Select(i => i.ServerId).ToHashSet();
+            var presentSeriesIds = seriesItems.Select(i => i.ServerId).ToHashSet();
+
+            var goneMovies = (await db.ServerMovie.ToListAsync())
+                .Where(sm => sm.ServerItemId is not null && !presentMovieIds.Contains(sm.ServerItemId))
+                .ToList();
+            var goneSeries = (await db.ServerSeries.ToListAsync())
+                .Where(ss => ss.ServerItemId is not null && !presentSeriesIds.Contains(ss.ServerItemId))
+                .ToList();
+
+            if (goneSeries.Any())
+            {
+                var goneSeriesIds = goneSeries.Select(s => s.SeriesId).ToList();
+                var goneSeasons = await db.ServerSeriesSeasons
+                    .Where(sss => goneSeriesIds.Contains(sss.SeriesSeason.SeriesId))
+                    .ToListAsync();
+                db.ServerSeriesSeasons.RemoveRange(goneSeasons);
+            }
+
+            if (!goneMovies.Any() && !goneSeries.Any()) return;
+
+            db.ServerMovie.RemoveRange(goneMovies);
+            db.ServerSeries.RemoveRange(goneSeries);
+            await db.SaveChangesAsync();
+            Console.WriteLine($"[Sync] Retirés du serveur : {goneMovies.Count} films, {goneSeries.Count} séries");
         }
 
         private async Task SyncMoviesAsync(List<MediaItem> items, AppDbContext db)
@@ -163,8 +193,8 @@ namespace swipefilm.Auth
 
                 if (existingServerMovies.TryGetValue(movieId, out var existing))
                 {
-                    // ✅ Backfill — ligne créée avant l'ajout de ServerItemId
-                    if (string.IsNullOrEmpty(existing.ServerItemId))
+                    // ✅ Identifiant vide (anciennes lignes) ou changé (titre réimporté sur le serveur)
+                    if (existing.ServerItemId != item.ServerId)
                     {
                         existing.ServerItemId = item.ServerId;
                         backfilled++;
@@ -254,7 +284,7 @@ namespace swipefilm.Auth
 
                 if (existingServerSeries.TryGetValue(seriesId, out var existing))
                 {
-                    if (string.IsNullOrEmpty(existing.ServerItemId))
+                    if (existing.ServerItemId != item.ServerId)
                     {
                         existing.ServerItemId = item.ServerId;
                         seriesBackfilled++;
@@ -331,24 +361,30 @@ namespace swipefilm.Auth
 
             await db.SaveChangesAsync();
 
-            // ✅ Possession — quelles saisons sont présentes (système-wide)
-            var existingServerSeasonIds = (await db.ServerSeriesSeasons
-                .Select(sss => sss.SeriesSeasonId)
-                .ToListAsync())
+            // ✅ Possession — quelles saisons de cette série sont présentes
+            var serverSeasons = await db.ServerSeriesSeasons
+                .Where(sss => sss.SeriesSeason.SeriesId == seriesId)
+                .ToListAsync();
+            var existingServerSeasonIds = serverSeasons.Select(sss => sss.SeriesSeasonId).ToHashSet();
+            var presentSeasonIds = seasonItems
+                .Select(item => existingSeasons[item.SeasonNumber].Id)
                 .ToHashSet();
 
-            var newServerSeasons = seasonItems
-                .Select(item => existingSeasons[item.SeasonNumber])
-                .Where(s => !existingServerSeasonIds.Contains(s.Id))
-                .Select(s => new ServerSeriesSeason
+            var newServerSeasons = presentSeasonIds
+                .Where(id => !existingServerSeasonIds.Contains(id))
+                .Select(id => new ServerSeriesSeason
                 {
                     Id = Guid.NewGuid(),
-                    SeriesSeasonId = s.Id
+                    SeriesSeasonId = id
                 })
                 .ToList();
 
             if (newServerSeasons.Any())
                 db.ServerSeriesSeasons.AddRange(newServerSeasons);
+
+            // Saisons supprimées du serveur : elles redeviennent « à requêter ».
+            db.ServerSeriesSeasons.RemoveRange(
+                serverSeasons.Where(sss => !presentSeasonIds.Contains(sss.SeriesSeasonId)));
 
             await db.SaveChangesAsync();
         }
@@ -387,6 +423,13 @@ namespace swipefilm.Auth
 
             foreach (var item in history)
             {
+                // Les séries ont leur propre historique par saison, plus bas.
+                if (item.Type != "movie")
+                {
+                    skipped++;
+                    continue;
+                }
+
                 if (item.TmdbId is null || !int.TryParse(item.TmdbId, out var tmdbId))
                 {
                     skipped++;

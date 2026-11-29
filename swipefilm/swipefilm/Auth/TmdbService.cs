@@ -12,6 +12,18 @@
     {
         public class TmdbService
         {
+            // Étiquettes TMDB qui décrivent la production, pas le contenu : elles
+            // dominaient les profils (presque tous les blockbusters les portent).
+            public static readonly HashSet<string> NoiseKeywords =
+            [
+                "duringcreditsstinger", "aftercreditsstinger", "post-credits scene",
+                "sequel", "prequel", "remake", "reboot", "spin off",
+                "woman director", "3d", "imax", "live action remake",
+                "based on novel or book", "based on young adult novel", "based on short story",
+                "based on play or musical", "based on video game", "based on tv series",
+                "duringcredits", "stinger",
+            ];
+
             private readonly HttpClient _http;
             private readonly AppDbContext _db;
             private readonly IMemoryCache _cache;
@@ -275,7 +287,7 @@
 
                     movie.Keywords = keywordList.EnumerateArray()
                         .Select(k => k.GetProperty("name").GetString()!)
-                        .Where(k => k is not null)
+                        .Where(k => k is not null && !NoiseKeywords.Contains(k))
                         .Take(10)
                         .ToArray();
                 }
@@ -407,7 +419,7 @@
                     && kw.TryGetProperty("results", out var kwResults))
                     series.Keywords = kwResults.EnumerateArray()
                         .Select(k => k.GetProperty("name").GetString()!)
-                        .Where(k => k is not null)
+                        .Where(k => k is not null && !NoiseKeywords.Contains(k))
                         .Take(10)
                         .ToArray();
 

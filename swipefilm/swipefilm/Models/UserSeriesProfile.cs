@@ -30,6 +30,13 @@ namespace swipefilm.Models
         public float AvgSeasonsWatchedRatio { get; set; } = 0f;
 
         public int TotalSeriesSignals { get; set; } = 0;
+
+        /// <summary>Profil court terme (~45 derniers jours) : dimension → poids. Voir TasteDecay.</summary>
+        public Dictionary<string, Dictionary<string, float>> ShortTermWeights { get; set; } = [];
+
+        /// <summary>Part du long terme dans le score (0-1), ajustée selon l'écart entre les deux profils.</summary>
+        public float RecencyAlpha { get; set; } = 0.85f;
+
         public DateTime UpdatedAt { get; set; }
 
         // Navigation
