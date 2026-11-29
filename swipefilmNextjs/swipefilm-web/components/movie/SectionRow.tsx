@@ -10,15 +10,17 @@ import { MoviePoster } from "./MoviePoster";
 interface SectionRowProps {
   section: HomeSection;
   availability?: AvailabilityFilter;
+  providerId?: number | null;
 }
 
-export function SectionRow({ section, availability = 0 }: SectionRowProps) {
+export function SectionRow({ section, availability = 0, providerId = null }: SectionRowProps) {
   const { containerRef, canScrollLeft, canScrollRight, scrollByPage } =
     useHorizontalScroll<HTMLDivElement>();
 
   if (!section.movies.length) return null;
 
-  const seeMoreHref = `/browse?section=${encodeURIComponent(section.id)}&title=${encodeURIComponent(section.title)}&availability=${availability}`;
+  const seeMoreHref = `/browse?section=${encodeURIComponent(section.id)}&title=${encodeURIComponent(section.title)}&availability=${availability}` +
+    (providerId ? `&provider=${providerId}` : "");
 
   return (
     <section className="border-border border-t pt-5 pb-2 sm:pt-7">

@@ -529,6 +529,54 @@ namespace swipefilm.Migrations
                     b.ToTable("Movies");
                 });
 
+            modelBuilder.Entity("swipefilm.Models.ProviderAvailability", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("FirstSeenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("MovieId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ProviderId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Region")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<Guid?>("SeriesId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovieId");
+
+                    b.HasIndex("SeriesId");
+
+                    b.HasIndex("Region", "ProviderId");
+
+                    b.HasIndex("ProviderId", "Region", "MovieId")
+                        .IsUnique()
+                        .HasFilter("\"MovieId\" IS NOT NULL");
+
+                    b.HasIndex("ProviderId", "Region", "SeriesId")
+                        .IsUnique()
+                        .HasFilter("\"SeriesId\" IS NOT NULL");
+
+                    b.ToTable("ProviderAvailabilities", t =>
+                        {
+                            t.HasCheckConstraint("CK_ProviderAvailabilities_MovieXorSeries", "(\"MovieId\" IS NULL) <> (\"SeriesId\" IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("swipefilm.Models.Series", b =>
                 {
                     b.Property<Guid>("Id")
@@ -846,6 +894,78 @@ namespace swipefilm.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("SessionMembers");
+                });
+
+            modelBuilder.Entity("swipefilm.Models.StreamingProvider", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DisplayPriority")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LogoPath")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StreamingProviders");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 8,
+                            DisplayPriority = 1,
+                            IsActive = true,
+                            LogoPath = "/rK1KljqmbvO9HQa1PBFLILWah72.png",
+                            Name = "Netflix"
+                        },
+                        new
+                        {
+                            Id = 119,
+                            DisplayPriority = 2,
+                            IsActive = true,
+                            LogoPath = "/gMZdpavHmxFNnLpMHwVxfqeux2g.png",
+                            Name = "Prime Video"
+                        },
+                        new
+                        {
+                            Id = 337,
+                            DisplayPriority = 3,
+                            IsActive = true,
+                            LogoPath = "/5eZ872CghnHFLB1j8grszbrx0dx.png",
+                            Name = "Disney+"
+                        },
+                        new
+                        {
+                            Id = 350,
+                            DisplayPriority = 4,
+                            IsActive = true,
+                            Name = "Apple TV+"
+                        },
+                        new
+                        {
+                            Id = 531,
+                            DisplayPriority = 5,
+                            IsActive = true,
+                            LogoPath = "/pkx3klJlwW5JdtaulvDx6hDNtch.png",
+                            Name = "Paramount+"
+                        },
+                        new
+                        {
+                            Id = 283,
+                            DisplayPriority = 6,
+                            IsActive = true,
+                            LogoPath = "/uFL3c4Cq8M6WoLymlC5Y8bmGytV.png",
+                            Name = "Crunchyroll"
+                        });
                 });
 
             modelBuilder.Entity("swipefilm.Models.Swipe", b =>
@@ -1303,6 +1423,31 @@ namespace swipefilm.Migrations
                     b.Navigation("MediaRequest");
                 });
 
+            modelBuilder.Entity("swipefilm.Models.ProviderAvailability", b =>
+                {
+                    b.HasOne("swipefilm.Models.Movie", "Movie")
+                        .WithMany()
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("swipefilm.Models.StreamingProvider", "Provider")
+                        .WithMany("Availabilities")
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("swipefilm.Models.Series", "Series")
+                        .WithMany()
+                        .HasForeignKey("SeriesId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Movie");
+
+                    b.Navigation("Provider");
+
+                    b.Navigation("Series");
+                });
+
             modelBuilder.Entity("swipefilm.Models.SeriesSeason", b =>
                 {
                     b.HasOne("swipefilm.Models.Series", "Series")
@@ -1589,6 +1734,11 @@ namespace swipefilm.Migrations
                     b.Navigation("Members");
 
                     b.Navigation("Swipes");
+                });
+
+            modelBuilder.Entity("swipefilm.Models.StreamingProvider", b =>
+                {
+                    b.Navigation("Availabilities");
                 });
 #pragma warning restore 612, 618
         }

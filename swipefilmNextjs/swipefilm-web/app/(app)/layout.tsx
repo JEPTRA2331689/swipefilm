@@ -26,6 +26,7 @@ const ROUTE_PERMISSIONS: Array<{ pattern: RegExp; permission: Permission }> = [
   { pattern: /^\/session(\/|$)/, permission: Permission.CanSwipe },
   { pattern: /^\/home(\/|$)/, permission: Permission.CanSwipe },
   { pattern: /^\/list(\/|$)/, permission: Permission.CanSwipe },
+  { pattern: /^\/platform(\/|$)/, permission: Permission.CanSwipe },
 ];
 
 // ✅ Le cookie de session est HttpOnly — plus moyen de décoder un token

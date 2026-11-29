@@ -111,6 +111,16 @@ namespace swipefilm.Models
         /// </summary>
         public float? RecencyBias { get; init; } = null;
 
+        /// <summary>Pré-filtre : le titre doit être inclus dans cette plateforme (id TMDB) pour ce pays.</summary>
+        public int? ProviderId { get; init; } = null;
+        public string? ProviderRegion { get; init; } = null;
+
+        /// <summary>Clé de cache : une même section filtrée par plateforme est un autre résultat.</summary>
+        public string CacheId => ProviderId is { } p ? $"{Id}@{p}" : Id;
+
+        public SectionProfile ForProvider(int? providerId, string region) =>
+            providerId is null ? this : this with { ProviderId = providerId, ProviderRegion = region };
+
         /// <summary>Pré-filtre : le film doit porter au moins un de ces mots-clés TMDB.</summary>
         public string[]? TargetKeywords { get; init; } = null;
 

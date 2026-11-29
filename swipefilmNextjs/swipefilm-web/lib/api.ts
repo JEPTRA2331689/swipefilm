@@ -79,3 +79,17 @@ export const api = {
   delete: <T>(path: string, options?: RequestOptions) =>
     request<T>(path, { ...options, method: "DELETE" }),
 };
+
+/** Message lisible pour l'utilisateur, quelle que soit l'origine de l'erreur. */
+export function friendlyError(err: unknown, fallback = "Une erreur est survenue."): string {
+  if (err instanceof ApiError) {
+    if (err.status === 401) return "Ta session a expiré — reconnecte-toi.";
+    if (err.status === 403) return "Tu n'as pas accès à ce contenu.";
+    if (err.status === 404) return err.detail ?? "Contenu introuvable.";
+    if (err.status >= 500) return "Le serveur a rencontré un problème. Réessaie dans un instant.";
+    return err.detail ?? fallback;
+  }
+  // fetch lève un TypeError quand le serveur est injoignable
+  if (err instanceof TypeError) return "Impossible de joindre le serveur. Vérifie ta connexion.";
+  return fallback;
+}

@@ -29,13 +29,41 @@ namespace swipefilm.Controllers
         private Guid CurrentUserId =>
             Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
+        // Les catalogues des plateformes dépendent du pays de l'utilisateur.
+        private async Task<string> UserRegionAsync()
+        {
+            var region = await _db.Users.Where(u => u.Id == CurrentUserId)
+                .Select(u => u.Region).FirstOrDefaultAsync();
+            return string.IsNullOrWhiteSpace(region) ? "CA" : region.ToUpperInvariant();
+        }
+
+        /// <summary>Plateformes de streaming suivies, pour les filtres de l'accueil et de Swipe.</summary>
+        [HttpGet("providers")]
+        public async Task<IActionResult> GetProviders()
+        {
+            var region = await UserRegionAsync();
+            var providers = await _db.StreamingProviders
+                .Where(p => p.IsActive)
+                .OrderBy(p => p.DisplayPriority)
+                .Select(p => new
+                {
+                    p.Id,
+                    p.Name,
+                    p.LogoPath,
+                    TitleCount = p.Availabilities.Count(a => a.Region == region),
+                })
+                .ToListAsync();
+            return Ok(providers);
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetRecommendations(
              [FromQuery] string section = "for_you",
              [FromQuery] int count = 20,
              [FromQuery] Guid? basedOnMovieId = null,
              [FromQuery] AvailabilityFilter availability = AvailabilityFilter.All,
-             [FromQuery] string? excludeIds = null) // ✅ nouveau — liste de TmdbIds séparés par virgule
+             [FromQuery] string? excludeIds = null, // ✅ nouveau — liste de TmdbIds séparés par virgule
+             [FromQuery] int? provider = null)
 
         {
             var excludedTmdbIds = excludeIds?
@@ -60,7 +88,7 @@ namespace swipefilm.Controllers
                 "recent_releases" => SectionProfile.RecentReleases,
                 _ => SectionProfile.ForYou,
             };
-
+            profile = profile.ForProvider(provider, await UserRegionAsync());
 
             var (movies, available) = await _engine
                 .GetRecommendationsAsync(CurrentUserId, profile, count, availability, excludedTmdbIds);
@@ -168,9 +196,11 @@ namespace swipefilm.Controllers
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 24,
             [FromQuery] AvailabilityFilter availability = AvailabilityFilter.All,
-            [FromQuery] string? excludeIds = null)
+            [FromQuery] string? excludeIds = null,
+            [FromQuery] int? provider = null)
         {
             var (profile, isSeries) = ResolveSectionProfile(sectionId);
+            profile = profile.ForProvider(provider, await UserRegionAsync());
             var excluded = ParseExcludeIds(excludeIds);
 
             var section = await _engine.GetSectionPageAsync(
@@ -193,9 +223,11 @@ namespace swipefilm.Controllers
             [FromQuery] int pageSize = 24,
             [FromQuery] AvailabilityFilter availability = AvailabilityFilter.All,
             [FromQuery] HomeContentFilter contentType = HomeContentFilter.All,
-            [FromQuery] string? excludeIds = null)
+            [FromQuery] string? excludeIds = null,
+            [FromQuery] int? provider = null)
         {
             var excluded = ParseExcludeIds(excludeIds);
+            var region = await UserRegionAsync();
             var wantMovies = contentType != HomeContentFilter.SeriesOnly;
             var wantSeries = contentType != HomeContentFilter.MoviesOnly;
             // ✅ Filtré sur un seul type : ce type prend toute la page plutôt
@@ -204,13 +236,13 @@ namespace swipefilm.Controllers
 
             var movieSection = wantMovies
                 ? await _engine.GetSectionPageAsync(
-                    CurrentUserId, SectionProfile.ForGenre(genre), half, isSeries: false,
+                    CurrentUserId, SectionProfile.ForGenre(genre).ForProvider(provider, region), half, isSeries: false,
                     availability, excluded)
                 : null;
             var seriesSection = wantSeries
                 ? await _engine.GetSectionPageAsync(
                     CurrentUserId,
-                    SectionProfile.ForGenre(genre) with { Id = $"genre_series_{genre}" },
+                    (SectionProfile.ForGenre(genre) with { Id = $"genre_series_{genre}" }).ForProvider(provider, region),
                     half, isSeries: true, availability, excluded)
                 : null;
 
@@ -285,7 +317,8 @@ namespace swipefilm.Controllers
             [FromQuery] int countPerSection = 20,
             [FromQuery] AvailabilityFilter availability = AvailabilityFilter.All,
             [FromQuery] HomeContentFilter contentType = HomeContentFilter.All,
-            [FromQuery] string? excludeIds = null) // ✅ TmdbIds déjà vus, accumulés côté client au fil du scroll
+            [FromQuery] string? excludeIds = null, // ✅ TmdbIds déjà vus, accumulés côté client au fil du scroll
+            [FromQuery] int? provider = null)
         {
             var excludeTmdbIds = excludeIds?
                 .Split(',', StringSplitOptions.RemoveEmptyEntries)
@@ -294,7 +327,8 @@ namespace swipefilm.Controllers
                 .ToHashSet() ?? new HashSet<int>();
 
             var result = await _engine.GetHomePageAsync(
-                CurrentUserId, page, pageSize, countPerSection, availability, contentType, excludeTmdbIds);
+                CurrentUserId, page, pageSize, countPerSection, availability, contentType, excludeTmdbIds,
+                provider, await UserRegionAsync());
 
             return Ok(result);
         }

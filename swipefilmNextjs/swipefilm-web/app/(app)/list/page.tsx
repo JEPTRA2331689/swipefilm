@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
 import { Film, Filter, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { TopNav } from "@/components/layout/TopNav";
 import { useWatchlist, type WatchlistMovie } from "@/hooks/useWatchlist";
@@ -17,7 +16,8 @@ import {
 import { useAuth } from "@/features/auth/AuthContext";
 import { Permission } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
-import { Button, IconButton } from "@/components/ui/Button";
+import { Button, ButtonLink, IconButton } from "@/components/ui/Button";
+import { EmptyState, ErrorState, ListRowsSkeleton, PartialHint } from "@/components/ui/States";
 
 type SortKey = "date" | "rating" | "title";
 type FilterKey = "all" | "available" | "unavailable";
@@ -85,7 +85,7 @@ function toFakeRequest(
 }
 
 export default function ListPage() {
-  const { movies, loading, error, remove } = useWatchlist();
+  const { movies, loading, error, reload, remove } = useWatchlist();
   const { hasPermission } = useAuth();
   const canRequest = hasPermission(Permission.CanRequest);
 
@@ -274,31 +274,38 @@ export default function ListPage() {
         </div>
 
         {/* ── État chargement / erreur / vide ── */}
-        {loading && (
-          <div className="flex justify-center py-20">
-            <span className="border-accent h-8 w-8 animate-spin rounded-full border-2 border-t-transparent" />
-          </div>
-        )}
+        {loading && <ListRowsSkeleton />}
 
-        {error && (
-          <p className="py-12 text-center text-sm text-red-400">{error}</p>
-        )}
+        {error && <ErrorState message={error} onRetry={reload} />}
 
         {!loading && !error && movies.length === 0 && (
-          <div className="text-text-secondary flex flex-col items-center justify-center gap-3 py-20">
-            <Film className="size-12" />
-            <p className="text-sm">Aucun film liké pour l&apos;instant.</p>
-            <Link href="/swipe" className="text-accent text-sm hover:underline">
-              Commencer à swiper →
-            </Link>
-          </div>
+          <EmptyState
+            icon={Film}
+            title="Ta liste est vide"
+            description="Chaque film que tu likes dans Swipe arrive ici, prêt à être regardé ou requêté."
+            action={
+              <ButtonLink href="/swipe" variant="outline" size="sm">
+                Commencer à swiper
+              </ButtonLink>
+            }
+          />
         )}
 
         {!loading && !error && filtered.length === 0 && movies.length > 0 && (
-          <div className="text-text-secondary flex flex-col items-center justify-center gap-2 py-16">
-            <Filter className="size-8" />
-            <p className="text-sm">Aucun film pour ce filtre.</p>
-          </div>
+          <EmptyState
+            icon={Filter}
+            title="Aucun titre pour ce filtre"
+            description={
+              filter === "available"
+                ? "Aucun de tes likes n'est encore sur ton serveur."
+                : "Tous tes likes sont déjà disponibles sur ton serveur."
+            }
+            action={
+              <Button variant="outline" size="sm" onClick={() => changeFilter("all")}>
+                Voir tous mes likes
+              </Button>
+            }
+          />
         )}
 
         {/* ── Liste des films ── */}
@@ -351,6 +358,20 @@ export default function ListPage() {
               );
             })}
           </div>
+        )}
+
+        {/* État partiel : une liste très courte, on montre comment l'enrichir. */}
+        {!loading && !error && movies.length > 0 && movies.length < 3 && filter === "all" && (
+          <PartialHint
+            className="mx-0 md:mx-0"
+            action={
+              <ButtonLink href="/swipe" variant="accent-soft" size="sm">
+                Swiper
+              </ButtonLink>
+            }
+          >
+            Like d&apos;autres films dans Swipe pour remplir ta liste et affiner tes recommandations.
+          </PartialHint>
         )}
 
         {/* ── Pagination ── */}

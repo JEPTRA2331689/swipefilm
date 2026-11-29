@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, friendlyError } from "@/lib/api";
 import { useAppStore } from "@/lib/store";
 import type { Movie } from "@/types";
 
@@ -17,6 +17,7 @@ interface MovieDetailData {
   extra: TmdbExtra | null;
   loading: boolean;
   error: string | null;
+  reload: () => void;
 }
 
 // ✅ "Films similaires" est géré par SimilarMedia (self-contained, features/
@@ -27,6 +28,7 @@ export function useMovieDetail(movieId: string | null): MovieDetailData {
   const [extra, setExtra] = useState<TmdbExtra | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!user || !movieId) return;
@@ -51,7 +53,7 @@ export function useMovieDetail(movieId: string | null): MovieDetailData {
         }
       } catch (err: unknown) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Erreur de chargement");
+          setError(friendlyError(err));
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -62,7 +64,7 @@ export function useMovieDetail(movieId: string | null): MovieDetailData {
     return () => {
       cancelled = true;
     };
-  }, [movieId, user]);
+  }, [movieId, user, attempt]);
 
-  return { movie, extra, loading, error };
+  return { movie, extra, loading, error, reload: () => setAttempt((a) => a + 1) };
 }

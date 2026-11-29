@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Search, Film } from "lucide-react";
 import { TopNav } from "@/components/layout/TopNav";
 import { MoviePoster } from "@/components/movie/MoviePoster";
-import { api } from "@/lib/api";
+import { api, friendlyError } from "@/lib/api";
+import { EmptyState, ErrorState, PosterGridSkeleton } from "@/components/ui/States";
 
 const DEBOUNCE_MS = 350;
 
@@ -33,6 +34,7 @@ export default function SearchPage() {
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -50,6 +52,7 @@ export default function SearchPage() {
     const controller = new AbortController();
     abortRef.current = controller;
     setLoading(true);
+    setError(null);
 
     try {
       const res = await api.get<SearchResponse>(
@@ -57,8 +60,9 @@ export default function SearchPage() {
         { signal: controller.signal },
       );
       if (!controller.signal.aborted) setResults(res.results);
-    } catch {
-      /* requête annulée ou erreur — silencieux */
+    } catch (err) {
+      // Une annulation (nouvelle frappe) n'est pas une erreur à montrer.
+      if (!controller.signal.aborted) setError(friendlyError(err));
     } finally {
       if (!controller.signal.aborted) {
         setLoading(false);
@@ -100,17 +104,16 @@ export default function SearchPage() {
           />
         </div>
 
-        {loading && (
-          <div className="flex items-center justify-center py-16">
-            <div className="border-accent h-8 w-8 animate-spin rounded-full border-2 border-t-transparent" />
-          </div>
-        )}
+        {loading && <PosterGridSkeleton count={10} />}
 
-        {!loading && searched && results.length === 0 && (
-          <div className="text-text-secondary flex flex-col items-center justify-center gap-2 py-16">
-            <Search className="size-8" aria-hidden />
-            <p className="text-sm">Aucun résultat pour « {query} ».</p>
-          </div>
+        {!loading && error && <ErrorState message={error} onRetry={() => runSearch(query)} />}
+
+        {!loading && !error && searched && results.length === 0 && (
+          <EmptyState
+            icon={Search}
+            title={`Aucun résultat pour « ${query} »`}
+            description="Vérifie l'orthographe, ou essaie le titre original ou un seul mot-clé."
+          />
         )}
 
         {!loading && !searched && results.length === 0 && (

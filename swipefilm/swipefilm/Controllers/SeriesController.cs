@@ -42,6 +42,13 @@ namespace swipefilm.Controllers
 
             var user = await _db.Users.FindAsync(CurrentUserId);
             var region = user?.Region ?? "FR";
+
+            // Information seulement : « Disponible » reste le serveur média.
+            var streamingProviders = await _db.ProviderAvailabilities
+                .Where(a => a.SeriesId == series.Id && a.Region == region && a.Provider.IsActive)
+                .OrderBy(a => a.Provider.DisplayPriority)
+                .Select(a => a.Provider.Name)
+                .ToListAsync();
             var locale = $"{user?.Locale ?? "fr"}-{region}";
 
             var detail = await _tmdb.GetSeriesDetailsAsync(series.TmdbId, locale, region);
@@ -121,6 +128,7 @@ namespace swipefilm.Controllers
                     IsAvailable = isAvailable,
                     JellyfinUrl = jellyfinUrl,
                     PlexUrl = plexUrl,
+                    StreamingProviders = streamingProviders,
                     RequestId = request?.Id,
                     RequestStatus = request?.Status,
                 });
@@ -147,6 +155,7 @@ namespace swipefilm.Controllers
                 IsAvailable = isAvailable,
                 JellyfinUrl = jellyfinUrl,
                 PlexUrl = plexUrl,
+                StreamingProviders = streamingProviders,
                 RequestId = request?.Id,
                 RequestStatus = request?.Status,
             });

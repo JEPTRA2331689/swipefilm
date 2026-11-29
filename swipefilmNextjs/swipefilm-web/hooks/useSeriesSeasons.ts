@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, friendlyError } from "@/lib/api";
 import { useAppStore } from "@/lib/store";
 import type { SeriesSeason } from "@/types";
 
@@ -35,7 +35,7 @@ export function useSeriesSeasons(seriesId: string | null): SeriesSeasonsData {
         if (!cancelled) setSeasons(res);
       } catch (err: unknown) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Erreur de chargement");
+          setError(friendlyError(err));
         }
       } finally {
         if (!cancelled) setLoading(false);

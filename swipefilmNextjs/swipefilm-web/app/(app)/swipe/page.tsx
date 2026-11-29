@@ -9,13 +9,16 @@ import {
   ThumbsUp,
   ThumbsDown,
   PlayCircle,
+  Layers,
   type LucideIcon,
 } from "lucide-react";
 import { TopNav } from "@/components/layout/TopNav";
 import { SwipeFocusRail } from "@/components/movie/SwipeFocusRail";
 import { SwipeActionButtons } from "@/components/movie/SwipeActionButtons";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { EmptyState, SwipeCardSkeleton } from "@/components/ui/States";
 import { api } from "@/lib/api";
+import { useStreamingProviders } from "@/features/catalog/useStreamingProviders";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import type { AvailabilityFilter, Movie } from "@/types";
@@ -35,6 +38,8 @@ const AUTO_UPDATE_AFTER = 3; // swipes avant mise à jour profil auto
 export default function SwipePage() {
   const user = useAppStore((s) => s.user);
   const [availability, setAvailability] = useState<AvailabilityFilter>(0);
+  const [providerId, setProviderId] = useState<number | null>(null);
+  const providers = useStreamingProviders();
   const [movies, setMovies] = useState<Movie[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -68,13 +73,21 @@ export default function SwipePage() {
 
       const data = await api.get<Movie[]>(
         `/api/recommendations` +
-          `?section=for_you&count=10&availability=${availability}${excludeParam}`,
+          `?section=for_you&count=10&availability=${availability}${excludeParam}` +
+          (providerId ? `&provider=${providerId}` : ""),
       );
 
       if (data && data.length > 0) {
         setMovies(data);
         setIsTmdbFallback(false);
       } else {
+        // Avec une plateforme choisie, les populaires TMDB sortiraient du catalogue filtré.
+        if (providerId) {
+          setMovies([]);
+          setIsTmdbFallback(false);
+          setActiveIndex(0);
+          return;
+        }
         // Aucune reco → fallback TMDB popular
         const page = 1;
         setTmdbPage(page);
@@ -97,13 +110,13 @@ export default function SwipePage() {
     } finally {
       setLoading(false);
     }
-  }, [user, availability, loadTmdbPopular]);
+  }, [user, availability, providerId, loadTmdbPopular]);
 
   useEffect(() => {
     seenIds.current.clear();
     setSwipeCount(0);
     loadMovies();
-  }, [availability, loadMovies]);
+  }, [availability, providerId, loadMovies]);
 
   // ── Swipe ─────────────────────────────────────────────────────
   const handleSwipe = useCallback(
@@ -226,6 +239,27 @@ export default function SwipePage() {
         </div>
       </div>
 
+      {/* ── Filtre plateforme ── */}
+      {providers.length > 0 && (
+        <div className="border-border scrollbar-none flex flex-shrink-0 gap-1.5 overflow-x-auto border-b px-4 py-2 md:px-12">
+          {[{ id: null as number | null, name: "Toutes plateformes" }, ...providers].map((p) => (
+            <Button
+              key={p.id ?? "all"}
+              variant="secondary"
+              size="sm"
+              onClick={() => setProviderId(p.id)}
+              aria-pressed={providerId === p.id}
+              className={cn(
+                "rounded-pill px-3 py-1 text-xs whitespace-nowrap",
+                providerId === p.id && "border-accent bg-accent/15 text-accent",
+              )}
+            >
+              {p.name}
+            </Button>
+          ))}
+        </div>
+      )}
+
       {/* ── Zone principale ── */}
       <div className="flex min-h-0 flex-1 flex-col">
         {/* Feedback like/dislike */}
@@ -247,16 +281,37 @@ export default function SwipePage() {
         {/* Carrousel */}
         <div className="min-h-0 flex-1">
           {loading ? (
-            <div className="flex h-full items-center justify-center">
-              <div className="border-accent h-10 w-10 animate-spin rounded-full border-2 border-t-transparent" />
-            </div>
+            <SwipeCardSkeleton />
           ) : movies.length === 0 ? (
-            <div className="text-text-secondary flex h-full flex-col items-center justify-center gap-4">
-              <p className="text-sm">Aucun film disponible pour ce filtre.</p>
-              <Button variant="outline" onClick={loadMovies}>
-                Réessayer
-              </Button>
-            </div>
+            <EmptyState
+              icon={Layers}
+              className="h-full"
+              title="Plus rien à swiper ici"
+              description={
+                providerId
+                  ? `Tu as fait le tour de ${providers.find((p) => p.id === providerId)?.name ?? "cette plateforme"} avec ce filtre, ou son catalogue n'est pas encore synchronisé.`
+                  : availability === 1
+                    ? "Tu as swipé tout ce qui est disponible sur ton serveur."
+                    : "Aucun film ne correspond à ce filtre pour l'instant."
+              }
+              action={
+                <>
+                  {providerId && (
+                    <Button variant="outline" size="sm" onClick={() => setProviderId(null)}>
+                      Toutes plateformes
+                    </Button>
+                  )}
+                  {availability !== 0 && (
+                    <Button variant="outline" size="sm" onClick={() => setAvailability(0)}>
+                      Voir tout (Mix)
+                    </Button>
+                  )}
+                  <Button variant="ghost" size="sm" onClick={loadMovies}>
+                    Réessayer
+                  </Button>
+                </>
+              }
+            />
           ) : (
             <SwipeFocusRail
               movies={movies}

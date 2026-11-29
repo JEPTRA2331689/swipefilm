@@ -1,0 +1,1562 @@
+{
+  ".claude/launch.json": {
+    "mtime": 1784739529.8191912,
+    "seen": 1795988415.618287,
+    "ast_hash": "98956bc14bad508d3e208bc51d647edd",
+    "semantic_hash": "98956bc14bad508d3e208bc51d647edd"
+  },
+  ".github/workflows/deploy.yml": {
+    "mtime": 1790441614.872818,
+    "seen": 1795988415.618287,
+    "ast_hash": "92210251b0c6fcd11dcdafa5a59e8288",
+    "semantic_hash": "92210251b0c6fcd11dcdafa5a59e8288"
+  },
+  "docker-compose.prod.yml": {
+    "mtime": 1790441469.5508423,
+    "seen": 1795988415.618287,
+    "ast_hash": "fa44da9eeb2f1425f59807424d98cff6",
+    "semantic_hash": "fa44da9eeb2f1425f59807424d98cff6"
+  },
+  "docker-compose.yml": {
+    "mtime": 1790441620.105649,
+    "seen": 1795988415.618287,
+    "ast_hash": "1d8d57f572e7fb5a2ecd7ab63e6f7234",
+    "semantic_hash": "1d8d57f572e7fb5a2ecd7ab63e6f7234"
+  },
+  "swipefilmNextjs/swipefilm-web/.claude/launch.json": {
+    "mtime": 1784132178.7791176,
+    "seen": 1795988415.618287,
+    "ast_hash": "229e36288970a07706b0139e07d41a6e",
+    "semantic_hash": "229e36288970a07706b0139e07d41a6e"
+  },
+  "swipefilmNextjs/swipefilm-web/.prettierrc.json": {
+    "mtime": 1784421833.0611053,
+    "seen": 1795988415.618287,
+    "ast_hash": "b4383025c07d5d90b51b4aeff777404d",
+    "semantic_hash": "b4383025c07d5d90b51b4aeff777404d"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(app)/browse/page.tsx": {
+    "mtime": 1793654646.2478752,
+    "seen": 1795988415.618287,
+    "ast_hash": "0776c4f7d4726170472ff5e088dd74df",
+    "semantic_hash": "0776c4f7d4726170472ff5e088dd74df"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(app)/home/page.tsx": {
+    "mtime": 1785605682.1507096,
+    "seen": 1795988415.618287,
+    "ast_hash": "56f0af18f98dd0cfc757ece7e302343f",
+    "semantic_hash": "56f0af18f98dd0cfc757ece7e302343f"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(app)/layout.tsx": {
+    "mtime": 1795049554.6088157,
+    "seen": 1795988415.618287,
+    "ast_hash": "d6e22e5671906e0addb0c8ce2db51bbd",
+    "semantic_hash": "d6e22e5671906e0addb0c8ce2db51bbd"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(app)/list/page.tsx": {
+    "mtime": 1795047394.696467,
+    "seen": 1795988415.618287,
+    "ast_hash": "786ab91719e8b0708637a6079b261a0e",
+    "semantic_hash": "786ab91719e8b0708637a6079b261a0e"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(app)/movie/[id]/MovieDetailClient.tsx": {
+    "mtime": 1795047419.598233,
+    "seen": 1795988415.618287,
+    "ast_hash": "e1faee197b1a242fc5639add8c8315d7",
+    "semantic_hash": "e1faee197b1a242fc5639add8c8315d7"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(app)/movie/[id]/page.tsx": {
+    "mtime": 1784932134.4628098,
+    "seen": 1795988415.618287,
+    "ast_hash": "5273f6023740a91d93894bdc07c7748c",
+    "semantic_hash": "5273f6023740a91d93894bdc07c7748c"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(app)/profile/page.tsx": {
+    "mtime": 1785465553.615605,
+    "seen": 1795988415.618287,
+    "ast_hash": "bf271f9d1ec94d1b1b8683db98447b1f",
+    "semantic_hash": "bf271f9d1ec94d1b1b8683db98447b1f"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(app)/search/page.tsx": {
+    "mtime": 1784745268.4924808,
+    "seen": 1795988415.618287,
+    "ast_hash": "c31f10957ef2b4d706582caec8e3e1e6",
+    "semantic_hash": "c31f10957ef2b4d706582caec8e3e1e6"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(app)/series/[id]/SeriesDetailClient.tsx": {
+    "mtime": 1795050345.079987,
+    "seen": 1795988415.618287,
+    "ast_hash": "177dd8bde00b478f6287d347713e377f",
+    "semantic_hash": "177dd8bde00b478f6287d347713e377f"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(app)/series/[id]/page.tsx": {
+    "mtime": 1784932189.3475235,
+    "seen": 1795988415.618287,
+    "ast_hash": "f8ed8e668d7395b8d059950f7e206b6c",
+    "semantic_hash": "f8ed8e668d7395b8d059950f7e206b6c"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(app)/session/[code]/SessionClient.tsx": {
+    "mtime": 1785610502.6338532,
+    "seen": 1795988415.618287,
+    "ast_hash": "0e11ddff14a32196b73aeeb654a71761",
+    "semantic_hash": "0e11ddff14a32196b73aeeb654a71761"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(app)/session/[code]/page.tsx": {
+    "mtime": 1785605855.374433,
+    "seen": 1795988415.618287,
+    "ast_hash": "0798c3433e96f7fd7c771beb27035f1c",
+    "semantic_hash": "0798c3433e96f7fd7c771beb27035f1c"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(app)/settings/page.tsx": {
+    "mtime": 1785465549.3040009,
+    "seen": 1795988415.618287,
+    "ast_hash": "3267121fd62b1f0d6327633239df597d",
+    "semantic_hash": "3267121fd62b1f0d6327633239df597d"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(app)/swipe/page.tsx": {
+    "mtime": 1795049560.063243,
+    "seen": 1795988415.618287,
+    "ast_hash": "1c944f59dea7e961b06742a3e50ad2a2",
+    "semantic_hash": "1c944f59dea7e961b06742a3e50ad2a2"
+  },
+  "swipefilmNextjs/swipefilm-web/app/(auth)/login/page.tsx": {
+    "mtime": 1785465537.0959954,
+    "seen": 1795988415.618287,
+    "ast_hash": "2147b08aa52235e4d15dfa98dc6bdc5d",
+    "semantic_hash": "2147b08aa52235e4d15dfa98dc6bdc5d"
+  },
+  "swipefilmNextjs/swipefilm-web/app/globals.css": {
+    "mtime": 1795049559.993787,
+    "seen": 1795988415.618287,
+    "ast_hash": "99e8426aa115e09c2bf381f45d3f1458",
+    "semantic_hash": "99e8426aa115e09c2bf381f45d3f1458"
+  },
+  "swipefilmNextjs/swipefilm-web/app/join/[code]/JoinClient.tsx": {
+    "mtime": 1785605728.1458826,
+    "seen": 1795988415.618287,
+    "ast_hash": "e72bbd981e7a29b6a1b45d88fa186e94",
+    "semantic_hash": "e72bbd981e7a29b6a1b45d88fa186e94"
+  },
+  "swipefilmNextjs/swipefilm-web/app/join/[code]/page.tsx": {
+    "mtime": 1785605731.8972425,
+    "seen": 1795988415.618287,
+    "ast_hash": "9eab4c2f32e06e87f236e49ea24eb2b9",
+    "semantic_hash": "9eab4c2f32e06e87f236e49ea24eb2b9"
+  },
+  "swipefilmNextjs/swipefilm-web/app/layout.tsx": {
+    "mtime": 1785465532.8499591,
+    "seen": 1795988415.618287,
+    "ast_hash": "bc08d227283873303e1b61289af4e402",
+    "semantic_hash": "bc08d227283873303e1b61289af4e402"
+  },
+  "swipefilmNextjs/swipefilm-web/app/onboarding/page.tsx": {
+    "mtime": 1795050344.8255408,
+    "seen": 1795988415.618287,
+    "ast_hash": "f1f8237ae4a053d5cfa2380c95b6cc5f",
+    "semantic_hash": "f1f8237ae4a053d5cfa2380c95b6cc5f"
+  },
+  "swipefilmNextjs/swipefilm-web/app/page.tsx": {
+    "mtime": 1785465530.918604,
+    "seen": 1795988415.618287,
+    "ast_hash": "38981227036207ee0685e9cdffd7752c",
+    "semantic_hash": "38981227036207ee0685e9cdffd7752c"
+  },
+  "swipefilmNextjs/swipefilm-web/components/auth/PermissionGuard.tsx": {
+    "mtime": 1785465535.3295152,
+    "seen": 1795988415.618287,
+    "ast_hash": "12baa8248fbe16422c8b6a87a3395733",
+    "semantic_hash": "12baa8248fbe16422c8b6a87a3395733"
+  },
+  "swipefilmNextjs/swipefilm-web/components/layout/MobileNav.tsx": {
+    "mtime": 1795050326.2441897,
+    "seen": 1795988415.618287,
+    "ast_hash": "b7f2b5033c01e09c5210ac1bae74f016",
+    "semantic_hash": "b7f2b5033c01e09c5210ac1bae74f016"
+  },
+  "swipefilmNextjs/swipefilm-web/components/layout/TopNav.tsx": {
+    "mtime": 1795050326.9188461,
+    "seen": 1795988415.618287,
+    "ast_hash": "85a63ba972983bae872187d8db5bb543",
+    "semantic_hash": "85a63ba972983bae872187d8db5bb543"
+  },
+  "swipefilmNextjs/swipefilm-web/components/layout/navItems.ts": {
+    "mtime": 1795050314.3800013,
+    "seen": 1795988415.618287,
+    "ast_hash": "e55d49e32ef0526b0ef45e9af88a6eb2",
+    "semantic_hash": "e55d49e32ef0526b0ef45e9af88a6eb2"
+  },
+  "swipefilmNextjs/swipefilm-web/components/movie/HeaderCarrousel.tsx": {
+    "mtime": 1795047315.4141722,
+    "seen": 1795988415.618287,
+    "ast_hash": "eb819b7d7ecaa459505f0283591e208a",
+    "semantic_hash": "eb819b7d7ecaa459505f0283591e208a"
+  },
+  "swipefilmNextjs/swipefilm-web/components/movie/MovieCard.tsx": {
+    "mtime": 1784422070.6992218,
+    "seen": 1795988415.618287,
+    "ast_hash": "4abe013900c46a143c64995a353d5c17",
+    "semantic_hash": "4abe013900c46a143c64995a353d5c17"
+  },
+  "swipefilmNextjs/swipefilm-web/components/movie/MoviePoster.tsx": {
+    "mtime": 1795043188.5524464,
+    "seen": 1795988415.618287,
+    "ast_hash": "a7846beb54bc3c9d8d650ea5a91673fc",
+    "semantic_hash": "a7846beb54bc3c9d8d650ea5a91673fc"
+  },
+  "swipefilmNextjs/swipefilm-web/components/movie/SectionRow.tsx": {
+    "mtime": 1785769312.365718,
+    "seen": 1795988415.618287,
+    "ast_hash": "9537643ceb86834151b21259f6365941",
+    "semantic_hash": "9537643ceb86834151b21259f6365941"
+  },
+  "swipefilmNextjs/swipefilm-web/components/movie/SwipeActionButtons.tsx": {
+    "mtime": 1795050344.983923,
+    "seen": 1795988415.618287,
+    "ast_hash": "344eb02d520ffd71f5d929a45b9357cf",
+    "semantic_hash": "344eb02d520ffd71f5d929a45b9357cf"
+  },
+  "swipefilmNextjs/swipefilm-web/components/movie/SwipeFocusRail.tsx": {
+    "mtime": 1784745700.1413546,
+    "seen": 1795988415.618287,
+    "ast_hash": "9203eba1ce0b4644d6fa4b360cb75ef4",
+    "semantic_hash": "9203eba1ce0b4644d6fa4b360cb75ef4"
+  },
+  "swipefilmNextjs/swipefilm-web/components/onboarding/ConnectForm.tsx": {
+    "mtime": 1795050314.3298368,
+    "seen": 1795988415.618287,
+    "ast_hash": "949b9a8807eb56856e97f1e6807b0f0d",
+    "semantic_hash": "949b9a8807eb56856e97f1e6807b0f0d"
+  },
+  "swipefilmNextjs/swipefilm-web/components/onboarding/PosterBackdrop.tsx": {
+    "mtime": 1784931137.906622,
+    "seen": 1795988415.618287,
+    "ast_hash": "0146503719867fce171c970e862ef89a",
+    "semantic_hash": "0146503719867fce171c970e862ef89a"
+  },
+  "swipefilmNextjs/swipefilm-web/components/onboarding/PosterSlider.tsx": {
+    "mtime": 1795050344.9367318,
+    "seen": 1795988415.618287,
+    "ast_hash": "b39c05bd832da00e3ebcf4ec9b333ee7",
+    "semantic_hash": "b39c05bd832da00e3ebcf4ec9b333ee7"
+  },
+  "swipefilmNextjs/swipefilm-web/components/onboarding/SetupBackdrop.tsx": {
+    "mtime": 1784995931.7633703,
+    "seen": 1795988415.618287,
+    "ast_hash": "b1dda37fced8a4cc853a8a7995fcb34e",
+    "semantic_hash": "b1dda37fced8a4cc853a8a7995fcb34e"
+  },
+  "swipefilmNextjs/swipefilm-web/components/onboarding/SetupSteps.tsx": {
+    "mtime": 1784995078.7196164,
+    "seen": 1795988415.618287,
+    "ast_hash": "d91ee9b7be2ecdbb01171179cc222047",
+    "semantic_hash": "d91ee9b7be2ecdbb01171179cc222047"
+  },
+  "swipefilmNextjs/swipefilm-web/components/onboarding/SyncingScreen.tsx": {
+    "mtime": 1785464672.1194859,
+    "seen": 1795988415.618287,
+    "ast_hash": "46f47061fb06a5ecb49a0c72c18f5125",
+    "semantic_hash": "46f47061fb06a5ecb49a0c72c18f5125"
+  },
+  "swipefilmNextjs/swipefilm-web/components/onboarding/VerticalPosterCarousel copy.tsx": {
+    "mtime": 1784425038.4464,
+    "seen": 1795988415.618287,
+    "ast_hash": "590ebb9cc8c7aa68b14856aabba9bf04",
+    "semantic_hash": "590ebb9cc8c7aa68b14856aabba9bf04"
+  },
+  "swipefilmNextjs/swipefilm-web/components/onboarding/VerticalPosterCarousel.tsx": {
+    "mtime": 1784425002.1415823,
+    "seen": 1795988415.618287,
+    "ast_hash": "717887fae87a27a9a898c950a732d6f7",
+    "semantic_hash": "717887fae87a27a9a898c950a732d6f7"
+  },
+  "swipefilmNextjs/swipefilm-web/components/ui/Badges.tsx": {
+    "mtime": 1785465242.416494,
+    "seen": 1795988415.618287,
+    "ast_hash": "da00c1cdc3b773aef668a439ee031726",
+    "semantic_hash": "da00c1cdc3b773aef668a439ee031726"
+  },
+  "swipefilmNextjs/swipefilm-web/components/ui/Button.tsx": {
+    "mtime": 1784501016.502959,
+    "seen": 1795988415.618287,
+    "ast_hash": "706454ec478e8da93d8b0638c7ee6c52",
+    "semantic_hash": "706454ec478e8da93d8b0638c7ee6c52"
+  },
+  "swipefilmNextjs/swipefilm-web/components/ui/ScrollArrows.tsx": {
+    "mtime": 1785769275.351937,
+    "seen": 1795988415.618287,
+    "ast_hash": "434cd8b3436f6049c6d9317fc04733ae",
+    "semantic_hash": "434cd8b3436f6049c6d9317fc04733ae"
+  },
+  "swipefilmNextjs/swipefilm-web/components/ui/SeeMoreCard.tsx": {
+    "mtime": 1785769282.9384723,
+    "seen": 1795988415.618287,
+    "ast_hash": "1032a2b69b3b739fcbfe7a45dbf2e599",
+    "semantic_hash": "1032a2b69b3b739fcbfe7a45dbf2e599"
+  },
+  "swipefilmNextjs/swipefilm-web/components/ui/focus-rail.tsx": {
+    "mtime": 1784422070.8705497,
+    "seen": 1795988415.618287,
+    "ast_hash": "1f2b552e0c56f22683b584c5a26e2a87",
+    "semantic_hash": "1f2b552e0c56f22683b584c5a26e2a87"
+  },
+  "swipefilmNextjs/swipefilm-web/eslint.config.mjs": {
+    "mtime": 1781978694.753345,
+    "seen": 1795988415.618287,
+    "ast_hash": "dfa1f5f6a7037bf39dc510f30b180002",
+    "semantic_hash": "dfa1f5f6a7037bf39dc510f30b180002"
+  },
+  "swipefilmNextjs/swipefilm-web/features/auth/AuthContext.tsx": {
+    "mtime": 1784933657.9874325,
+    "seen": 1795988415.618287,
+    "ast_hash": "524ab00607a55f57fd9a913155e048f7",
+    "semantic_hash": "524ab00607a55f57fd9a913155e048f7"
+  },
+  "swipefilmNextjs/swipefilm-web/features/auth/api.ts": {
+    "mtime": 1795050344.8776317,
+    "seen": 1795988415.618287,
+    "ast_hash": "960c4ce629a8b89f37671e263f5fef49",
+    "semantic_hash": "960c4ce629a8b89f37671e263f5fef49"
+  },
+  "swipefilmNextjs/swipefilm-web/features/auth/components/AuthForm.tsx": {
+    "mtime": 1784995168.9255702,
+    "seen": 1795988415.618287,
+    "ast_hash": "0caf8ea4a83315f553ea12dd773f21de",
+    "semantic_hash": "0caf8ea4a83315f553ea12dd773f21de"
+  },
+  "swipefilmNextjs/swipefilm-web/features/auth/usePermission.ts": {
+    "mtime": 1785465493.4003053,
+    "seen": 1795988415.618287,
+    "ast_hash": "56e01e29868eb0695f367ea82dbb54b5",
+    "semantic_hash": "56e01e29868eb0695f367ea82dbb54b5"
+  },
+  "swipefilmNextjs/swipefilm-web/features/catalog/api.ts": {
+    "mtime": 1785549055.285062,
+    "seen": 1795988415.618287,
+    "ast_hash": "d58e8c060175c6e36120567c0c7f4cd4",
+    "semantic_hash": "d58e8c060175c6e36120567c0c7f4cd4"
+  },
+  "swipefilmNextjs/swipefilm-web/features/catalog/components/GenreCarousel.tsx": {
+    "mtime": 1785769329.038998,
+    "seen": 1795988415.618287,
+    "ast_hash": "73a6aed00d629f9c27938eff763d5658",
+    "semantic_hash": "73a6aed00d629f9c27938eff763d5658"
+  },
+  "swipefilmNextjs/swipefilm-web/features/catalog/components/ManageRequestsSection.tsx": {
+    "mtime": 1785465134.7769287,
+    "seen": 1795988415.618287,
+    "ast_hash": "d72813a5e96f4de01e96a4fccf1cfea3",
+    "semantic_hash": "d72813a5e96f4de01e96a4fccf1cfea3"
+  },
+  "swipefilmNextjs/swipefilm-web/features/catalog/components/MovieRequestCard.tsx": {
+    "mtime": 1785465083.7213612,
+    "seen": 1795988415.618287,
+    "ast_hash": "543b7ee1664b631ebd8fa48d5ff07b06",
+    "semantic_hash": "543b7ee1664b631ebd8fa48d5ff07b06"
+  },
+  "swipefilmNextjs/swipefilm-web/features/catalog/components/MyRequestsSection.tsx": {
+    "mtime": 1785465117.9243631,
+    "seen": 1795988415.618287,
+    "ast_hash": "e61a87b12ee92b371befeb3552dcc4a8",
+    "semantic_hash": "e61a87b12ee92b371befeb3552dcc4a8"
+  },
+  "swipefilmNextjs/swipefilm-web/features/catalog/components/RequestOptionsModal.tsx": {
+    "mtime": 1785463693.805385,
+    "seen": 1795988415.618287,
+    "ast_hash": "86bb73316eae7308dedb87e62e37d4ce",
+    "semantic_hash": "86bb73316eae7308dedb87e62e37d4ce"
+  },
+  "swipefilmNextjs/swipefilm-web/features/catalog/components/SeriesRequestModal.tsx": {
+    "mtime": 1785465091.59696,
+    "seen": 1795988415.618287,
+    "ast_hash": "47fc60965ea50379bbd319e4c2a0dec7",
+    "semantic_hash": "47fc60965ea50379bbd319e4c2a0dec7"
+  },
+  "swipefilmNextjs/swipefilm-web/features/catalog/components/SimilarMedia.tsx": {
+    "mtime": 1785769616.5631132,
+    "seen": 1795988415.618287,
+    "ast_hash": "d0ce223300387add17961fda7cd80639",
+    "semantic_hash": "d0ce223300387add17961fda7cd80639"
+  },
+  "swipefilmNextjs/swipefilm-web/features/jobs/api.ts": {
+    "mtime": 1785464360.5745347,
+    "seen": 1795988415.618287,
+    "ast_hash": "84dde3f3327c313e4ed2b0aee806e68d",
+    "semantic_hash": "84dde3f3327c313e4ed2b0aee806e68d"
+  },
+  "swipefilmNextjs/swipefilm-web/features/jobs/components/JobsSection.tsx": {
+    "mtime": 1785464373.9125795,
+    "seen": 1795988415.618287,
+    "ast_hash": "106ad6479a43693cf36101adbc0431d9",
+    "semantic_hash": "106ad6479a43693cf36101adbc0431d9"
+  },
+  "swipefilmNextjs/swipefilm-web/features/logs/api.ts": {
+    "mtime": 1785464384.5040016,
+    "seen": 1795988415.618287,
+    "ast_hash": "b56becb77580ebfafdbd5c369bc060af",
+    "semantic_hash": "b56becb77580ebfafdbd5c369bc060af"
+  },
+  "swipefilmNextjs/swipefilm-web/features/logs/components/LogsSection.tsx": {
+    "mtime": 1785464400.6954126,
+    "seen": 1795988415.618287,
+    "ast_hash": "20b53a1d13cede8a2d3f1ca00e13f026",
+    "semantic_hash": "20b53a1d13cede8a2d3f1ca00e13f026"
+  },
+  "swipefilmNextjs/swipefilm-web/features/media-server/api.ts": {
+    "mtime": 1785464196.0728617,
+    "seen": 1795988415.618287,
+    "ast_hash": "73a8f535598850653c33733d4d045efa",
+    "semantic_hash": "73a8f535598850653c33733d4d045efa"
+  },
+  "swipefilmNextjs/swipefilm-web/features/media-server/components/ServersSection.tsx": {
+    "mtime": 1785464211.2207243,
+    "seen": 1795988415.618287,
+    "ast_hash": "6a7528057bbf1bf33813ccf8c9613790",
+    "semantic_hash": "6a7528057bbf1bf33813ccf8c9613790"
+  },
+  "swipefilmNextjs/swipefilm-web/features/profile/api.ts": {
+    "mtime": 1785464225.2263236,
+    "seen": 1795988415.618287,
+    "ast_hash": "2e139586e7fcc02321cab32b459fb5c0",
+    "semantic_hash": "2e139586e7fcc02321cab32b459fb5c0"
+  },
+  "swipefilmNextjs/swipefilm-web/features/profile/components/AppearanceSection.tsx": {
+    "mtime": 1785464262.878994,
+    "seen": 1795988415.618287,
+    "ast_hash": "9a0c79b1adc19aebd025d7fb49d573b4",
+    "semantic_hash": "9a0c79b1adc19aebd025d7fb49d573b4"
+  },
+  "swipefilmNextjs/swipefilm-web/features/profile/components/MyPasswordSection.tsx": {
+    "mtime": 1785464247.4915047,
+    "seen": 1795988415.618287,
+    "ast_hash": "61157d3cebcb1e7cbd842a0214b1c999",
+    "semantic_hash": "61157d3cebcb1e7cbd842a0214b1c999"
+  },
+  "swipefilmNextjs/swipefilm-web/features/profile/components/MyProfileSection.tsx": {
+    "mtime": 1785464237.2688706,
+    "seen": 1795988415.618287,
+    "ast_hash": "b9e98e78e471b49bea1324b7bb139300",
+    "semantic_hash": "b9e98e78e471b49bea1324b7bb139300"
+  },
+  "swipefilmNextjs/swipefilm-web/features/radarr/api.ts": {
+    "mtime": 1785463380.0009882,
+    "seen": 1795988415.618287,
+    "ast_hash": "bd34cca3a4e93d1eca8477ed96052e7e",
+    "semantic_hash": "bd34cca3a4e93d1eca8477ed96052e7e"
+  },
+  "swipefilmNextjs/swipefilm-web/features/radarr/components/RadarrOnboardingStep.tsx": {
+    "mtime": 1785463431.3172154,
+    "seen": 1795988415.618287,
+    "ast_hash": "9313dc7411b81b5e60a6f37b4762a31b",
+    "semantic_hash": "9313dc7411b81b5e60a6f37b4762a31b"
+  },
+  "swipefilmNextjs/swipefilm-web/features/radarr/components/RadarrSettingsSection.tsx": {
+    "mtime": 1785463421.0157096,
+    "seen": 1795988415.618287,
+    "ast_hash": "888089ee008c56bd2132a85a737edb42",
+    "semantic_hash": "888089ee008c56bd2132a85a737edb42"
+  },
+  "swipefilmNextjs/swipefilm-web/features/session/api.ts": {
+    "mtime": 1785610463.1029758,
+    "seen": 1795988415.618287,
+    "ast_hash": "9a794c5790575375c1091b5810f8ab3f",
+    "semantic_hash": "9a794c5790575375c1091b5810f8ab3f"
+  },
+  "swipefilmNextjs/swipefilm-web/features/session/components/CreateSessionButton.tsx": {
+    "mtime": 1785605607.5268242,
+    "seen": 1795988415.618287,
+    "ast_hash": "565f0ab4abf3aee429a8999eda8a9c39",
+    "semantic_hash": "565f0ab4abf3aee429a8999eda8a9c39"
+  },
+  "swipefilmNextjs/swipefilm-web/features/session/components/HostGenrePicker.tsx": {
+    "mtime": 1785608517.5418608,
+    "seen": 1795988415.618287,
+    "ast_hash": "2157989947e4d14ab5accdf742ad88b0",
+    "semantic_hash": "2157989947e4d14ab5accdf742ad88b0"
+  },
+  "swipefilmNextjs/swipefilm-web/features/session/components/JoinQrCode.tsx": {
+    "mtime": 1785605564.4315412,
+    "seen": 1795988415.618287,
+    "ast_hash": "6f0cd004522fc8e1ef5a60dd87c4b7e7",
+    "semantic_hash": "6f0cd004522fc8e1ef5a60dd87c4b7e7"
+  },
+  "swipefilmNextjs/swipefilm-web/features/session/components/JoinScreen.tsx": {
+    "mtime": 1785608561.110179,
+    "seen": 1795988415.618287,
+    "ast_hash": "9a23b5fcd50702c827db9bed0f604648",
+    "semantic_hash": "9a23b5fcd50702c827db9bed0f604648"
+  },
+  "swipefilmNextjs/swipefilm-web/features/session/components/MatchesReveal.tsx": {
+    "mtime": 1785608543.2731104,
+    "seen": 1795988415.618287,
+    "ast_hash": "76b408c350841161852eadf814721c6d",
+    "semantic_hash": "76b408c350841161852eadf814721c6d"
+  },
+  "swipefilmNextjs/swipefilm-web/features/session/components/SessionLobby.tsx": {
+    "mtime": 1785610473.7439396,
+    "seen": 1795988415.618287,
+    "ast_hash": "1ff1da79f3f7804a97e92b5010f9d7bd",
+    "semantic_hash": "1ff1da79f3f7804a97e92b5010f9d7bd"
+  },
+  "swipefilmNextjs/swipefilm-web/features/session/components/SessionSwipeDeck.tsx": {
+    "mtime": 1785605586.6477745,
+    "seen": 1795988415.618287,
+    "ast_hash": "2f98714b39e7dfe2fc9dd8c736e3862a",
+    "semantic_hash": "2f98714b39e7dfe2fc9dd8c736e3862a"
+  },
+  "swipefilmNextjs/swipefilm-web/features/session/useSessionHub.ts": {
+    "mtime": 1785605532.6333964,
+    "seen": 1795988415.618287,
+    "ast_hash": "ad6026f0a4be857fecf610af731740df",
+    "semantic_hash": "ad6026f0a4be857fecf610af731740df"
+  },
+  "swipefilmNextjs/swipefilm-web/features/sonarr/api.ts": {
+    "mtime": 1785463454.1358452,
+    "seen": 1795988415.618287,
+    "ast_hash": "4230335af426ae8e5401e5e2f73ddb76",
+    "semantic_hash": "4230335af426ae8e5401e5e2f73ddb76"
+  },
+  "swipefilmNextjs/swipefilm-web/features/sonarr/components/SonarrOnboardingStep.tsx": {
+    "mtime": 1785463468.6750977,
+    "seen": 1795988415.618287,
+    "ast_hash": "9496b8f3c725f0962252509ccd7848af",
+    "semantic_hash": "9496b8f3c725f0962252509ccd7848af"
+  },
+  "swipefilmNextjs/swipefilm-web/features/sonarr/components/SonarrSettingsSection.tsx": {
+    "mtime": 1785463461.4392512,
+    "seen": 1795988415.618287,
+    "ast_hash": "c1d25c2f26b0102a223491ba569abb11",
+    "semantic_hash": "c1d25c2f26b0102a223491ba569abb11"
+  },
+  "swipefilmNextjs/swipefilm-web/features/users/api.ts": {
+    "mtime": 1785464279.4439516,
+    "seen": 1795988415.618287,
+    "ast_hash": "eae401d7a3963ceece8d305f8788ef3a",
+    "semantic_hash": "eae401d7a3963ceece8d305f8788ef3a"
+  },
+  "swipefilmNextjs/swipefilm-web/features/users/components/DefaultPermissionsSection.tsx": {
+    "mtime": 1785464308.502987,
+    "seen": 1795988415.618287,
+    "ast_hash": "77969d9124791a6186a2d808f3f30b28",
+    "semantic_hash": "77969d9124791a6186a2d808f3f30b28"
+  },
+  "swipefilmNextjs/swipefilm-web/features/users/components/PermToggle.tsx": {
+    "mtime": 1785464297.9897532,
+    "seen": 1795988415.618287,
+    "ast_hash": "7b91e5078541eff56b688c40781a6158",
+    "semantic_hash": "7b91e5078541eff56b688c40781a6158"
+  },
+  "swipefilmNextjs/swipefilm-web/features/users/components/UsersSection.tsx": {
+    "mtime": 1785464345.178289,
+    "seen": 1795988415.618287,
+    "ast_hash": "6a977626fa3b69eb7ce48b013195b072",
+    "semantic_hash": "6a977626fa3b69eb7ce48b013195b072"
+  },
+  "swipefilmNextjs/swipefilm-web/features/users/constants.ts": {
+    "mtime": 1785464290.4641008,
+    "seen": 1795988415.618287,
+    "ast_hash": "ca04846e43b0f02b5ab9806f1b9c38f1",
+    "semantic_hash": "ca04846e43b0f02b5ab9806f1b9c38f1"
+  },
+  "swipefilmNextjs/swipefilm-web/features/webhook/api.ts": {
+    "mtime": 1785463333.6275067,
+    "seen": 1795988415.618287,
+    "ast_hash": "745717c8a807ce564103825959115bca",
+    "semantic_hash": "745717c8a807ce564103825959115bca"
+  },
+  "swipefilmNextjs/swipefilm-web/features/webhook/components/PublicUrlStep.tsx": {
+    "mtime": 1785463363.486189,
+    "seen": 1795988415.618287,
+    "ast_hash": "ae6cd5a82b14861c8f2813ad2893caa3",
+    "semantic_hash": "ae6cd5a82b14861c8f2813ad2893caa3"
+  },
+  "swipefilmNextjs/swipefilm-web/features/webhook/components/WebhookSettingsSection.tsx": {
+    "mtime": 1785463349.2930045,
+    "seen": 1795988415.618287,
+    "ast_hash": "755abeb07e9861241c5276c6dd3d8f17",
+    "semantic_hash": "755abeb07e9861241c5276c6dd3d8f17"
+  },
+  "swipefilmNextjs/swipefilm-web/hooks/useContainerSize.ts": {
+    "mtime": 1784422070.8789082,
+    "seen": 1795988415.618287,
+    "ast_hash": "a1acc6d2c1455a7acb4b3e6d72d99085",
+    "semantic_hash": "a1acc6d2c1455a7acb4b3e6d72d99085"
+  },
+  "swipefilmNextjs/swipefilm-web/hooks/useHomeSections.ts": {
+    "mtime": 1784508487.855644,
+    "seen": 1795988415.618287,
+    "ast_hash": "9208bcf37a69fb6a4fc475ecb9e9a5bc",
+    "semantic_hash": "9208bcf37a69fb6a4fc475ecb9e9a5bc"
+  },
+  "swipefilmNextjs/swipefilm-web/hooks/useHorizontalScroll.ts": {
+    "mtime": 1785768078.5582442,
+    "seen": 1795988415.618287,
+    "ast_hash": "e077d7d09b021e7af6b9b5e57656c9e6",
+    "semantic_hash": "e077d7d09b021e7af6b9b5e57656c9e6"
+  },
+  "swipefilmNextjs/swipefilm-web/hooks/useMovieDetail.ts": {
+    "mtime": 1785548511.6466663,
+    "seen": 1795988415.618287,
+    "ast_hash": "c682164192a7e486d2f36a2287b96aa9",
+    "semantic_hash": "c682164192a7e486d2f36a2287b96aa9"
+  },
+  "swipefilmNextjs/swipefilm-web/hooks/useSeriesDetail.ts": {
+    "mtime": 1784934426.6431189,
+    "seen": 1795988415.618287,
+    "ast_hash": "fa503434e098f7a35f42efa1796900ec",
+    "semantic_hash": "fa503434e098f7a35f42efa1796900ec"
+  },
+  "swipefilmNextjs/swipefilm-web/hooks/useSeriesSeasons.ts": {
+    "mtime": 1784934432.9324763,
+    "seen": 1795988415.618287,
+    "ast_hash": "baee82e0064a879cf47a2d9f8c8ee165",
+    "semantic_hash": "baee82e0064a879cf47a2d9f8c8ee165"
+  },
+  "swipefilmNextjs/swipefilm-web/hooks/useStaticRouteId.ts": {
+    "mtime": 1784934410.0115156,
+    "seen": 1795988415.618287,
+    "ast_hash": "674bb39d042960231d1147634679735c",
+    "semantic_hash": "674bb39d042960231d1147634679735c"
+  },
+  "swipefilmNextjs/swipefilm-web/hooks/useTheme.ts": {
+    "mtime": 1784422070.9304953,
+    "seen": 1795988415.618287,
+    "ast_hash": "4f558b31c960a31e91c4a2fd12395df7",
+    "semantic_hash": "4f558b31c960a31e91c4a2fd12395df7"
+  },
+  "swipefilmNextjs/swipefilm-web/hooks/useWatchlist.ts": {
+    "mtime": 1784508545.0810156,
+    "seen": 1795988415.618287,
+    "ast_hash": "571d09cd9f5c2c235d9f847e49ad2175",
+    "semantic_hash": "571d09cd9f5c2c235d9f847e49ad2175"
+  },
+  "swipefilmNextjs/swipefilm-web/lib/api.ts": {
+    "mtime": 1795050309.2627923,
+    "seen": 1795988415.618287,
+    "ast_hash": "f0988a46f6310c073cf3ab7dbaf8a005",
+    "semantic_hash": "f0988a46f6310c073cf3ab7dbaf8a005"
+  },
+  "swipefilmNextjs/swipefilm-web/lib/permissions.ts": {
+    "mtime": 1784422071.0037067,
+    "seen": 1795988415.618287,
+    "ast_hash": "00452ad90d6777f58ef28c230f789853",
+    "semantic_hash": "00452ad90d6777f58ef28c230f789853"
+  },
+  "swipefilmNextjs/swipefilm-web/lib/store.ts": {
+    "mtime": 1784508394.0215385,
+    "seen": 1795988415.618287,
+    "ast_hash": "d638f06747eb416d22335b80a8d58eb7",
+    "semantic_hash": "d638f06747eb416d22335b80a8d58eb7"
+  },
+  "swipefilmNextjs/swipefilm-web/lib/utils.ts": {
+    "mtime": 1785472524.776765,
+    "seen": 1795988415.618287,
+    "ast_hash": "b8aa1dcd11def7e78d2e0aab0c2e13f3",
+    "semantic_hash": "b8aa1dcd11def7e78d2e0aab0c2e13f3"
+  },
+  "swipefilmNextjs/swipefilm-web/next.config.ts": {
+    "mtime": 1795043611.9619968,
+    "seen": 1795988415.618287,
+    "ast_hash": "f00f95ad34622daf9f60c7b80411f8b7",
+    "semantic_hash": "f00f95ad34622daf9f60c7b80411f8b7"
+  },
+  "swipefilmNextjs/swipefilm-web/package.json": {
+    "mtime": 1785605490.4980679,
+    "seen": 1795988415.618287,
+    "ast_hash": "1b94d96fa69819ded79d084c5fd1afa6",
+    "semantic_hash": "1b94d96fa69819ded79d084c5fd1afa6"
+  },
+  "swipefilmNextjs/swipefilm-web/postcss.config.mjs": {
+    "mtime": 1781978694.92838,
+    "seen": 1795988415.618287,
+    "ast_hash": "239f3ebf717465dc636818a1a619398d",
+    "semantic_hash": "239f3ebf717465dc636818a1a619398d"
+  },
+  "swipefilmNextjs/swipefilm-web/scripts/watch-build.mjs": {
+    "mtime": 1785019575.3738322,
+    "seen": 1795988415.618287,
+    "ast_hash": "d3e20696f92a8b8d427e6d8ecdff0c4e",
+    "semantic_hash": "d3e20696f92a8b8d427e6d8ecdff0c4e"
+  },
+  "swipefilmNextjs/swipefilm-web/shared/types/arr.ts": {
+    "mtime": 1785463247.6098127,
+    "seen": 1795988415.618287,
+    "ast_hash": "a112a29056398a0fb68e6740c474f7cb",
+    "semantic_hash": "a112a29056398a0fb68e6740c474f7cb"
+  },
+  "swipefilmNextjs/swipefilm-web/shared/ui/ArrConnectionSection.tsx": {
+    "mtime": 1785463283.7830503,
+    "seen": 1795988415.618287,
+    "ast_hash": "b655750908b17749c6d7e926dac22b52",
+    "semantic_hash": "b655750908b17749c6d7e926dac22b52"
+  },
+  "swipefilmNextjs/swipefilm-web/shared/ui/ArrOnboardingStep.tsx": {
+    "mtime": 1785463315.2452743,
+    "seen": 1795988415.618287,
+    "ast_hash": "1a5840d8a6d7660d9ec25d9110f53aac",
+    "semantic_hash": "1a5840d8a6d7660d9ec25d9110f53aac"
+  },
+  "swipefilmNextjs/swipefilm-web/shared/ui/FormPrimitives.tsx": {
+    "mtime": 1785463240.3575506,
+    "seen": 1795988415.618287,
+    "ast_hash": "0e2b854d512c8c34ab80988975b05eff",
+    "semantic_hash": "0e2b854d512c8c34ab80988975b05eff"
+  },
+  "swipefilmNextjs/swipefilm-web/tsconfig.json": {
+    "mtime": 1781978694.923773,
+    "seen": 1795988415.618287,
+    "ast_hash": "02fc19ad21338c2ab820a70136310db4",
+    "semantic_hash": "02fc19ad21338c2ab820a70136310db4"
+  },
+  "swipefilmNextjs/swipefilm-web/types/index.ts": {
+    "mtime": 1784933639.4381356,
+    "seen": 1795988415.618287,
+    "ast_hash": "ab3c08e106bf117532917e0a3189a03a",
+    "semantic_hash": "ab3c08e106bf117532917e0a3189a03a"
+  },
+  "swipefilm/swipefilm.sln": {
+    "mtime": 1780184913.8622062,
+    "seen": 1795988415.618287,
+    "ast_hash": "e36044cb0dfb2e725878b63335c1a6ba",
+    "semantic_hash": "e36044cb0dfb2e725878b63335c1a6ba"
+  },
+  "swipefilm/swipefilm/.claude/launch.json": {
+    "mtime": 1784132212.918852,
+    "seen": 1795988415.618287,
+    "ast_hash": "68c70c3292f3ca55bca2a7f685706ecb",
+    "semantic_hash": "68c70c3292f3ca55bca2a7f685706ecb"
+  },
+  "swipefilm/swipefilm/Auth/AppConfigService.cs": {
+    "mtime": 1795050237.958891,
+    "seen": 1795988415.618287,
+    "ast_hash": "a5a6981b52f9a767b968a0e0f377ff16",
+    "semantic_hash": "a5a6981b52f9a767b968a0e0f377ff16"
+  },
+  "swipefilm/swipefilm/Auth/AuthManager.cs": {
+    "mtime": 1784933282.9837735,
+    "seen": 1795988415.618287,
+    "ast_hash": "1012008652a4e15170f8380e32c0ccc0",
+    "semantic_hash": "1012008652a4e15170f8380e32c0ccc0"
+  },
+  "swipefilm/swipefilm/Auth/EncryptionService.cs": {
+    "mtime": 1780199919.9744732,
+    "seen": 1795988415.618287,
+    "ast_hash": "3bc4bcc1be256fa3729acfb11e2ad3f2",
+    "semantic_hash": "3bc4bcc1be256fa3729acfb11e2ad3f2"
+  },
+  "swipefilm/swipefilm/Auth/ExternalLinkHelper.cs": {
+    "mtime": 1784413744.8340778,
+    "seen": 1795988415.618287,
+    "ast_hash": "bb0f6ac7f26fdfa7b414ae478ae2949e",
+    "semantic_hash": "bb0f6ac7f26fdfa7b414ae478ae2949e"
+  },
+  "swipefilm/swipefilm/Auth/HangfireAuthFilter.cs": {
+    "mtime": 1780239245.1655688,
+    "seen": 1795988415.618287,
+    "ast_hash": "2a304489cfee58512c9c751d96133c3f",
+    "semantic_hash": "2a304489cfee58512c9c751d96133c3f"
+  },
+  "swipefilm/swipefilm/Auth/IMediaServerService.cs": {
+    "mtime": 1795469984.9502475,
+    "seen": 1795988415.618287,
+    "ast_hash": "0c086a9928d6f057dab820e761db29ac",
+    "semantic_hash": "0c086a9928d6f057dab820e761db29ac"
+  },
+  "swipefilm/swipefilm/Auth/JellyfinHttp.cs": {
+    "mtime": 1795050237.610094,
+    "seen": 1795988415.618287,
+    "ast_hash": "e4ae4011056d23dd941900888c2dfe71",
+    "semantic_hash": "e4ae4011056d23dd941900888c2dfe71"
+  },
+  "swipefilm/swipefilm/Auth/JellyfinService.cs": {
+    "mtime": 1795469985.1137788,
+    "seen": 1795988415.618287,
+    "ast_hash": "2198854978ce305b47f3f8d6fecc83ac",
+    "semantic_hash": "2198854978ce305b47f3f8d6fecc83ac"
+  },
+  "swipefilm/swipefilm/Auth/MediaRequestService.cs": {
+    "mtime": 1785766982.510979,
+    "seen": 1795988415.618287,
+    "ast_hash": "535de709742f02fd13c5cafb0cea3204",
+    "semantic_hash": "535de709742f02fd13c5cafb0cea3204"
+  },
+  "swipefilm/swipefilm/Auth/PersonalizedDiscoveryService.cs": {
+    "mtime": 1783737170.8386564,
+    "seen": 1795988415.618287,
+    "ast_hash": "3b7746555a1c768117f6856d7cac10db",
+    "semantic_hash": "3b7746555a1c768117f6856d7cac10db"
+  },
+  "swipefilm/swipefilm/Auth/PlexService.cs": {
+    "mtime": 1785016557.7823646,
+    "seen": 1795988415.618287,
+    "ast_hash": "119d0015a5792fc265a06fee3927b482",
+    "semantic_hash": "119d0015a5792fc265a06fee3927b482"
+  },
+  "swipefilm/swipefilm/Auth/RadarrService.cs": {
+    "mtime": 1785029602.9213493,
+    "seen": 1795988415.618287,
+    "ast_hash": "9fbc2413be08c9b86513705bc31a048b",
+    "semantic_hash": "9fbc2413be08c9b86513705bc31a048b"
+  },
+  "swipefilm/swipefilm/Auth/RecommendationEngine.cs": {
+    "mtime": 1795471198.4844,
+    "seen": 1795988415.618287,
+    "ast_hash": "c279d65bc138fd230edc7926543b6615",
+    "semantic_hash": "c279d65bc138fd230edc7926543b6615"
+  },
+  "swipefilm/swipefilm/Auth/RequirePermissionAttribute.cs": {
+    "mtime": 1783546483.8878338,
+    "seen": 1795988415.618287,
+    "ast_hash": "39fcd4dcbbe4d6ce4552590479e30c26",
+    "semantic_hash": "39fcd4dcbbe4d6ce4552590479e30c26"
+  },
+  "swipefilm/swipefilm/Auth/SessionService.cs": {
+    "mtime": 1785610389.9643974,
+    "seen": 1795988415.618287,
+    "ast_hash": "0b69b1d99ed94930e651b1736e00fca4",
+    "semantic_hash": "0b69b1d99ed94930e651b1736e00fca4"
+  },
+  "swipefilm/swipefilm/Auth/SonarrService.cs": {
+    "mtime": 1785029610.4798572,
+    "seen": 1795988415.618287,
+    "ast_hash": "1c04e15074db3d8c911d09c31f9c07c1",
+    "semantic_hash": "1c04e15074db3d8c911d09c31f9c07c1"
+  },
+  "swipefilm/swipefilm/Auth/SyncBackgroundService.cs": {
+    "mtime": 1795050281.8728383,
+    "seen": 1795988415.618287,
+    "ast_hash": "1db43e0da77d45b223aebe126557d0b5",
+    "semantic_hash": "1db43e0da77d45b223aebe126557d0b5"
+  },
+  "swipefilm/swipefilm/Auth/SyncService.cs": {
+    "mtime": 1795470111.7377405,
+    "seen": 1795988415.618287,
+    "ast_hash": "1b9011951437e2d5c2b5876db7521e7f",
+    "semantic_hash": "1b9011951437e2d5c2b5876db7521e7f"
+  },
+  "swipefilm/swipefilm/Auth/TasteDecay.cs": {
+    "mtime": 1795471066.1486497,
+    "seen": 1795988415.618287,
+    "ast_hash": "96e15cadaf88713502a47ef34bbdba61",
+    "semantic_hash": "96e15cadaf88713502a47ef34bbdba61"
+  },
+  "swipefilm/swipefilm/Auth/TmdbService.cs": {
+    "mtime": 1795470492.7701666,
+    "seen": 1795988415.618287,
+    "ast_hash": "69d2196a052e74ad00e36a3978e0e1c3",
+    "semantic_hash": "69d2196a052e74ad00e36a3978e0e1c3"
+  },
+  "swipefilm/swipefilm/Controllers/AuthController.cs": {
+    "mtime": 1795050237.9811144,
+    "seen": 1795988415.618287,
+    "ast_hash": "2d250d70dd69f1878ffe73850e0d0512",
+    "semantic_hash": "2d250d70dd69f1878ffe73850e0d0512"
+  },
+  "swipefilm/swipefilm/Controllers/JobsController.cs": {
+    "mtime": 1784997961.2032924,
+    "seen": 1795988415.618287,
+    "ast_hash": "b96a49f93061c6135c90d6f0431bd701",
+    "semantic_hash": "b96a49f93061c6135c90d6f0431bd701"
+  },
+  "swipefilm/swipefilm/Controllers/LogsController.cs": {
+    "mtime": 1784412861.002956,
+    "seen": 1795988415.618287,
+    "ast_hash": "e6bdb3bfdf5aee84178ca673ca6262d4",
+    "semantic_hash": "e6bdb3bfdf5aee84178ca673ca6262d4"
+  },
+  "swipefilm/swipefilm/Controllers/MediaRequestController.cs": {
+    "mtime": 1784131331.6134415,
+    "seen": 1795988415.618287,
+    "ast_hash": "1c95fa307a793bf8b94d235106619cd3",
+    "semantic_hash": "1c95fa307a793bf8b94d235106619cd3"
+  },
+  "swipefilm/swipefilm/Controllers/MovieController.cs": {
+    "mtime": 1784685414.1751,
+    "seen": 1795988415.618287,
+    "ast_hash": "010d90e87f407f37a31fc06d733a3ce9",
+    "semantic_hash": "010d90e87f407f37a31fc06d733a3ce9"
+  },
+  "swipefilm/swipefilm/Controllers/PermissionsController.cs": {
+    "mtime": 1783547107.3339446,
+    "seen": 1795988415.618287,
+    "ast_hash": "2d1e3a7396a674c820f8e6f96dc4db43",
+    "semantic_hash": "2d1e3a7396a674c820f8e6f96dc4db43"
+  },
+  "swipefilm/swipefilm/Controllers/RadarrController.cs": {
+    "mtime": 1785451728.5073042,
+    "seen": 1795988415.618287,
+    "ast_hash": "9d435f9dc7e83ddbcbcd4fc1c46742df",
+    "semantic_hash": "9d435f9dc7e83ddbcbcd4fc1c46742df"
+  },
+  "swipefilm/swipefilm/Controllers/RadarrWebhookController.cs": {
+    "mtime": 1785455599.4546916,
+    "seen": 1795988415.618287,
+    "ast_hash": "43dbad32fd3402d130212ec15da51813",
+    "semantic_hash": "43dbad32fd3402d130212ec15da51813"
+  },
+  "swipefilm/swipefilm/Controllers/RecommendationController.cs": {
+    "mtime": 1795471193.598197,
+    "seen": 1795988415.618287,
+    "ast_hash": "f7cd0271c0378d9826875ed6e6d710cf",
+    "semantic_hash": "f7cd0271c0378d9826875ed6e6d710cf"
+  },
+  "swipefilm/swipefilm/Controllers/SearchController.cs": {
+    "mtime": 1784507574.9141636,
+    "seen": 1795988415.618287,
+    "ast_hash": "7e99cd7b0009b2bff2290e6f2cf0001e",
+    "semantic_hash": "7e99cd7b0009b2bff2290e6f2cf0001e"
+  },
+  "swipefilm/swipefilm/Controllers/SeriesController.cs": {
+    "mtime": 1784685434.7686534,
+    "seen": 1795988415.618287,
+    "ast_hash": "f2278945d600d6b2e8f0a68ff058a4af",
+    "semantic_hash": "f2278945d600d6b2e8f0a68ff058a4af"
+  },
+  "swipefilm/swipefilm/Controllers/SessionController.cs": {
+    "mtime": 1785610399.591396,
+    "seen": 1795988415.618287,
+    "ast_hash": "8c2b74d742898c100863f74cc19cae49",
+    "semantic_hash": "8c2b74d742898c100863f74cc19cae49"
+  },
+  "swipefilm/swipefilm/Controllers/SettingsController.cs": {
+    "mtime": 1785022422.52523,
+    "seen": 1795988415.618287,
+    "ast_hash": "a5a879f341c9389ca364684c7166265a",
+    "semantic_hash": "a5a879f341c9389ca364684c7166265a"
+  },
+  "swipefilm/swipefilm/Controllers/SetupController.cs": {
+    "mtime": 1795050273.3080435,
+    "seen": 1795988415.618287,
+    "ast_hash": "f2a8f155d3fd9fad376fee69228c6383",
+    "semantic_hash": "f2a8f155d3fd9fad376fee69228c6383"
+  },
+  "swipefilm/swipefilm/Controllers/SonarrController.cs": {
+    "mtime": 1785451749.5407288,
+    "seen": 1795988415.618287,
+    "ast_hash": "e6be37e74d4f44d32520d05868853041",
+    "semantic_hash": "e6be37e74d4f44d32520d05868853041"
+  },
+  "swipefilm/swipefilm/Controllers/SonarrWebhookController.cs": {
+    "mtime": 1785455604.1773186,
+    "seen": 1795988415.618287,
+    "ast_hash": "74b73d933bc95db452ff48764eb14af0",
+    "semantic_hash": "74b73d933bc95db452ff48764eb14af0"
+  },
+  "swipefilm/swipefilm/Controllers/SwipeController.cs.cs": {
+    "mtime": 1783733562.9408414,
+    "seen": 1795988415.618287,
+    "ast_hash": "36342c153067102bbdf0e9ad47ba5061",
+    "semantic_hash": "36342c153067102bbdf0e9ad47ba5061"
+  },
+  "swipefilm/swipefilm/Controllers/SyncController.cs": {
+    "mtime": 1784685469.584223,
+    "seen": 1795988415.618287,
+    "ast_hash": "3ba245ac54d0f7cb9f12c15e57cde308",
+    "semantic_hash": "3ba245ac54d0f7cb9f12c15e57cde308"
+  },
+  "swipefilm/swipefilm/Controllers/TmdbController.cs": {
+    "mtime": 1784931090.0738285,
+    "seen": 1795988415.618287,
+    "ast_hash": "5ddcd78616707387bf3d58be0443a5a9",
+    "semantic_hash": "5ddcd78616707387bf3d58be0443a5a9"
+  },
+  "swipefilm/swipefilm/Controllers/UserServerController.cs": {
+    "mtime": 1784685366.7474096,
+    "seen": 1795988415.618287,
+    "ast_hash": "dbcca4264bee10727a956eea045965fd",
+    "semantic_hash": "dbcca4264bee10727a956eea045965fd"
+  },
+  "swipefilm/swipefilm/Controllers/UserSettingsController.cs": {
+    "mtime": 1784933342.5800838,
+    "seen": 1795988415.618287,
+    "ast_hash": "5b752c22ae4ab4082302e0cd69488ce2",
+    "semantic_hash": "5b752c22ae4ab4082302e0cd69488ce2"
+  },
+  "swipefilm/swipefilm/Controllers/WatchlistController.cs": {
+    "mtime": 1785608332.2741468,
+    "seen": 1795988415.618287,
+    "ast_hash": "249d6a6c119f033cbc01c814808b8c17",
+    "semantic_hash": "249d6a6c119f033cbc01c814808b8c17"
+  },
+  "swipefilm/swipefilm/Controllers/WeatherForecastController.cs": {
+    "mtime": 1780184913.5311918,
+    "seen": 1795988415.618287,
+    "ast_hash": "08e5ba513fc22226c5fbadba3bb91570",
+    "semantic_hash": "08e5ba513fc22226c5fbadba3bb91570"
+  },
+  "swipefilm/swipefilm/Data/AppDbContext.cs": {
+    "mtime": 1784933085.315744,
+    "seen": 1795988415.618287,
+    "ast_hash": "1b1781258aa84ffc43f548d5ae1989a8",
+    "semantic_hash": "1b1781258aa84ffc43f548d5ae1989a8"
+  },
+  "swipefilm/swipefilm/Data/Configurations/AppSettingsConfiguration.cs": {
+    "mtime": 1782525851.258625,
+    "seen": 1795988415.618287,
+    "ast_hash": "6584e1597725528f39affd4f81401711",
+    "semantic_hash": "6584e1597725528f39affd4f81401711"
+  },
+  "swipefilm/swipefilm/Data/Configurations/DiscoveryCacheConfiguration.cs": {
+    "mtime": 1781320985.975603,
+    "seen": 1795988415.618287,
+    "ast_hash": "495a29b9aed23dced95600bf485b9cbd",
+    "semantic_hash": "495a29b9aed23dced95600bf485b9cbd"
+  },
+  "swipefilm/swipefilm/Data/Configurations/MovieConfiguration.cs": {
+    "mtime": 1780238609.3774965,
+    "seen": 1795988415.618287,
+    "ast_hash": "ea3b4873bbc976d44cbb59bbb8076e2b",
+    "semantic_hash": "ea3b4873bbc976d44cbb59bbb8076e2b"
+  },
+  "swipefilm/swipefilm/Data/Configurations/RequestConfiguration.cs": {
+    "mtime": 1784131130.3351984,
+    "seen": 1795988415.618287,
+    "ast_hash": "cb4c0fb3419a3dbbc0133208d449044b",
+    "semantic_hash": "cb4c0fb3419a3dbbc0133208d449044b"
+  },
+  "swipefilm/swipefilm/Data/Configurations/SeriesConfiguration.cs": {
+    "mtime": 1784506939.8586197,
+    "seen": 1795988415.618287,
+    "ast_hash": "2e0e7c11c5ed123025c69dc405577793",
+    "semantic_hash": "2e0e7c11c5ed123025c69dc405577793"
+  },
+  "swipefilm/swipefilm/Data/Configurations/SeriesWatchHistoryConfiguration.cs": {
+    "mtime": 1784506951.9358206,
+    "seen": 1795988415.618287,
+    "ast_hash": "dd3e404b721fd2ac6afad8ae6b935b12",
+    "semantic_hash": "dd3e404b721fd2ac6afad8ae6b935b12"
+  },
+  "swipefilm/swipefilm/Data/Configurations/ServerMovieConfiguration.cs": {
+    "mtime": 1784506927.5724678,
+    "seen": 1795988415.618287,
+    "ast_hash": "91e0c0a9526b4f96822a268c4a3bce01",
+    "semantic_hash": "91e0c0a9526b4f96822a268c4a3bce01"
+  },
+  "swipefilm/swipefilm/Data/Configurations/SessionConfiguration.cs": {
+    "mtime": 1785604746.1240368,
+    "seen": 1795988415.618287,
+    "ast_hash": "5991feb83dde61e0a8786d2783706fd0",
+    "semantic_hash": "5991feb83dde61e0a8786d2783706fd0"
+  },
+  "swipefilm/swipefilm/Data/Configurations/SessionMatchConfiguration.cs": {
+    "mtime": 1785604749.528078,
+    "seen": 1795988415.618287,
+    "ast_hash": "243361aaf844e1ea1c3b941aa89cc518",
+    "semantic_hash": "243361aaf844e1ea1c3b941aa89cc518"
+  },
+  "swipefilm/swipefilm/Data/Configurations/SwipeConfiguration.cs": {
+    "mtime": 1785604761.8401325,
+    "seen": 1795988415.618287,
+    "ast_hash": "31cb1b8e0eeee3171aae76a54bcfd46d",
+    "semantic_hash": "31cb1b8e0eeee3171aae76a54bcfd46d"
+  },
+  "swipefilm/swipefilm/Data/Configurations/UserProfileConfiguration.cs": {
+    "mtime": 1795471035.2723536,
+    "seen": 1795988415.618287,
+    "ast_hash": "65c31ba091024b43d135746b20b0ec90",
+    "semantic_hash": "65c31ba091024b43d135746b20b0ec90"
+  },
+  "swipefilm/swipefilm/Data/Configurations/UserSeriesProfileConfiguration.cs": {
+    "mtime": 1795471048.6919408,
+    "seen": 1795988415.618287,
+    "ast_hash": "b2a8a8cfd5e70d2b4cfd13a507821d2d",
+    "semantic_hash": "b2a8a8cfd5e70d2b4cfd13a507821d2d"
+  },
+  "swipefilm/swipefilm/Data/Configurations/WatchHistoryConfiguration.cs": {
+    "mtime": 1784506946.2087617,
+    "seen": 1795988415.618287,
+    "ast_hash": "3941345d0cd2fd657cad2caab9c3baaa",
+    "semantic_hash": "3941345d0cd2fd657cad2caab9c3baaa"
+  },
+  "swipefilm/swipefilm/Data/Configurations/WatchlistConfiguration.cs": {
+    "mtime": 1783732726.9942095,
+    "seen": 1795988415.618287,
+    "ast_hash": "25a3fa3394d7850817ab0181f14f1d67",
+    "semantic_hash": "25a3fa3394d7850817ab0181f14f1d67"
+  },
+  "swipefilm/swipefilm/Hubs/SessionHub.cs": {
+    "mtime": 1785605239.6506104,
+    "seen": 1795988415.618287,
+    "ast_hash": "b16fc5381cfaec4c35c72465709803dc",
+    "semantic_hash": "b16fc5381cfaec4c35c72465709803dc"
+  },
+  "swipefilm/swipefilm/Migrations/20260627023402_AddSetupAndUserField.Designer.cs": {
+    "mtime": 1782527642.497635,
+    "seen": 1795988415.618287,
+    "ast_hash": "53ee5b413afbfa8a6ea1807954b98672",
+    "semantic_hash": "53ee5b413afbfa8a6ea1807954b98672"
+  },
+  "swipefilm/swipefilm/Migrations/20260627023402_AddSetupAndUserField.cs": {
+    "mtime": 1782527642.4961305,
+    "seen": 1795988415.618287,
+    "ast_hash": "385116023678df846e2405a4f307921d",
+    "semantic_hash": "385116023678df846e2405a4f307921d"
+  },
+  "swipefilm/swipefilm/Migrations/20260702231305_newRadarr.Designer.cs": {
+    "mtime": 1783033985.5799115,
+    "seen": 1795988415.618287,
+    "ast_hash": "6a327f4cb692c2c3fd8d582e0953f55e",
+    "semantic_hash": "6a327f4cb692c2c3fd8d582e0953f55e"
+  },
+  "swipefilm/swipefilm/Migrations/20260702231305_newRadarr.cs": {
+    "mtime": 1783033985.5789106,
+    "seen": 1795988415.618287,
+    "ast_hash": "cae4bc9f36d6fbd99127cbc058c48184",
+    "semantic_hash": "cae4bc9f36d6fbd99127cbc058c48184"
+  },
+  "swipefilm/swipefilm/Migrations/20260703004954_newRadarrprofile.Designer.cs": {
+    "mtime": 1783039794.9245808,
+    "seen": 1795988415.618287,
+    "ast_hash": "c7158075a24fb14559816421afca5b4c",
+    "semantic_hash": "c7158075a24fb14559816421afca5b4c"
+  },
+  "swipefilm/swipefilm/Migrations/20260703004954_newRadarrprofile.cs": {
+    "mtime": 1783039794.923581,
+    "seen": 1795988415.618287,
+    "ast_hash": "610f90e2e3a207373d4e62385c2631f5",
+    "semantic_hash": "610f90e2e3a207373d4e62385c2631f5"
+  },
+  "swipefilm/swipefilm/Migrations/20260708220808_Permission.Designer.cs": {
+    "mtime": 1783548488.9243662,
+    "seen": 1795988415.618287,
+    "ast_hash": "fcac0277164e84c1538563d94ac10241",
+    "semantic_hash": "fcac0277164e84c1538563d94ac10241"
+  },
+  "swipefilm/swipefilm/Migrations/20260708220808_Permission.cs": {
+    "mtime": 1783548488.9233644,
+    "seen": 1795988415.618287,
+    "ast_hash": "43f2f605dd66fbcaad4d1fe0b2340824",
+    "semantic_hash": "43f2f605dd66fbcaad4d1fe0b2340824"
+  },
+  "swipefilm/swipefilm/Migrations/20260709023709_Quota.Designer.cs": {
+    "mtime": 1783564629.9236472,
+    "seen": 1795988415.618287,
+    "ast_hash": "385a82a719b926fc1d8580b8a5db9602",
+    "semantic_hash": "385a82a719b926fc1d8580b8a5db9602"
+  },
+  "swipefilm/swipefilm/Migrations/20260709023709_Quota.cs": {
+    "mtime": 1783564629.9226415,
+    "seen": 1795988415.618287,
+    "ast_hash": "1083ac4bd64b336e0aba69cc626a26e1",
+    "semantic_hash": "1083ac4bd64b336e0aba69cc626a26e1"
+  },
+  "swipefilm/swipefilm/Migrations/20260709030039_Request.Designer.cs": {
+    "mtime": 1783566039.889737,
+    "seen": 1795988415.618287,
+    "ast_hash": "73f2b0ec6803342ad473d5368083ddef",
+    "semantic_hash": "73f2b0ec6803342ad473d5368083ddef"
+  },
+  "swipefilm/swipefilm/Migrations/20260709030039_Request.cs": {
+    "mtime": 1783566039.8887343,
+    "seen": 1795988415.618287,
+    "ast_hash": "c33025b7ed0348fc4fcb89acca327c5c",
+    "semantic_hash": "c33025b7ed0348fc4fcb89acca327c5c"
+  },
+  "swipefilm/swipefilm/Migrations/20260710174133_AddMovieTvdbId.Designer.cs": {
+    "mtime": 1783705293.8506274,
+    "seen": 1795988415.618287,
+    "ast_hash": "d1df3efc4e310d5c5f608b59eed972a3",
+    "semantic_hash": "d1df3efc4e310d5c5f608b59eed972a3"
+  },
+  "swipefilm/swipefilm/Migrations/20260710174133_AddMovieTvdbId.cs": {
+    "mtime": 1783705293.8496258,
+    "seen": 1795988415.618287,
+    "ast_hash": "c16f65f4a12b24e161a7e26c11975c25",
+    "semantic_hash": "c16f65f4a12b24e161a7e26c11975c25"
+  },
+  "swipefilm/swipefilm/Migrations/20260711011955_AddSeriesSupport.Designer.cs": {
+    "mtime": 1783732795.361209,
+    "seen": 1795988415.618287,
+    "ast_hash": "322e50ba6c2427dd6ead0a30151eae5b",
+    "semantic_hash": "322e50ba6c2427dd6ead0a30151eae5b"
+  },
+  "swipefilm/swipefilm/Migrations/20260711011955_AddSeriesSupport.cs": {
+    "mtime": 1783732795.3606758,
+    "seen": 1795988415.618287,
+    "ast_hash": "c4d3087bbc7d4d77b81ffb89f2df4630",
+    "semantic_hash": "c4d3087bbc7d4d77b81ffb89f2df4630"
+  },
+  "swipefilm/swipefilm/Migrations/20260711012611_MigrateMediaRequestToSeriesPolymorphic.Designer.cs": {
+    "mtime": 1783733171.1879773,
+    "seen": 1795988415.618287,
+    "ast_hash": "cd4d148fc691504a1b474b18c841f5c5",
+    "semantic_hash": "cd4d148fc691504a1b474b18c841f5c5"
+  },
+  "swipefilm/swipefilm/Migrations/20260711012611_MigrateMediaRequestToSeriesPolymorphic.cs": {
+    "mtime": 1783733171.1869924,
+    "seen": 1795988415.618287,
+    "ast_hash": "2dc868d34d4a6cfadbf59a1bfe009aa3",
+    "semantic_hash": "2dc868d34d4a6cfadbf59a1bfe009aa3"
+  },
+  "swipefilm/swipefilm/Migrations/20260715160428_AddMediaRequestSeasonsAndOverrides.Designer.cs": {
+    "mtime": 1784131468.6957543,
+    "seen": 1795988415.618287,
+    "ast_hash": "21ff847d3d47b0cb63d34afaae73b9d9",
+    "semantic_hash": "21ff847d3d47b0cb63d34afaae73b9d9"
+  },
+  "swipefilm/swipefilm/Migrations/20260715160428_AddMediaRequestSeasonsAndOverrides.cs": {
+    "mtime": 1784131468.6952493,
+    "seen": 1795988415.618287,
+    "ast_hash": "d245a48f61bdac27f04265af6a7d42c5",
+    "semantic_hash": "d245a48f61bdac27f04265af6a7d42c5"
+  },
+  "swipefilm/swipefilm/Migrations/20260718222818_AddServerItemIdAndMachineIdentifier.Designer.cs": {
+    "mtime": 1784413698.5335095,
+    "seen": 1795988415.618287,
+    "ast_hash": "385e4dd3257042c48f9ef26096d2029b",
+    "semantic_hash": "385e4dd3257042c48f9ef26096d2029b"
+  },
+  "swipefilm/swipefilm/Migrations/20260718222818_AddServerItemIdAndMachineIdentifier.cs": {
+    "mtime": 1784413698.532504,
+    "seen": 1795988415.618287,
+    "ast_hash": "a930cec71e49e89617ae25ca0053176a",
+    "semantic_hash": "a930cec71e49e89617ae25ca0053176a"
+  },
+  "swipefilm/swipefilm/Migrations/20260720003721_CollapseToSingleServerConfig.Designer.cs": {
+    "mtime": 1784507841.3194714,
+    "seen": 1795988415.618287,
+    "ast_hash": "7c868d1b7fe2d50520538aa80d8fb33c",
+    "semantic_hash": "7c868d1b7fe2d50520538aa80d8fb33c"
+  },
+  "swipefilm/swipefilm/Migrations/20260720003721_CollapseToSingleServerConfig.cs": {
+    "mtime": 1784507949.8442922,
+    "seen": 1795988415.618287,
+    "ast_hash": "64e2ffa175d74e603ebcfd53dd78561d",
+    "semantic_hash": "64e2ffa175d74e603ebcfd53dd78561d"
+  },
+  "swipefilm/swipefilm/Migrations/20260722020051_DropServerConfigRadarrSonarrTables.Designer.cs": {
+    "mtime": 1784685651.6601012,
+    "seen": 1795988415.618287,
+    "ast_hash": "60c7cb4acb174f1dc56d746c394a15b2",
+    "semantic_hash": "60c7cb4acb174f1dc56d746c394a15b2"
+  },
+  "swipefilm/swipefilm/Migrations/20260722020051_DropServerConfigRadarrSonarrTables.cs": {
+    "mtime": 1784685651.659094,
+    "seen": 1795988415.618287,
+    "ast_hash": "7c6d108f71f7c5520bbcdd7495d9caaf",
+    "semantic_hash": "7c6d108f71f7c5520bbcdd7495d9caaf"
+  },
+  "swipefilm/swipefilm/Migrations/20260724225047_AddAuthSessions.Designer.cs": {
+    "mtime": 1784933448.0318766,
+    "seen": 1795988415.618287,
+    "ast_hash": "2043e53ef9680a62f71c2e983242cc77",
+    "semantic_hash": "2043e53ef9680a62f71c2e983242cc77"
+  },
+  "swipefilm/swipefilm/Migrations/20260724225047_AddAuthSessions.cs": {
+    "mtime": 1784933448.0308754,
+    "seen": 1795988415.618287,
+    "ast_hash": "09d34dd3e328bab90debffb4e8d06b5f",
+    "semantic_hash": "09d34dd3e328bab90debffb4e8d06b5f"
+  },
+  "swipefilm/swipefilm/Migrations/20260801172050_AddGroupSessionSupport.Designer.cs": {
+    "mtime": 1785604850.0884197,
+    "seen": 1795988415.618287,
+    "ast_hash": "91c1171dc879aab540c4adb38cc650e2",
+    "semantic_hash": "91c1171dc879aab540c4adb38cc650e2"
+  },
+  "swipefilm/swipefilm/Migrations/20260801172050_AddGroupSessionSupport.cs": {
+    "mtime": 1785604850.0874176,
+    "seen": 1795988415.618287,
+    "ast_hash": "661849a7076f9ae1614acf59c4c250ce",
+    "semantic_hash": "661849a7076f9ae1614acf59c4c250ce"
+  },
+  "swipefilm/swipefilm/Migrations/20260801173620_AddSessionHasStarted.Designer.cs": {
+    "mtime": 1785605780.1461275,
+    "seen": 1795988415.618287,
+    "ast_hash": "5c5cde77acbb26386f2c367f09993f49",
+    "semantic_hash": "5c5cde77acbb26386f2c367f09993f49"
+  },
+  "swipefilm/swipefilm/Migrations/20260801173620_AddSessionHasStarted.cs": {
+    "mtime": 1785605780.1451275,
+    "seen": 1795988415.618287,
+    "ast_hash": "59a9aba31addffcff3945f67a23260e4",
+    "semantic_hash": "59a9aba31addffcff3945f67a23260e4"
+  },
+  "swipefilm/swipefilm/Migrations/20260801185401_AddSessionHasLaunched.Designer.cs": {
+    "mtime": 1785610441.2774396,
+    "seen": 1795988415.618287,
+    "ast_hash": "f8d5c0aa74a955b90f00826b711f9ed1",
+    "semantic_hash": "f8d5c0aa74a955b90f00826b711f9ed1"
+  },
+  "swipefilm/swipefilm/Migrations/20260801185401_AddSessionHasLaunched.cs": {
+    "mtime": 1785610441.2774396,
+    "seen": 1795988415.618287,
+    "ast_hash": "536eb4d533da61d3380ec9d624c2710a",
+    "semantic_hash": "536eb4d533da61d3380ec9d624c2710a"
+  },
+  "swipefilm/swipefilm/Migrations/20261123220024_AddShortTermTasteProfile.Designer.cs": {
+    "mtime": 1795471224.0476985,
+    "seen": 1795988415.618287,
+    "ast_hash": "8eccadb1aa9338291b66e407e3a1401a",
+    "semantic_hash": "8eccadb1aa9338291b66e407e3a1401a"
+  },
+  "swipefilm/swipefilm/Migrations/20261123220024_AddShortTermTasteProfile.cs": {
+    "mtime": 1795471233.942529,
+    "seen": 1795988415.618287,
+    "ast_hash": "9aad2a00f2392a8342205d0e66467336",
+    "semantic_hash": "9aad2a00f2392a8342205d0e66467336"
+  },
+  "swipefilm/swipefilm/Migrations/AppDbContextModelSnapshot.cs": {
+    "mtime": 1795471224.0476985,
+    "seen": 1795988415.618287,
+    "ast_hash": "184181070394578a92ded507bd0ef04d",
+    "semantic_hash": "184181070394578a92ded507bd0ef04d"
+  },
+  "swipefilm/swipefilm/Models/AppConfig.cs": {
+    "mtime": 1785022368.1153464,
+    "seen": 1795988415.618287,
+    "ast_hash": "b451a2fce22f759d7823793b79f7461f",
+    "semantic_hash": "b451a2fce22f759d7823793b79f7461f"
+  },
+  "swipefilm/swipefilm/Models/AppSettings.cs": {
+    "mtime": 1782525851.2661483,
+    "seen": 1795988415.618287,
+    "ast_hash": "1c70c1ae7dc3d37d7d87ae038ed0ccb3",
+    "semantic_hash": "1c70c1ae7dc3d37d7d87ae038ed0ccb3"
+  },
+  "swipefilm/swipefilm/Models/AuthSession.cs": {
+    "mtime": 1784933080.9406521,
+    "seen": 1795988415.618287,
+    "ast_hash": "7673e306ea5129bb1244828a605c744b",
+    "semantic_hash": "7673e306ea5129bb1244828a605c744b"
+  },
+  "swipefilm/swipefilm/Models/AvailabilityFilter.cs": {
+    "mtime": 1781323575.9519281,
+    "seen": 1795988415.618287,
+    "ast_hash": "6b3001f9434dfbcc3184930d5ee43ca6",
+    "semantic_hash": "6b3001f9434dfbcc3184930d5ee43ca6"
+  },
+  "swipefilm/swipefilm/Models/DiscoveryCache.cs": {
+    "mtime": 1781323575.957947,
+    "seen": 1795988415.618287,
+    "ast_hash": "82b29e7e7c7907dadf0247aad8cebfae",
+    "semantic_hash": "82b29e7e7c7907dadf0247aad8cebfae"
+  },
+  "swipefilm/swipefilm/Models/HomeContentFilter.cs": {
+    "mtime": 1783734501.3278854,
+    "seen": 1795988415.618287,
+    "ast_hash": "9dbbba430cef572e2eb2d5ece0951d15",
+    "semantic_hash": "9dbbba430cef572e2eb2d5ece0951d15"
+  },
+  "swipefilm/swipefilm/Models/Movie.cs": {
+    "mtime": 1783704847.6312568,
+    "seen": 1795988415.618287,
+    "ast_hash": "dd3eacca9a26ed29f2beb34670d7dfe3",
+    "semantic_hash": "dd3eacca9a26ed29f2beb34670d7dfe3"
+  },
+  "swipefilm/swipefilm/Models/Permission.cs": {
+    "mtime": 1783547107.3419805,
+    "seen": 1795988415.618287,
+    "ast_hash": "3ff71a6d4cd5529d556e2849d40b8c6b",
+    "semantic_hash": "3ff71a6d4cd5529d556e2849d40b8c6b"
+  },
+  "swipefilm/swipefilm/Models/Request.cs": {
+    "mtime": 1784131122.6640089,
+    "seen": 1795988415.618287,
+    "ast_hash": "d490ade5ba2785e074264eea01e80dec",
+    "semantic_hash": "d490ade5ba2785e074264eea01e80dec"
+  },
+  "swipefilm/swipefilm/Models/SectionProfile.cs": {
+    "mtime": 1795471193.251118,
+    "seen": 1795988415.618287,
+    "ast_hash": "0717da9377578ee685664909896181fe",
+    "semantic_hash": "0717da9377578ee685664909896181fe"
+  },
+  "swipefilm/swipefilm/Models/Series.cs": {
+    "mtime": 1785604736.6613925,
+    "seen": 1795988415.618287,
+    "ast_hash": "46cc18ad79c9903f3084686580cce62c",
+    "semantic_hash": "46cc18ad79c9903f3084686580cce62c"
+  },
+  "swipefilm/swipefilm/Models/SeriesSeason.cs": {
+    "mtime": 1783732628.4756527,
+    "seen": 1795988415.618287,
+    "ast_hash": "43a477d0367c8ec8909231ca8a4b34f1",
+    "semantic_hash": "43a477d0367c8ec8909231ca8a4b34f1"
+  },
+  "swipefilm/swipefilm/Models/SeriesWatchHistory.cs": {
+    "mtime": 1784506898.4297612,
+    "seen": 1795988415.618287,
+    "ast_hash": "0fd6e439b97b9b83d9c1e38319501cec",
+    "semantic_hash": "0fd6e439b97b9b83d9c1e38319501cec"
+  },
+  "swipefilm/swipefilm/Models/ServerMovie.cs": {
+    "mtime": 1784506872.278162,
+    "seen": 1795988415.618287,
+    "ast_hash": "5dc58cf5aef63f3c37c2bb87f368ad83",
+    "semantic_hash": "5dc58cf5aef63f3c37c2bb87f368ad83"
+  },
+  "swipefilm/swipefilm/Models/ServerSeries.cs": {
+    "mtime": 1784506875.584314,
+    "seen": 1795988415.618287,
+    "ast_hash": "c12ae40afbe6b4df4605fc46147d0b6b",
+    "semantic_hash": "c12ae40afbe6b4df4605fc46147d0b6b"
+  },
+  "swipefilm/swipefilm/Models/ServerSeriesSeason.cs": {
+    "mtime": 1784506881.2730196,
+    "seen": 1795988415.618287,
+    "ast_hash": "943c99d36e789812893f169d2d67d337",
+    "semantic_hash": "943c99d36e789812893f169d2d67d337"
+  },
+  "swipefilm/swipefilm/Models/Session.cs": {
+    "mtime": 1785610352.6128726,
+    "seen": 1795988415.618287,
+    "ast_hash": "2be506b8c0329c390973d901837deae1",
+    "semantic_hash": "2be506b8c0329c390973d901837deae1"
+  },
+  "swipefilm/swipefilm/Models/SessionMatch.cs": {
+    "mtime": 1785604724.0739982,
+    "seen": 1795988415.618287,
+    "ast_hash": "369d4a4daa31413bb554b5417136ffaf",
+    "semantic_hash": "369d4a4daa31413bb554b5417136ffaf"
+  },
+  "swipefilm/swipefilm/Models/SessionMember.cs": {
+    "mtime": 1780187375.2431653,
+    "seen": 1795988415.618287,
+    "ast_hash": "53fb665da6ce696c606f733ad1225307",
+    "semantic_hash": "53fb665da6ce696c606f733ad1225307"
+  },
+  "swipefilm/swipefilm/Models/Swipe.cs": {
+    "mtime": 1785604726.9176762,
+    "seen": 1795988415.618287,
+    "ast_hash": "9439b19c2228da3e3348ed146477263a",
+    "semantic_hash": "9439b19c2228da3e3348ed146477263a"
+  },
+  "swipefilm/swipefilm/Models/ThemeCatalog.cs": {
+    "mtime": 1795050264.180909,
+    "seen": 1795988415.618287,
+    "ast_hash": "8ac80930d2ba8e5a6cdf48cab4cd9475",
+    "semantic_hash": "8ac80930d2ba8e5a6cdf48cab4cd9475"
+  },
+  "swipefilm/swipefilm/Models/User.cs": {
+    "mtime": 1785604493.5508666,
+    "seen": 1795988415.618287,
+    "ast_hash": "b882a4a6821062063dbd8a05d178f835",
+    "semantic_hash": "b882a4a6821062063dbd8a05d178f835"
+  },
+  "swipefilm/swipefilm/Models/UserProfile.cs": {
+    "mtime": 1795471035.0645115,
+    "seen": 1795988415.618287,
+    "ast_hash": "3aee16dd39a37b434898ad1cf4a1b815",
+    "semantic_hash": "3aee16dd39a37b434898ad1cf4a1b815"
+  },
+  "swipefilm/swipefilm/Models/UserSeerr.cs": {
+    "mtime": 1780190350.6429617,
+    "seen": 1795988415.618287,
+    "ast_hash": "eb37dd91bc0853c830b9e759b8deff14",
+    "semantic_hash": "eb37dd91bc0853c830b9e759b8deff14"
+  },
+  "swipefilm/swipefilm/Models/UserSeriesProfile.cs": {
+    "mtime": 1795471035.1900294,
+    "seen": 1795988415.618287,
+    "ast_hash": "def44335c003581131ca699d6b7cb710",
+    "semantic_hash": "def44335c003581131ca699d6b7cb710"
+  },
+  "swipefilm/swipefilm/Models/WatchHistory.cs": {
+    "mtime": 1784506891.789421,
+    "seen": 1795988415.618287,
+    "ast_hash": "5c518167f214dfb81c8429b214323f85",
+    "semantic_hash": "5c518167f214dfb81c8429b214323f85"
+  },
+  "swipefilm/swipefilm/Models/Watchlist.cs": {
+    "mtime": 1783732665.4049199,
+    "seen": 1795988415.618287,
+    "ast_hash": "5af9c924ff2ca0cf9e94d44a7058ce92",
+    "semantic_hash": "5af9c924ff2ca0cf9e94d44a7058ce92"
+  },
+  "swipefilm/swipefilm/Program.cs": {
+    "mtime": 1795045408.847956,
+    "seen": 1795988415.618287,
+    "ast_hash": "60280a8c14f19b2e90824d2af0492eb7",
+    "semantic_hash": "60280a8c14f19b2e90824d2af0492eb7"
+  },
+  "swipefilm/swipefilm/Properties/launchSettings.json": {
+    "mtime": 1785030172.5314672,
+    "seen": 1795988415.618287,
+    "ast_hash": "2d99e7fb1a525175618c31a60c15a6da",
+    "semantic_hash": "2d99e7fb1a525175618c31a60c15a6da"
+  },
+  "swipefilm/swipefilm/WeatherForecast.cs": {
+    "mtime": 1780184913.4891417,
+    "seen": 1795988415.618287,
+    "ast_hash": "9862526836d400521454052461f1cd70",
+    "semantic_hash": "9862526836d400521454052461f1cd70"
+  },
+  "swipefilm/swipefilm/appsettings.Development.json": {
+    "mtime": 1780184911.8282242,
+    "seen": 1795988415.618287,
+    "ast_hash": "804b473502a4c415cf75db61c56c32aa",
+    "semantic_hash": "804b473502a4c415cf75db61c56c32aa"
+  },
+  "swipefilm/swipefilm/appsettings.json": {
+    "mtime": 1784933916.4225059,
+    "seen": 1795988415.618287,
+    "ast_hash": "5bc0a430c2f9bf53156cf084ccb17f78",
+    "semantic_hash": "5bc0a430c2f9bf53156cf084ccb17f78"
+  },
+  "swipefilm/swipefilm/swipefilm.csproj": {
+    "mtime": 1784510008.2084446,
+    "seen": 1795988415.618287,
+    "ast_hash": "63f479bcb8751c8d7819e4da61968c04",
+    "semantic_hash": "63f479bcb8751c8d7819e4da61968c04"
+  },
+  "README.md": {
+    "mtime": 1790441645.4372714,
+    "seen": 1795988415.618287,
+    "ast_hash": "085784f96fdf420c700e7e31f253da4e",
+    "semantic_hash": "085784f96fdf420c700e7e31f253da4e"
+  },
+  "swipefilmNextjs/swipefilm-web/AGENTS.md": {
+    "mtime": 1781978694.9010358,
+    "seen": 1795988415.618287,
+    "ast_hash": "9e09241799026ac05be315a2f0b50055",
+    "semantic_hash": "9e09241799026ac05be315a2f0b50055"
+  },
+  "swipefilmNextjs/swipefilm-web/CLAUDE.md": {
+    "mtime": 1781978694.8769438,
+    "seen": 1795988415.618287,
+    "ast_hash": "5c27369b226fcf2be8a6cfe52224e767",
+    "semantic_hash": "5c27369b226fcf2be8a6cfe52224e767"
+  },
+  "swipefilmNextjs/swipefilm-web/README.md": {
+    "mtime": 1781978694.8679361,
+    "seen": 1795988415.618287,
+    "ast_hash": "f15aaa42d5d299d091b1171097ea56ad",
+    "semantic_hash": "f15aaa42d5d299d091b1171097ea56ad"
+  },
+  "swipefilm/swipefilm/Models/FileName.txt": {
+    "mtime": 1781099905.800007,
+    "seen": 1795988415.618287,
+    "ast_hash": "11597d6614dfdd006f59e74d25678808",
+    "semantic_hash": "11597d6614dfdd006f59e74d25678808"
+  },
+  "swipefilmNextjs/swipefilm-web/public/file.svg": {
+    "mtime": 1781978694.786841,
+    "seen": 1795988415.618287,
+    "ast_hash": "d09f95206c3fa0bb9bd9fefabfd0ea71",
+    "semantic_hash": "d09f95206c3fa0bb9bd9fefabfd0ea71"
+  },
+  "swipefilmNextjs/swipefilm-web/public/globe.svg": {
+    "mtime": 1781978694.7780523,
+    "seen": 1795988415.618287,
+    "ast_hash": "2aaafa6a49b6563925fe440891e32717",
+    "semantic_hash": "2aaafa6a49b6563925fe440891e32717"
+  },
+  "swipefilmNextjs/swipefilm-web/public/next.svg": {
+    "mtime": 1781978694.7689524,
+    "seen": 1795988415.618287,
+    "ast_hash": "8e061864f388b47f33a1c3780831193e",
+    "semantic_hash": "8e061864f388b47f33a1c3780831193e"
+  },
+  "swipefilmNextjs/swipefilm-web/public/vercel.svg": {
+    "mtime": 1781978694.7823362,
+    "seen": 1795988415.618287,
+    "ast_hash": "c0af2f507b369b085b35ef4bbe3bcf1e",
+    "semantic_hash": "c0af2f507b369b085b35ef4bbe3bcf1e"
+  },
+  "swipefilmNextjs/swipefilm-web/public/window.svg": {
+    "mtime": 1781978694.7734628,
+    "seen": 1795988415.618287,
+    "ast_hash": "a2760511c65806022ad20adf74370ff3",
+    "semantic_hash": "a2760511c65806022ad20adf74370ff3"
+  }
+}

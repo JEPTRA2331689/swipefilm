@@ -14,8 +14,10 @@ import type { AvailabilityFilter } from "@/types";
 // nom du genre. Clic → page d'exploration filtrée par genre.
 export function GenreCarousel({
   availability = 0,
+  providerId = null,
 }: {
   availability?: AvailabilityFilter;
+  providerId?: number | null;
 }) {
   const [genres, setGenres] = useState<GenreCard[]>([]);
   const [loading, setLoading] = useState(true);
@@ -68,7 +70,7 @@ export function GenreCarousel({
                 return (
                   <Link
                     key={g.genre}
-                    href={`/browse?genre=${encodeURIComponent(g.genre)}&title=${encodeURIComponent(g.genre)}&availability=${availability}`}
+                    href={`/browse?genre=${encodeURIComponent(g.genre)}&title=${encodeURIComponent(g.genre)}&availability=${availability}${providerId ? `&provider=${providerId}` : ""}`}
                     className="group relative aspect-video w-[400px] flex-shrink-0 snap-start overflow-hidden rounded-lg"
                   >
                     <div className="bg-surface-alt absolute inset-0">

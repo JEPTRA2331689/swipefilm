@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowLeft, CircleCheck, PlusCircle, PlayCircle, Star } from "lucide-react";
 import { TopNav } from "@/components/layout/TopNav";
+import { DetailSkeleton, ErrorState } from "@/components/ui/States";
 import { useSeriesDetail } from "@/hooks/useSeriesDetail";
 import { useSeriesSeasons } from "@/hooks/useSeriesSeasons";
 import { useStaticRouteId } from "@/hooks/useStaticRouteId";
@@ -27,7 +28,7 @@ import type { SeriesSeason } from "@/types";
 export default function SeriesDetailClient() {
   const id = useStaticRouteId();
   const router = useRouter();
-  const { series, loading, error } = useSeriesDetail(id);
+  const { series, loading, error, reload } = useSeriesDetail(id);
   const { seasons, loading: seasonsLoading } = useSeriesSeasons(id);
   const { hasPermission } = useAuth();
   const canRequest = hasPermission(Permission.CanRequest);
@@ -89,9 +90,7 @@ export default function SeriesDetailClient() {
     return (
       <div className="bg-bg-primary min-h-screen">
         <TopNav />
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <div className="border-accent h-8 w-8 animate-spin rounded-full border-2 border-t-transparent" />
-        </div>
+        <DetailSkeleton />
       </div>
     );
   }
@@ -100,15 +99,16 @@ export default function SeriesDetailClient() {
     return (
       <div className="bg-bg-primary min-h-screen">
         <TopNav />
-        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
-          <p className="text-text-secondary">{error ?? "Série introuvable"}</p>
-          <button
-            onClick={() => router.back()}
-            className="text-accent text-sm hover:underline"
-          >
-            ← Retour
-          </button>
-        </div>
+        <ErrorState
+          className="min-h-[60vh]"
+          message={error ?? "Série introuvable."}
+          onRetry={error ? reload : undefined}
+          action={
+            <Button variant="ghost" size="sm" onClick={() => router.back()}>
+              Retour
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -287,6 +287,11 @@ export default function SeriesDetailClient() {
                         {series.isAvailable ? "Disponible" : "Non disponible"}
                       </Pill>
                     </DetailRow>
+                    {series.streamingProviders && series.streamingProviders.length > 0 && (
+                      <DetailRow label="Aussi sur">
+                        {series.streamingProviders.join(", ")}
+                      </DetailRow>
+                    )}
                     {series.genres?.length > 0 && (
                       <DetailRow label="Genres">
                         <div className="flex flex-wrap gap-1.5">

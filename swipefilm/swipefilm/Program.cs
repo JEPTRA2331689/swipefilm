@@ -205,6 +205,7 @@ builder.Services.AddScoped<JellyfinService>();
 builder.Services.AddScoped<PlexService>();
 builder.Services.AddScoped<SyncService>();
 builder.Services.AddScoped<TmdbService>();
+builder.Services.AddScoped<StreamingCatalogService>();
 builder.Services.AddScoped<RecommendationEngine>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<PersonalizedDiscoveryService>();
@@ -282,6 +283,13 @@ RecurringJob.AddOrUpdate<TmdbService>(
     "low",
     x => x.EnrichAllMoviesAsync(),
     Cron.Daily);
+
+// Catalogues Netflix, Prime Video… (avant la découverte de 3 h, qui en profite).
+RecurringJob.AddOrUpdate<StreamingCatalogService>(
+    "streaming-catalogs",
+    "low",
+    x => x.SyncAllAsync(),
+    "0 2 * * *");
 
 RecurringJob.AddOrUpdate<SyncBackgroundJobService>(
     "discovery-all-users",

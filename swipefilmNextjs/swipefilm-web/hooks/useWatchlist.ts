@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { api } from "@/lib/api";
+import { api, friendlyError } from "@/lib/api";
 import { useAppStore } from "@/lib/store";
 
 export interface WatchlistMovie {
@@ -37,7 +37,7 @@ export function useWatchlist() {
         data.filter((m) => (seen.has(m.id) ? false : (seen.add(m.id), true))),
       );
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Erreur de chargement");
+      setError(friendlyError(err));
     } finally {
       setLoading(false);
     }

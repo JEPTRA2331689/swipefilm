@@ -163,53 +163,101 @@
 
             // ─── Enrichir tous les films sans métadonnées ─────────────────
 
+            // Genres, casting et mots-clés ne bougent presque jamais : inutile de
+            // retélécharger tout le catalogue chaque semaine.
+            private const int MetadataRefreshDays = 30;
+            // ~6 appels simultanés × ~150 ms ≈ 40 req/s, sous la limite TMDB (~50/s).
+            private const int EnrichConcurrency = 6;
+            private const int EnrichBatchSize = 100;
+
             public async Task EnrichAllMoviesAsync()
             {
-                // Récupère tous les films dont le cache est vieux ou vide
+                var cutoff = DateTime.UtcNow.AddDays(-MetadataRefreshDays);
                 var movies = await _db.Movies
-                    .Where(m => m.CachedAt == DateTime.MinValue
-                             || m.CachedAt < DateTime.UtcNow.AddDays(-7))
+                    .Where(m => m.CachedAt == DateTime.MinValue || m.CachedAt < cutoff)
                     .ToListAsync();
 
-                foreach (var movie in movies)
-                {
-                    try
-                    {
-                        await EnrichMovieAsync(movie);
-                        // Petit délai pour respecter le rate limit TMDB (50 req/sec)
-                        await Task.Delay(25);
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"Erreur TMDB pour {movie.Title}: {ex.Message}");
-                    }
-                }
+                await EnrichInBatchesAsync(movies, MovieEndpoint, ApplyMovieDetails, m => m.Title);
             }
 
             // ─── Enrichir un film spécifique ──────────────────────────────
 
             public async Task EnrichMovieAsync(Movie movie)
             {
-                var endpoint = movie.ContentType == "movie"
-                    ? $"movie/{movie.TmdbId}"
-                    : $"tv/{movie.TmdbId}";
+                if (await FetchDetailsAsync(MovieEndpoint(movie)) is not { } json) return;
+                ApplyMovieDetails(movie, json);
+                await _db.SaveChangesAsync();
+            }
 
-                var response = await _http.GetAsync(
-                    $"https://api.themoviedb.org/3/{endpoint}" +
-                    $"?api_key={_apiKey}" +
-                    $"&language=fr-FR" +
-                    $"&append_to_response=credits,keywords,external_ids"
-                );
+            private static string MovieEndpoint(Movie movie) =>
+                movie.ContentType == "movie" ? $"movie/{movie.TmdbId}" : $"tv/{movie.TmdbId}";
 
-                if (!response.IsSuccessStatusCode)
+            private async Task<JsonElement?> FetchDetailsAsync(string endpoint)
+            {
+                for (var attempt = 0; attempt < 3; attempt++)
                 {
-                    Console.WriteLine(
-                        $"TMDB {response.StatusCode} pour TmdbId {movie.TmdbId}");
-                    return;
+                    using var response = await _http.GetAsync(
+                        $"https://api.themoviedb.org/3/{endpoint}" +
+                        $"?api_key={_apiKey}" +
+                        $"&language=fr-FR" +
+                        $"&append_to_response=credits,keywords,external_ids");
+
+                    if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+                    {
+                        await Task.Delay(TimeSpan.FromSeconds(1 << attempt));
+                        continue;
+                    }
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        Console.WriteLine($"TMDB {response.StatusCode} pour {endpoint}");
+                        return null;
+                    }
+                    return await response.Content.ReadFromJsonAsync<JsonElement>();
                 }
+                Console.WriteLine($"TMDB 429 persistant pour {endpoint}");
+                return null;
+            }
 
-                var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+            // Appels TMDB en parallèle, application et sauvegarde en série : le
+            // DbContext n'accepte pas d'opérations concurrentes.
+            private async Task EnrichInBatchesAsync<T>(
+                List<T> items, Func<T, string> endpoint, Action<T, JsonElement> apply, Func<T, string> title)
+            {
+                using var gate = new SemaphoreSlim(EnrichConcurrency);
 
+                foreach (var batch in items.Chunk(EnrichBatchSize))
+                {
+                    var fetched = await Task.WhenAll(batch.Select(async item =>
+                    {
+                        await gate.WaitAsync();
+                        try
+                        {
+                            return (Item: item, Json: await FetchDetailsAsync(endpoint(item)));
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Erreur TMDB pour {title(item)}: {ex.Message}");
+                            return (Item: item, Json: (JsonElement?)null);
+                        }
+                        finally
+                        {
+                            gate.Release();
+                        }
+                    }));
+
+                    foreach (var (item, json) in fetched)
+                    {
+                        if (json is not { } j) continue;
+                        try { apply(item, j); }
+                        catch (Exception ex) { Console.WriteLine($"Erreur TMDB pour {title(item)}: {ex.Message}"); }
+                    }
+
+                    await _db.SaveChangesAsync();
+                }
+            }
+
+            private static void ApplyMovieDetails(Movie movie, JsonElement json)
+            {
                 // Titre
                 movie.Title = movie.ContentType == "movie"
                     ? json.GetProperty("title").GetString() ?? movie.Title
@@ -314,51 +362,31 @@
                 }
 
                 movie.CachedAt = DateTime.UtcNow;
-                await _db.SaveChangesAsync();
             }
 
             // ─── Enrichir toutes les séries sans métadonnées ──────────────
 
             public async Task EnrichAllSeriesAsync()
             {
+                var cutoff = DateTime.UtcNow.AddDays(-MetadataRefreshDays);
                 var series = await _db.Series
-                    .Where(s => s.CachedAt == DateTime.MinValue
-                             || s.CachedAt < DateTime.UtcNow.AddDays(-7))
+                    .Where(s => s.CachedAt == DateTime.MinValue || s.CachedAt < cutoff)
                     .ToListAsync();
 
-                foreach (var s in series)
-                {
-                    try
-                    {
-                        await EnrichSeriesAsync(s);
-                        await Task.Delay(25);
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"Erreur TMDB pour {s.Title}: {ex.Message}");
-                    }
-                }
+                await EnrichInBatchesAsync(series, s => $"tv/{s.TmdbId}", ApplySeriesDetails, s => s.Title);
             }
 
             // ─── Enrichir une série spécifique ─────────────────────────────
 
             public async Task EnrichSeriesAsync(Series series)
             {
-                var response = await _http.GetAsync(
-                    $"https://api.themoviedb.org/3/tv/{series.TmdbId}" +
-                    $"?api_key={_apiKey}" +
-                    $"&language=fr-FR" +
-                    $"&append_to_response=credits,keywords,external_ids"
-                );
+                if (await FetchDetailsAsync($"tv/{series.TmdbId}") is not { } json) return;
+                ApplySeriesDetails(series, json);
+                await _db.SaveChangesAsync();
+            }
 
-                if (!response.IsSuccessStatusCode)
-                {
-                    Console.WriteLine($"TMDB {response.StatusCode} pour Series TmdbId {series.TmdbId}");
-                    return;
-                }
-
-                var json = await response.Content.ReadFromJsonAsync<JsonElement>();
-
+            private static void ApplySeriesDetails(Series series, JsonElement json)
+            {
                 series.Title = json.TryGetProperty("name", out var name)
                     ? name.GetString() ?? series.Title : series.Title;
 
@@ -432,7 +460,6 @@
                         .ToArray();
 
                 series.CachedAt = DateTime.UtcNow;
-                await _db.SaveChangesAsync();
             }
 
             // ─── Détail film — live, paramétré par région/langue utilisateur ─

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { api } from "@/lib/api";
+import { api, friendlyError } from "@/lib/api";
 import type {
   HomeSection,
   AvailabilityFilter,
@@ -45,16 +45,21 @@ export function useHomeSections(
   availability: AvailabilityFilter = 0,
   contentType: ContentTypeFilter = 0,
   countPerSection = 20,
+  providerId: number | null = null,
 ) {
   const [sections, setSections] = useState<HomeSection[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
 
   // Verrou pour éviter les doubles-fetch si le scroll est rapide
   const fetchingRef = useRef(false);
   const pageRef = useRef(1);
+  // Incrémenté à chaque changement de filtre : une réponse d'une génération
+  // précédente ne doit pas s'ajouter à la nouvelle liste.
+  const generationRef = useRef(0);
 
   // ✅ Accumulé côté client au fil du scroll, jamais persisté — un refresh
   // de page vide cette liste, donc "Pour vous" peut remontrer les mêmes
@@ -62,12 +67,13 @@ export function useHomeSections(
   const shownIdsRef = useRef<Set<number>>(new Set());
 
   const cacheKey = enabled
-    ? `${availability}_${contentType}_${countPerSection}`
+    ? `${availability}_${contentType}_${countPerSection}_${providerId ?? "all"}`
     : null;
   const fetchPage = useCallback(
     async (page: number, isFirst: boolean) => {
       if (!enabled || fetchingRef.current) return;
       fetchingRef.current = true;
+      const generation = generationRef.current;
       if (isFirst) setLoading(true);
       else setLoadingMore(true);
       setError(null);
@@ -75,9 +81,11 @@ export function useHomeSections(
       try {
         let url = `/api/recommendations/home?page=${page}&pageSize=${PAGE_SIZE}&countPerSection=${countPerSection}&availability=${availability}`;
         if (contentType !== 0) url += `&contentType=${contentType}`;
+        if (providerId) url += `&provider=${providerId}`;
         if (shownIdsRef.current.size > 0)
           url += `&excludeIds=${[...shownIdsRef.current].join(",")}`;
         const res = await api.get<HomeSectionsResponse>(url);
+        if (generation !== generationRef.current) return;
 
         setHasMore(res.hasMore);
         pageRef.current = page;
@@ -88,9 +96,11 @@ export function useHomeSections(
           }
         }
 
-        setSections((prev) =>
-          isFirst ? res.sections : [...prev, ...res.sections],
-        );
+        setSections((prev) => {
+          if (isFirst) return res.sections;
+          const known = new Set(prev.map((s) => s.id));
+          return [...prev, ...res.sections.filter((s) => !known.has(s.id))];
+        });
 
         if (isFirst && cacheKey) setCache(cacheKey, res.sections);
 
@@ -101,21 +111,23 @@ export function useHomeSections(
           return;
         }
       } catch (err) {
-        if (isFirst)
-          setError(err instanceof Error ? err.message : "Erreur de chargement");
+        if (isFirst && generation === generationRef.current) setError(friendlyError(err));
       } finally {
-        fetchingRef.current = false;
-        if (isFirst) setLoading(false);
-        else setLoadingMore(false);
+        if (generation === generationRef.current) {
+          fetchingRef.current = false;
+          if (isFirst) setLoading(false);
+          else setLoadingMore(false);
+        }
       }
     },
-    [enabled, availability, countPerSection, cacheKey],
+    [enabled, availability, countPerSection, cacheKey, providerId],
   );
 
   // Reset et premier chargement quand les paramètres changent
   useEffect(() => {
     if (!enabled) return;
 
+    generationRef.current += 1;
     setSections([]);
     setHasMore(true);
     setError(null);
@@ -133,12 +145,14 @@ export function useHomeSections(
 
     fetchPage(1, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, availability, contentType, countPerSection]);
+  }, [enabled, availability, contentType, countPerSection, providerId, reloadKey]);
 
   const loadMore = useCallback(() => {
     if (!hasMore || fetchingRef.current || loadingMore) return;
     fetchPage(pageRef.current + 1, false);
   }, [hasMore, loadingMore, fetchPage]);
 
-  return { sections, loading, loadingMore, error, hasMore, loadMore };
+  const reload = useCallback(() => setReloadKey((k) => k + 1), []);
+
+  return { sections, loading, loadingMore, error, hasMore, loadMore, reload };
 }

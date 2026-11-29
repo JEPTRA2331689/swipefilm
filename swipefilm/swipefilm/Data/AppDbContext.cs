@@ -10,6 +10,8 @@ public class AppDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
 
     public DbSet<UserSeerr> UserSeerr => Set<UserSeerr>();
     public DbSet<Movie> Movies => Set<Movie>();
+    public DbSet<StreamingProvider> StreamingProviders => Set<StreamingProvider>();
+    public DbSet<ProviderAvailability> ProviderAvailabilities => Set<ProviderAvailability>();
     public DbSet<WatchHistory> WatchHistory => Set<WatchHistory>();
     public DbSet<Swipe> Swipes => Set<Swipe>();
     public DbSet<Watchlist> Watchlists => Set<Watchlist>();

@@ -47,6 +47,13 @@ namespace swipefilm.Controllers
             var region = user?.Region ?? "FR";
             var locale = $"{user?.Locale ?? "fr"}-{region}";
 
+            // Information seulement : « Disponible » reste le serveur média.
+            var streamingProviders = await _db.ProviderAvailabilities
+                .Where(a => a.MovieId == movie.Id && a.Region == region && a.Provider.IsActive)
+                .OrderBy(a => a.Provider.DisplayPriority)
+                .Select(a => a.Provider.Name)
+                .ToListAsync();
+
             // ✅ Disponibilité — fait système, un seul serveur pour toute l'instance.
             var serverMovie = await _db.ServerMovie
                 .FirstOrDefaultAsync(sm => sm.MovieId == movie.Id);
@@ -102,6 +109,7 @@ namespace swipefilm.Controllers
                     IsAvailable = isAvailable,
                     JellyfinUrl = jellyfinUrl,
                     PlexUrl = plexUrl,
+                    StreamingProviders = streamingProviders,
                     RequestId = request?.Id,
                     RequestStatus = request?.Status,
                 });
@@ -127,6 +135,7 @@ namespace swipefilm.Controllers
                 IsAvailable = isAvailable,
                 JellyfinUrl = jellyfinUrl,
                 PlexUrl = plexUrl,
+                StreamingProviders = streamingProviders,
                 RequestId = request?.Id,
                 RequestStatus = request?.Status,
             });

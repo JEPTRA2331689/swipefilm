@@ -11,6 +11,7 @@ import {
   Star,
 } from "lucide-react";
 import { TopNav } from "@/components/layout/TopNav";
+import { DetailSkeleton, ErrorState } from "@/components/ui/States";
 import { useMovieDetail } from "@/hooks/useMovieDetail";
 import { useStaticRouteId } from "@/hooks/useStaticRouteId";
 import { api } from "@/lib/api";
@@ -30,7 +31,7 @@ import { SwipeActionButtons } from "@/components/movie/SwipeActionButtons";
 export default function MovieDetailClient() {
   const id = useStaticRouteId();
   const router = useRouter();
-  const { movie, extra, loading, error } = useMovieDetail(id);
+  const { movie, extra, loading, error, reload } = useMovieDetail(id);
   const { hasPermission } = useAuth();
   const canRequest = hasPermission(Permission.CanRequest);
 
@@ -84,9 +85,7 @@ export default function MovieDetailClient() {
     return (
       <div className="bg-bg-primary min-h-screen">
         <TopNav />
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <div className="border-accent h-8 w-8 animate-spin rounded-full border-2 border-t-transparent" />
-        </div>
+        <DetailSkeleton />
       </div>
     );
   }
@@ -95,15 +94,16 @@ export default function MovieDetailClient() {
     return (
       <div className="bg-bg-primary min-h-screen">
         <TopNav />
-        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
-          <p className="text-text-secondary">{error ?? "Film introuvable"}</p>
-          <button
-            onClick={() => router.back()}
-            className="text-accent text-sm hover:underline"
-          >
-            ← Retour
-          </button>
-        </div>
+        <ErrorState
+          className="min-h-[60vh]"
+          message={error ?? "Film introuvable."}
+          onRetry={error ? reload : undefined}
+          action={
+            <Button variant="ghost" size="sm" onClick={() => router.back()}>
+              Retour
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -268,6 +268,11 @@ export default function MovieDetailClient() {
                         {movie.isAvailable ? "Disponible" : "Non disponible"}
                       </Pill>
                     </DetailRow>
+                    {movie.streamingProviders && movie.streamingProviders.length > 0 && (
+                      <DetailRow label="Aussi sur">
+                        {movie.streamingProviders.join(", ")}
+                      </DetailRow>
+                    )}
                     {/* Genres */}
                     {movie.genres?.length > 0 && (
                       <DetailRow label="Genres">

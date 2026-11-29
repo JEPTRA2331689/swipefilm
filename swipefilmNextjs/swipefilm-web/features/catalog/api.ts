@@ -38,11 +38,13 @@ export async function browseSection(params: {
   pageSize?: number;
   availability?: AvailabilityFilter;
   excludeIds?: number[];
+  provider?: number | null;
 }): Promise<BrowseResponse> {
   const q = new URLSearchParams({ sectionId: params.sectionId });
   if (params.pageSize) q.set("pageSize", String(params.pageSize));
   if (params.availability) q.set("availability", String(params.availability));
   if (params.excludeIds?.length) q.set("excludeIds", params.excludeIds.join(","));
+  if (params.provider) q.set("provider", String(params.provider));
   return api.get<BrowseResponse>(`/api/recommendations/browse?${q}`);
 }
 
@@ -53,12 +55,14 @@ export async function browseGenre(params: {
   availability?: AvailabilityFilter;
   contentType?: ContentTypeFilter;
   excludeIds?: number[];
+  provider?: number | null;
 }): Promise<BrowseResponse> {
   const q = new URLSearchParams({ genre: params.genre });
   if (params.pageSize) q.set("pageSize", String(params.pageSize));
   if (params.availability) q.set("availability", String(params.availability));
   if (params.contentType) q.set("contentType", String(params.contentType));
   if (params.excludeIds?.length) q.set("excludeIds", params.excludeIds.join(","));
+  if (params.provider) q.set("provider", String(params.provider));
   return api.get<BrowseResponse>(`/api/recommendations/browse-genre?${q}`);
 }
 
@@ -269,4 +273,17 @@ export async function getRequestByMovie(
   } catch {
     return null;
   }
+}
+
+// ── Plateformes de streaming (catalogues TMDB / JustWatch) ──────────
+
+export interface StreamingProviderInfo {
+  id: number;
+  name: string;
+  logoPath: string | null;
+  titleCount: number;
+}
+
+export async function getStreamingProviders(): Promise<StreamingProviderInfo[]> {
+  return api.get<StreamingProviderInfo[]>("/api/recommendations/providers");
 }

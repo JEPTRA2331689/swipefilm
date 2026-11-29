@@ -25,6 +25,8 @@ export interface Movie {
   // utilisateur pouvant avoir Jellyfin ET Plex (voir MovieController.GetMovie)
   jellyfinUrl?: string | null;
   plexUrl?: string | null;
+  // Plateformes de streaming qui l'incluent (information seulement, voir ProviderAvailability)
+  streamingProviders?: string[];
   score?: number;
   castTop5?: string[];
   directors?: string[];
@@ -53,6 +55,8 @@ export interface Series {
   isAvailable: boolean;
   jellyfinUrl?: string | null;
   plexUrl?: string | null;
+  // Plateformes de streaming qui l'incluent (information seulement, voir ProviderAvailability)
+  streamingProviders?: string[];
   requestId: string | null;
   requestStatus: number | null;
 }

@@ -247,6 +247,13 @@ namespace swipefilm.Auth
             if (section.TargetKeywords is { Length: > 0 } targetKeywords)
                 query = query.Where(m => m.Keywords.Any(k => targetKeywords.Contains(k)));
 
+            if (section.ProviderId is { } movieProvider)
+            {
+                var region = section.ProviderRegion;
+                query = query.Where(m => db.ProviderAvailabilities.Any(a =>
+                    a.MovieId == m.Id && a.ProviderId == movieProvider && a.Region == region));
+            }
+
             return await query
                 .OrderBy(_ => EF.Functions.Random())
                 .Take(5000)
@@ -260,7 +267,8 @@ namespace swipefilm.Auth
             int countPerSection = 20,
             AvailabilityFilter availability = AvailabilityFilter.All,
             HomeContentFilter contentFilter = HomeContentFilter.All,
-            HashSet<int>? excludeTmdbIds = null)
+            HashSet<int>? excludeTmdbIds = null,
+            int? providerId = null, string region = "CA")
         {
             excludeTmdbIds ??= [];
             // ✅ Données partagées — chargées une seule fois avant le parallélisme
@@ -319,6 +327,12 @@ namespace swipefilm.Auth
                 userId, userProfile, basedOnIds, baseMovieTitles,
                 seriesProfile, basedOnSeriesIds, baseSeriesTitles)
                 .Where(d => d.IsSeries ? wantSeries : wantMovies)
+                .Select(d => providerId is null ? d : new SectionDescriptor
+                {
+                    Profile = d.Profile.ForProvider(providerId, region),
+                    UseCache = d.UseCache,
+                    IsSeries = d.IsSeries,
+                })
                 .ToList();
 
             var pageSlice = descriptors
@@ -362,7 +376,7 @@ namespace swipefilm.Auth
             // ✅ Section non-algorithmique — vos demandes passées Available/
             // PartiallyAvailable, triées par date de disponibilité. Seulement
             // en page 1 (scroll infini ne la répète pas à chaque page).
-            if (page == 1)
+            if (page == 1 && providerId is null)
             {
                 var recentlyAvailable = await BuildRecentlyAvailableSectionAsync(userId, locale, sharedDb);
                 if (recentlyAvailable is not null)
@@ -670,8 +684,8 @@ namespace swipefilm.Auth
             await using var db = await _dbFactory.CreateDbContextAsync();
 
             var cacheKey = availability == AvailabilityFilter.All
-                ? profile.Id
-                : $"{profile.Id}_{availability}";
+                ? profile.CacheId
+                : $"{profile.CacheId}_{availability}";
 
             var cache = await db.DiscoveryCaches
                 .FirstOrDefaultAsync(d => d.UserId == userId && d.SectionId == cacheKey);
@@ -1397,6 +1411,13 @@ namespace swipefilm.Auth
             if (section.TargetKeywords is { Length: > 0 } targetKeywords)
                 query = query.Where(s => s.Keywords.Any(k => targetKeywords.Contains(k)));
 
+            if (section.ProviderId is { } seriesProvider)
+            {
+                var region = section.ProviderRegion;
+                query = query.Where(s => db.ProviderAvailabilities.Any(a =>
+                    a.SeriesId == s.Id && a.ProviderId == seriesProvider && a.Region == region));
+            }
+
             return await query
                 .OrderBy(_ => EF.Functions.Random())
                 .Take(5000)
@@ -1619,8 +1640,8 @@ namespace swipefilm.Auth
             await using var db = await _dbFactory.CreateDbContextAsync();
 
             var cacheKey = availability == AvailabilityFilter.All
-                ? profile.Id
-                : $"{profile.Id}_{availability}";
+                ? profile.CacheId
+                : $"{profile.CacheId}_{availability}";
 
             var cache = await db.DiscoveryCaches
                 .FirstOrDefaultAsync(d => d.UserId == userId && d.SectionId == cacheKey);

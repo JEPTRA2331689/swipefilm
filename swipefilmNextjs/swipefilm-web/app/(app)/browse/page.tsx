@@ -1,5 +1,7 @@
 "use client";
 
+import { friendlyError } from "@/lib/api";
+import { EmptyState, ErrorState, PosterGridSkeleton } from "@/components/ui/States";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useInView } from "react-intersection-observer";
@@ -40,6 +42,7 @@ function BrowseContent() {
   const sectionId = params.get("section");
   const genre = params.get("genre");
   const titleParam = params.get("title");
+  const providerParam = Number(params.get("provider")) || null;
   // ✅ Initialisé depuis l'URL (conserve le filtre choisi sur la page
   // précédente) mais modifiable ici — état local, pas juste un dérivé.
   const [availability, setAvailability] = useState<AvailabilityFilter>(() =>
@@ -77,6 +80,7 @@ function BrowseContent() {
               pageSize: PAGE_SIZE,
               availability,
               excludeIds,
+              provider: providerParam,
             })
           : genre
             ? await browseGenre({
@@ -85,6 +89,7 @@ function BrowseContent() {
                 availability,
                 contentType,
                 excludeIds,
+                provider: providerParam,
               })
             : null;
 
@@ -99,14 +104,14 @@ function BrowseContent() {
         setHasMore(res.hasMore);
         if (isFirst) setTitle(res.title);
       } catch (e) {
-        if (isFirst) setError(e instanceof Error ? e.message : "Erreur de chargement");
+        if (isFirst) setError(friendlyError(e));
       } finally {
         fetchingRef.current = false;
         if (isFirst) setLoading(false);
         else setLoadingMore(false);
       }
     },
-    [sectionId, genre, availability, contentType],
+    [sectionId, genre, availability, contentType, providerParam],
   );
 
   useEffect(() => {
@@ -115,7 +120,7 @@ function BrowseContent() {
     shownIdsRef.current = new Set();
     fetchPage(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sectionId, genre, availability, contentType]);
+  }, [sectionId, genre, availability, contentType, providerParam]);
 
   const { ref, inView } = useInView({ threshold: 0, rootMargin: "400px" });
 
@@ -174,26 +179,31 @@ function BrowseContent() {
           )}
         </div>
 
-        {error && (
-          <p className="text-error py-8 text-center text-sm">{error}</p>
+        {error && movies.length === 0 && (
+          <ErrorState message={error} onRetry={() => fetchPage(true)} />
         )}
 
-        {loading && (
-          <div className="flex flex-wrap gap-4">
-            {Array.from({ length: 12 }).map((_, i) => (
-              <div
-                key={i}
-                className="bg-surface-alt aspect-[2/3] w-[152px] flex-shrink-0 animate-pulse"
-              />
-            ))}
-          </div>
-        )}
+        {loading && <PosterGridSkeleton />}
 
         {!loading && !error && movies.length === 0 && (
-          <div className="text-text-secondary/60 flex flex-col items-center justify-center gap-2 py-16">
-            <Film className="size-8" aria-hidden />
-            <p className="text-sm">Rien à afficher pour l&apos;instant.</p>
-          </div>
+          <EmptyState
+            icon={Film}
+            title="Rien à afficher ici"
+            description={
+              availability !== 0
+                ? "Aucun titre ne correspond à ce filtre de disponibilité."
+                : providerParam
+                  ? "Cette plateforme n'a aucun titre pour cette sélection."
+                  : "Tu as déjà tout vu dans cette sélection."
+            }
+            action={
+              availability !== 0 ? (
+                <Button variant="outline" size="sm" onClick={() => setAvailability(0)}>
+                  Voir tout
+                </Button>
+              ) : undefined
+            }
+          />
         )}
 
         {!loading && movies.length > 0 && (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, friendlyError } from "@/lib/api";
 import { useAppStore } from "@/lib/store";
 import type { Series } from "@/types";
 
@@ -9,6 +9,7 @@ interface SeriesDetailData {
   series: Series | null;
   loading: boolean;
   error: string | null;
+  reload: () => void;
 }
 
 // ✅ Contrairement à useMovieDetail, un seul appel suffit — GET /api/series/{id}
@@ -19,6 +20,7 @@ export function useSeriesDetail(seriesId: string | null): SeriesDetailData {
   const [series, setSeries] = useState<Series | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!user || !seriesId) return;
@@ -33,7 +35,7 @@ export function useSeriesDetail(seriesId: string | null): SeriesDetailData {
         if (!cancelled) setSeries(res);
       } catch (err: unknown) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Erreur de chargement");
+          setError(friendlyError(err));
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -44,7 +46,7 @@ export function useSeriesDetail(seriesId: string | null): SeriesDetailData {
     return () => {
       cancelled = true;
     };
-  }, [seriesId, user]);
+  }, [seriesId, user, attempt]);
 
-  return { series, loading, error };
+  return { series, loading, error, reload: () => setAttempt((a) => a + 1) };
 }
