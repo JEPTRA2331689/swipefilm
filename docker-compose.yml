@@ -16,6 +16,8 @@ services:
 
   app:
     image: ghcr.io/jeptra2331689/swipefilm:latest
+    # Tag fixe « latest » : sans ça, `up -d` réutilise l'image locale au lieu de la nouvelle.
+    pull_policy: always
     restart: unless-stopped
     depends_on:
       postgres:
