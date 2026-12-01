@@ -540,3 +540,6 @@ swipefilm/swipefilm/config/
 
 # Stray zip extraction that ended up tracked by mistake
 /extracted/
+
+# graphify: graphe et cache générés localement (contiennent des chemins de la machine)
+/graphify-out/
