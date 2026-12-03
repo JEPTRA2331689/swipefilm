@@ -60,7 +60,12 @@ namespace swipefilm.Auth
                     ? user.JellyfinUserId : user.PlexUserId;
 
                 await SyncWatchHistoryForUserAsync(user.Id, mediaService, userServerId, since, db);
-                await SyncSeriesWatchHistoryForUserAsync(user.Id, mediaService, userServerId, since, db);
+                // Une ligne sans hash est à resynchroniser (ex. dates de saison corrigées) :
+                // l'incrémental ne revisite que les séries récentes, d'où un passage complet.
+                var seriesSince = since.HasValue && await db.SeriesWatchHistory
+                    .AnyAsync(w => w.UserId == user.Id && w.ContentHash == null)
+                    ? null : since;
+                await SyncSeriesWatchHistoryForUserAsync(user.Id, mediaService, userServerId, seriesSince, db);
             }
 
             await config.UpdateServerSyncInfoAsync(newMachineIdentifier, DateTime.UtcNow);

@@ -448,6 +448,18 @@ namespace swipefilm.Auth
             var json = await response.Content.ReadFromJsonAsync<JsonElement>();
             var seasons = new List<SeasonItem>();
 
+            // Jellyfin ne date pas la lecture d'une saison (dossier) : seule
+            // l'UserData des épisodes porte LastPlayedDate. On prend le plus récent.
+            // Appel sauté si aucune saison n'a d'épisode vu (cas de la plupart des séries).
+            var anyWatched = json.GetProperty("Items").EnumerateArray().Any(s =>
+                s.TryGetProperty("UserData", out var u)
+                && s.TryGetProperty("ChildCount", out var c)
+                && u.TryGetProperty("UnplayedItemCount", out var up)
+                && up.GetInt32() < c.GetInt32());
+            var lastPlayedBySeason = !string.IsNullOrEmpty(userId) && anyWatched
+                ? await GetEpisodeLastPlayedBySeasonAsync(url, token, seriesServerId, userId)
+                : new Dictionary<string, DateTime>();
+
             foreach (var season in json.GetProperty("Items").EnumerateArray())
             {
                 var seasonNumber = season.TryGetProperty("IndexNumber", out var idx)
@@ -468,16 +480,22 @@ namespace swipefilm.Auth
                     && userData.TryGetProperty("IsFavorite", out var fav)
                     && fav.GetBoolean();
 
+                var seasonServerId = season.GetProperty("Id").GetString()!;
                 DateTime lastPlayed = DateTime.UtcNow;
-                if (userData.ValueKind != JsonValueKind.Undefined
+                if (lastPlayedBySeason.TryGetValue(seasonServerId, out var episodeDate))
+                    lastPlayed = episodeDate;
+                else if (userData.ValueKind != JsonValueKind.Undefined
                     && userData.TryGetProperty("LastPlayedDate", out var lpDate)
                     && lpDate.ValueKind != JsonValueKind.Null)
                     lastPlayed = lpDate.GetDateTime();
 
-                var hash = ComputeHash(watchedCount, episodeCount, isFavorite, null);
+                // La date entre dans le hash : sans ça, une date fausse déjà en base
+                // ne serait jamais corrigée (la ligne est sautée si le hash est identique).
+                var hash = ComputeHash(watchedCount, episodeCount, isFavorite, null,
+                    lastPlayedBySeason.ContainsKey(seasonServerId) ? lastPlayed : null);
 
                 seasons.Add(new SeasonItem(
-                    ServerId: season.GetProperty("Id").GetString()!,
+                    ServerId: seasonServerId,
                     SeasonNumber: seasonNumber,
                     EpisodeCount: episodeCount,
                     WatchedEpisodeCount: watchedCount,
@@ -506,10 +524,35 @@ namespace swipefilm.Auth
 
 
 
-        private static string ComputeHash(
-            int watchDuration, int playCount, bool isFavorite, int? rating)
+        private async Task<Dictionary<string, DateTime>> GetEpisodeLastPlayedBySeasonAsync(
+            string url, string token, string seriesServerId, string userId)
         {
-            var data = $"{watchDuration}|{playCount}|{isFavorite}|{rating}";
+            var result = new Dictionary<string, DateTime>();
+            var response = await JellyfinHttp.GetAsync(_http,
+                $"{url}/Shows/{seriesServerId}/Episodes?userId={userId}&Fields=UserData", token);
+            if (!response.IsSuccessStatusCode) return result;
+
+            var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+            foreach (var ep in json.GetProperty("Items").EnumerateArray())
+            {
+                if (!ep.TryGetProperty("SeasonId", out var sid) || sid.ValueKind != JsonValueKind.String) continue;
+                if (!ep.TryGetProperty("UserData", out var ud)
+                    || !ud.TryGetProperty("LastPlayedDate", out var lp)
+                    || lp.ValueKind != JsonValueKind.String
+                    || !lp.TryGetDateTime(out var date)) continue;
+
+                var seasonId = sid.GetString()!;
+                if (!result.TryGetValue(seasonId, out var current) || date > current)
+                    result[seasonId] = date;
+            }
+            return result;
+        }
+
+        private static string ComputeHash(
+            int watchDuration, int playCount, bool isFavorite, int? rating, DateTime? lastPlayed = null)
+        {
+            var data = $"{watchDuration}|{playCount}|{isFavorite}|{rating}"
+                + (lastPlayed is { } d ? $"|{d:O}" : "");
             return Convert.ToBase64String(
                 System.Security.Cryptography.MD5.HashData(
                     System.Text.Encoding.UTF8.GetBytes(data)));

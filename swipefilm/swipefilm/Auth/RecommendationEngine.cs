@@ -2017,6 +2017,9 @@ namespace swipefilm.Auth
             ApplySwipeWeights(series.CreatedBy, signal, profile.CreatorWeights, profile.CreatorCounts);
             ApplySwipeWeights(series.CastTop5, signal, profile.ActorWeights, profile.ActorCounts);
             ApplySwipeWeights(series.Keywords, signal, profile.KeywordWeights, profile.KeywordCounts);
+            if (!string.IsNullOrEmpty(series.OriginalLanguage))
+                ApplySwipeWeights([series.OriginalLanguage], signal * 0.1f,
+                    profile.OriginalLanguageWeights, profile.LanguageCounts);
 
             profile.ShortTermWeights = WithLiveShortTerm(profile.ShortTermWeights, signal,
                 (TasteDecay.Genre, series.Genres), (TasteDecay.People, series.CreatedBy),
@@ -2031,6 +2034,8 @@ namespace swipefilm.Auth
             profile.CreatorCounts = new(profile.CreatorCounts);
             profile.ActorCounts = new(profile.ActorCounts);
             profile.KeywordCounts = new(profile.KeywordCounts);
+            profile.OriginalLanguageWeights = new(profile.OriginalLanguageWeights);
+            profile.LanguageCounts = new(profile.LanguageCounts);
 
             profile.TotalSeriesSignals++;
             profile.UpdatedAt = DateTime.UtcNow;
@@ -2071,6 +2076,8 @@ namespace swipefilm.Auth
             profile.CreatorCounts = new Dictionary<string, int>();
             profile.ActorCounts = new Dictionary<string, int>();
             profile.KeywordCounts = new Dictionary<string, int>();
+            profile.OriginalLanguageWeights = new Dictionary<string, float>();
+            profile.LanguageCounts = new Dictionary<string, int>();
             profile.TotalSeriesSignals = 0;
             var now = DateTime.UtcNow;
             var shortTerm = new TasteDecay.ShortTermBuilder();
@@ -2126,6 +2133,8 @@ namespace swipefilm.Auth
                 UpdateWeightsIncremental(series.CreatedBy, Decayed(TasteDecay.PeopleHalfLife), profile.CreatorWeights, profile.CreatorCounts);
                 UpdateWeightsIncremental(series.CastTop5, Decayed(TasteDecay.PeopleHalfLife), profile.ActorWeights, profile.ActorCounts);
                 UpdateWeightsIncremental(series.Keywords, Decayed(TasteDecay.KeywordHalfLife), profile.KeywordWeights, profile.KeywordCounts);
+                if (!string.IsNullOrEmpty(series.OriginalLanguage))
+                    UpdateWeightsIncremental([series.OriginalLanguage], Decayed(TasteDecay.LanguageHalfLife), profile.OriginalLanguageWeights, profile.LanguageCounts);
 
                 AddSeriesShortTerm(shortTerm, series, engagementScore * TasteDecay.ShortTerm(age), additive: false);
 
@@ -2154,6 +2163,8 @@ namespace swipefilm.Auth
                 ApplySwipeWeights(swipe.Series.CreatedBy, Decayed(TasteDecay.PeopleHalfLife), profile.CreatorWeights, profile.CreatorCounts);
                 ApplySwipeWeights(swipe.Series.CastTop5, Decayed(TasteDecay.PeopleHalfLife), profile.ActorWeights, profile.ActorCounts);
                 ApplySwipeWeights(swipe.Series.Keywords, Decayed(TasteDecay.KeywordHalfLife), profile.KeywordWeights, profile.KeywordCounts);
+                if (!string.IsNullOrEmpty(swipe.Series.OriginalLanguage))
+                    ApplySwipeWeights([swipe.Series.OriginalLanguage], Decayed(TasteDecay.LanguageHalfLife) * 0.1f, profile.OriginalLanguageWeights, profile.LanguageCounts);
 
                 AddSeriesShortTerm(shortTerm, swipe.Series, signal * TasteDecay.ShortTerm(age, negative), additive: true);
 
@@ -2164,6 +2175,7 @@ namespace swipefilm.Auth
             profile.CreatorWeights = Normalize(profile.CreatorWeights, profile.CreatorCounts);
             profile.ActorWeights = Normalize(profile.ActorWeights, profile.ActorCounts);
             profile.KeywordWeights = Normalize(profile.KeywordWeights, profile.KeywordCounts);
+            profile.OriginalLanguageWeights = Normalize(profile.OriginalLanguageWeights, profile.LanguageCounts);
             profile.ShortTermWeights = shortTerm.Build(Normalize);
             profile.RecencyAlpha = TasteDecay.Alpha(
                 shortTerm.Signals,
