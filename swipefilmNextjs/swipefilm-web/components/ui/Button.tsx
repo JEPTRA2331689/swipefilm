@@ -2,7 +2,10 @@ import { cva, type VariantProps } from "class-variance-authority";
 import {
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
+  type ReactNode,
+  Children,
   forwardRef,
+  isValidElement,
 } from "react";
 import { cn } from "@/lib/utils";
 
@@ -10,8 +13,39 @@ import { cn } from "@/lib/utils";
 // (celle de shadcn/ui) pour des variants/tailles, plutôt qu'un Record<...>
 // écrit à la main. buttonVariants() est réutilisé tel quel par ButtonLink
 // pour qu'un <a> stylé comme un bouton n'ait jamais à dupliquer les classes.
+// ✅ Alignement optique (zalodias.com/notes/optical-alignment) : une icône
+// embarque une marge vide autour de son tracé, donc à padding égal le côté
+// icône paraît plus large que le côté texte. On rapproche l'icône du bord de
+// 0.25em (≈3.5px en text-sm) — en em pour suivre la taille du bouton, et en
+// marge négative pour rester juste quand un appel surcharge le padding (px-3…).
+// data-icon-start/end est posé par iconEdges() ; <svg> seulement : un Spinner
+// (span sans marge vide) n'est pas décalé.
+const opticalIcon =
+  "data-[icon-start]:[&>svg:first-child]:-ms-[0.25em] data-[icon-end]:[&>svg:last-child]:-me-[0.25em]";
+
+/**
+ * Icône en tête et/ou en fin d'un libellé. CSS ne voit pas les nœuds texte
+ * (:only-child ignore « <Icon /> Texte »), d'où la détection côté React.
+ * Un bouton icône seule n'est pas concerné : son padding reste symétrique.
+ */
+function iconEdges(children: ReactNode) {
+  const items = Children.toArray(children).filter(
+    (c) => !(typeof c === "string" && !c.trim()),
+  );
+  const isIcon = (c: unknown) =>
+    isValidElement(c) && typeof c.type !== "string";
+  return {
+    "data-icon-start": items.length > 1 && isIcon(items[0]) ? "" : undefined,
+    "data-icon-end":
+      items.length > 1 && isIcon(items[items.length - 1]) ? "" : undefined,
+  };
+}
+
 export const buttonVariants = cva(
-  "inline-flex cursor-pointer items-center justify-center gap-2 font-body font-medium tracking-wide transition-all duration-150 disabled:pointer-events-none disabled:opacity-40",
+  cn(
+    "inline-flex cursor-pointer items-center justify-center gap-2 font-body font-medium tracking-wide transition-all duration-150 disabled:pointer-events-none disabled:opacity-40",
+    opticalIcon,
+  ),
   {
     variants: {
       variant: {
@@ -56,6 +90,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(buttonVariants({ variant, size }), className)}
+        {...iconEdges(children)}
         {...props}
       >
         {children}
@@ -79,6 +114,7 @@ export const ButtonLink = forwardRef<HTMLAnchorElement, ButtonLinkProps>(
       <a
         ref={ref}
         className={cn(buttonVariants({ variant, size }), className)}
+        {...iconEdges(children)}
         {...props}
       >
         {children}
