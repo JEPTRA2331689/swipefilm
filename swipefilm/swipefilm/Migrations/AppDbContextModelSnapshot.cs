@@ -161,9 +161,6 @@ namespace swipefilm.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer");
 
-                    b.Property<bool>("AutoRequestOnSwipe")
-                        .HasColumnType("boolean");
-
                     b.Property<string>("AvatarUrl")
                         .HasColumnType("text");
 
@@ -206,12 +203,6 @@ namespace swipefilm.Migrations
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int?>("MovieQuotaDays")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("MovieQuotaLimit")
-                        .HasColumnType("integer");
-
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
@@ -244,14 +235,11 @@ namespace swipefilm.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
 
+                    b.Property<int?>("SeerrUserId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("TelegramChatId")
                         .HasColumnType("text");
-
-                    b.Property<int?>("TvQuotaDays")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("TvQuotaLimit")
-                        .HasColumnType("integer");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean");
@@ -361,34 +349,14 @@ namespace swipefilm.Migrations
                     b.Property<DateTime?>("AvailableAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("DeclineReason")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<int?>("ExternalId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Message")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
                     b.Property<Guid?>("MovieId")
                         .HasColumnType("uuid");
-
-                    b.Property<DateTime?>("ProcessedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("ProcessedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int?>("QualityProfileId")
-                        .HasColumnType("integer");
 
                     b.Property<DateTime>("RequestedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("RootFolderPath")
-                        .HasColumnType("text");
+                    b.Property<int?>("SeerrRequestId")
+                        .HasColumnType("integer");
 
                     b.Property<Guid?>("SeriesId")
                         .HasColumnType("uuid");
@@ -404,7 +372,9 @@ namespace swipefilm.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProcessedByUserId");
+                    b.HasIndex("SeerrRequestId")
+                        .IsUnique()
+                        .HasDatabaseName("idx_requests_seerrrequestid");
 
                     b.HasIndex("MovieId", "Status")
                         .HasDatabaseName("idx_requests_movieid_status");
@@ -1117,37 +1087,6 @@ namespace swipefilm.Migrations
                     b.ToTable("UserProfiles");
                 });
 
-            modelBuilder.Entity("swipefilm.Models.UserSeerr", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("ApiKeyEncrypted")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("UrlEncrypted")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId")
-                        .IsUnique();
-
-                    b.ToTable("UserSeerr");
-                });
-
             modelBuilder.Entity("swipefilm.Models.UserSeriesProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1387,11 +1326,6 @@ namespace swipefilm.Migrations
                         .HasForeignKey("MovieId")
                         .OnDelete(DeleteBehavior.Cascade);
 
-                    b.HasOne("User", "ProcessedBy")
-                        .WithMany()
-                        .HasForeignKey("ProcessedByUserId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
                     b.HasOne("swipefilm.Models.Series", "Series")
                         .WithMany("Requests")
                         .HasForeignKey("SeriesId")
@@ -1404,8 +1338,6 @@ namespace swipefilm.Migrations
                         .IsRequired();
 
                     b.Navigation("Movie");
-
-                    b.Navigation("ProcessedBy");
 
                     b.Navigation("Series");
 
@@ -1609,17 +1541,6 @@ namespace swipefilm.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("swipefilm.Models.UserSeerr", b =>
-                {
-                    b.HasOne("User", "User")
-                        .WithOne("Seerr")
-                        .HasForeignKey("swipefilm.Models.UserSeerr", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("swipefilm.Models.UserSeriesProfile", b =>
                 {
                     b.HasOne("User", "User")
@@ -1682,8 +1603,6 @@ namespace swipefilm.Migrations
                     b.Navigation("Profile");
 
                     b.Navigation("Requests");
-
-                    b.Navigation("Seerr");
 
                     b.Navigation("SeriesProfile");
 

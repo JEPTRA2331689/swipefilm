@@ -84,8 +84,10 @@ export const api = {
 export function friendlyError(err: unknown, fallback = "Une erreur est survenue."): string {
   if (err instanceof ApiError) {
     if (err.status === 401) return "Ta session a expiré — reconnecte-toi.";
-    if (err.status === 403) return "Tu n'as pas accès à ce contenu.";
+    if (err.status === 403) return err.detail ?? "Tu n'as pas accès à ce contenu.";
     if (err.status === 404) return err.detail ?? "Contenu introuvable.";
+    // 502 : service externe (Seerr) en erreur — son message est plus utile.
+    if (err.status === 502 && err.detail) return err.detail;
     if (err.status >= 500) return "Le serveur a rencontré un problème. Réessaie dans un instant.";
     return err.detail ?? fallback;
   }

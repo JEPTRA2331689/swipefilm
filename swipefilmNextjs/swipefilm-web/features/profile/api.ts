@@ -17,7 +17,6 @@ export interface UserPreferences {
   locale: string;
   region: string;
   originalLanguage: string;
-  autoRequestOnSwipe: boolean;
   discordId: string | null;
   telegramChatId: string | null;
 }
@@ -26,23 +25,8 @@ export interface UpdatePreferencesPayload {
   locale?: string;
   region?: string;
   originalLanguage?: string;
-  autoRequestOnSwipe?: boolean;
   discordId?: string;
   telegramChatId?: string;
-}
-
-export interface QuotaBucket {
-  limit: number | null; // null = illimité
-  days: number | null;
-  used: number | null;
-  remaining: number | null;
-  isUnlimited: boolean;
-}
-
-// ✅ Correspond à GET /api/users/me/quota (UserSettingsController.GetMyQuota)
-export interface UserQuota {
-  movie: QuotaBucket;
-  tv: QuotaBucket;
 }
 
 export async function getMyProfile(): Promise<UserProfile> {
@@ -63,10 +47,6 @@ export async function updateMyPreferences(
   prefs: UpdatePreferencesPayload,
 ): Promise<UserPreferences> {
   return api.put<UserPreferences>("/api/users/me/preferences", prefs);
-}
-
-export async function getMyQuota(): Promise<UserQuota> {
-  return api.get<UserQuota>("/api/users/me/quota");
 }
 
 export async function changePassword(

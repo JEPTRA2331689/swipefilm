@@ -14,15 +14,16 @@ import { TopNav } from "@/components/layout/TopNav";
 import { DetailSkeleton, ErrorState } from "@/components/ui/States";
 import { useMovieDetail } from "@/hooks/useMovieDetail";
 import { useStaticRouteId } from "@/hooks/useStaticRouteId";
-import { api } from "@/lib/api";
+import { api, friendlyError } from "@/lib/api";
 import { cn, formatRuntime, releaseYear, tmdbImage } from "@/lib/utils";
-import { createRequest, getRequestByMovie } from "@/features/catalog/api";
+import {
+  createRequest,
+  getRequestByMovie,
+  isClosedRequest,
+} from "@/features/catalog/api";
+import { useSeerrStatus } from "@/features/seerr/useSeerrStatus";
 import { useAuth } from "@/features/auth/AuthContext";
 import { Permission } from "@/lib/permissions";
-import {
-  RequestOptionsModal,
-  type RequestOptions,
-} from "@/features/catalog/components/RequestOptionsModal";
 import { SimilarMedia } from "@/features/catalog/components/SimilarMedia";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Badges";
@@ -33,14 +34,14 @@ export default function MovieDetailClient() {
   const router = useRouter();
   const { movie, extra, loading, error, reload } = useMovieDetail(id);
   const { hasPermission } = useAuth();
-  const canRequest = hasPermission(Permission.CanRequest);
+  const seerr = useSeerrStatus();
+  const canRequest = hasPermission(Permission.CanRequest) && !!seerr?.isConfigured;
 
   const [swipeState, setSwipeState] = useState<"idle" | "liked" | "disliked">(
     "idle",
   );
   const [requesting, setRequesting] = useState(false);
   const [requested, setRequested] = useState(false);
-  const [showRequestModal, setShowRequestModal] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
 
   async function handleSwipe(direction: "Right" | "Left") {
@@ -58,16 +59,16 @@ export default function MovieDetailClient() {
     }
   }
 
-  async function handleRequest(opts?: RequestOptions) {
+  // Qualité et dossier : réglages par défaut de Seerr.
+  async function handleRequest() {
     if (!movie) return;
     setRequesting(true);
     setRequestError(null);
     try {
-      await createRequest({ movieId: movie.id, ...opts });
+      await createRequest({ movieId: movie.id });
       setRequested(true);
-      setShowRequestModal(false);
-    } catch {
-      setRequestError("La requête a échoué. Réessaie dans un instant.");
+    } catch (err) {
+      setRequestError(friendlyError(err, "La demande a échoué. Réessaie dans un instant."));
     } finally {
       setRequesting(false);
     }
@@ -76,8 +77,8 @@ export default function MovieDetailClient() {
   useEffect(() => {
     if (!movie?.tmdbId) return;
     getRequestByMovie(movie.tmdbId).then((r) => {
-      // status: 0=Pending 1=Approved 2=Downloading 3=PartiallyAvailable 4=Available 5=Declined
-      if (r && r.status !== undefined && r.status !== 5) setRequested(true);
+      // Demande du foyer en cours (Seerr n'en accepte qu'une par titre)
+      if (r && !isClosedRequest(r.status)) setRequested(true);
     });
   }, [movie?.tmdbId]);
 
@@ -196,7 +197,7 @@ export default function MovieDetailClient() {
               {!movie.isAvailable && canRequest && (
                 <Button
                   variant={requested ? "accent-soft" : "secondary"}
-                  onClick={() => setShowRequestModal(true)}
+                  onClick={handleRequest}
                   disabled={requesting || requested}
                   className="text-fluid-label rounded-button gap-1.5 px-4 py-1.5"
                 >
@@ -205,7 +206,7 @@ export default function MovieDetailClient() {
                   ) : (
                     <PlusCircle className="size-4" />
                   )}
-                  {requested ? "Demandé" : requesting ? "Envoi…" : "Requêter"}
+                  {requested ? "Demandé" : requesting ? "Envoi…" : "Demander"}
                 </Button>
               )}
 
@@ -366,15 +367,6 @@ export default function MovieDetailClient() {
         )}
       </div>
 
-      {showRequestModal && (
-        <RequestOptionsModal
-          contentType="movie"
-          title={`Requêter « ${movie.title} »`}
-          submitting={requesting}
-          onConfirm={handleRequest}
-          onClose={() => setShowRequestModal(false)}
-        />
-      )}
     </div>
   );
 }

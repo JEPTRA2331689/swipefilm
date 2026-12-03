@@ -11,7 +11,10 @@ namespace swipefilm.Data.Configurations
         {
             builder.HasKey(r => r.Id);
 
-            // ✅ Index pour SyncRequestStatusesAsync — requête fréquente
+            builder.HasIndex(r => r.SeerrRequestId)
+                .IsUnique()
+                .HasDatabaseName("idx_requests_seerrrequestid");
+
             builder.HasIndex(r => new { r.UserId, r.Status })
                 .HasDatabaseName("idx_requests_userid_status");
 
@@ -38,15 +41,6 @@ namespace swipefilm.Data.Configurations
                 .WithMany(s => s.Requests)
                 .HasForeignKey(r => r.SeriesId)
                 .OnDelete(DeleteBehavior.Cascade);
-
-            builder.HasOne(r => r.ProcessedBy)
-                .WithMany()
-                .HasForeignKey(r => r.ProcessedByUserId)
-                .OnDelete(DeleteBehavior.SetNull);
-
-            // ✅ Champs optionnels
-            builder.Property(r => r.DeclineReason).HasMaxLength(500);
-            builder.Property(r => r.Message).HasMaxLength(1000);
 
             // Exactement un des deux doit être renseigné, jamais les deux ni aucun
             builder.ToTable(t => t.HasCheckConstraint(

@@ -535,7 +535,7 @@ logs/
 # Archives (backups, exports — not meant to be versioned)
 *.zip
 
-# Instance config (Jellyfin/Plex/Radarr/Sonarr, secrets in clear — never commit)
+# Instance config (Jellyfin/Plex/Seerr, secrets in clear — never commit)
 swipefilm/swipefilm/config/
 
 # Stray zip extraction that ended up tracked by mistake

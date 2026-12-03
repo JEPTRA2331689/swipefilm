@@ -2,8 +2,8 @@ namespace swipefilm.Models
 {
     /// <summary>
     /// Une ligne par saison réellement présente dans la bibliothèque Jellyfin/Plex —
-    /// une série peut être partiellement disponible (ex: Sonarr n'a pas encore
-    /// tout téléchargé).
+    /// une série peut être partiellement disponible (ex: toutes les saisons ne
+    /// sont pas encore téléchargées).
     /// </summary>
     public class ServerSeriesSeason
     {

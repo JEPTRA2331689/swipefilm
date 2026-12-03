@@ -4,14 +4,11 @@ import { useState, useEffect, useCallback } from "react";
 import { Trash2 } from "lucide-react";
 import {
   getUsers,
-  getUserQuota,
   applyPermissionPreset,
   updateUserPermissions,
   updateUser,
-  updateUserQuota,
   deleteUser,
   type UserListItem,
-  type AdminUserQuota,
 } from "@/features/users/api";
 import { PERMISSION_BITS, PRESETS } from "@/features/users/constants";
 import { PermToggle } from "@/features/users/components/PermToggle";
@@ -28,7 +25,8 @@ import {
 } from "@/shared/ui/FormPrimitives";
 import { cn } from "@/lib/utils";
 
-type UserTab = "permissions" | "profil" | "quota";
+// Quotas de demandes : gérés dans Seerr.
+type UserTab = "permissions" | "profil";
 
 export function UsersSection() {
   const [users, setUsers] = useState<UserListItem[]>([]);
@@ -38,9 +36,6 @@ export function UsersSection() {
   const [editPerms, setEditPerms] = useState(0);
   const [editDisplayName, setEditDisplayName] = useState("");
   const [editEmail, setEditEmail] = useState("");
-  const [quota, setQuota] = useState<AdminUserQuota | null>(null);
-  const [editMovieQuotaLimit, setEditMovieQuotaLimit] = useState("");
-  const [editTvQuotaLimit, setEditTvQuotaLimit] = useState("");
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,20 +62,11 @@ export function UsersSection() {
     setEditDisplayName(user.displayName);
     setEditEmail(user.email);
     setError(null);
-    setQuota(null);
-    try {
-      const q = await getUserQuota(user.id);
-      setQuota(q);
-      setEditMovieQuotaLimit(q.movie.limit === null ? "" : String(q.movie.limit));
-      setEditTvQuotaLimit(q.tv.limit === null ? "" : String(q.tv.limit));
-    } catch {
-      /* quota optionnel */
-    }
   }
 
   async function handleApplyPreset(
     userId: string,
-    preset: "none" | "user" | "moderator" | "admin",
+    preset: "none" | "user" | "admin",
   ) {
     setSaving(true);
     try {
@@ -115,22 +101,6 @@ export function UsersSection() {
         email: editEmail,
       });
       await load();
-      setEditing(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Erreur");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function handleSaveQuota(userId: string) {
-    setSaving(true);
-    try {
-      const updated = await updateUserQuota(userId, {
-        movieQuotaLimit: editMovieQuotaLimit === "" ? null : parseInt(editMovieQuotaLimit, 10),
-        tvQuotaLimit: editTvQuotaLimit === "" ? null : parseInt(editTvQuotaLimit, 10),
-      });
-      setQuota(updated);
       setEditing(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erreur");
@@ -219,7 +189,7 @@ export function UsersSection() {
               <div className="border-border border-t">
                 {/* Tabs */}
                 <div className="border-border flex border-b px-6">
-                  {(["permissions", "profil", "quota"] as UserTab[]).map(
+                  {(["permissions", "profil"] as UserTab[]).map(
                     (tab) => (
                       <button
                         key={tab}
@@ -316,67 +286,6 @@ export function UsersSection() {
                     </>
                   )}
 
-                  {/* Quota */}
-                  {activeTab === "quota" && (
-                    <>
-                      {quota && (
-                        <div className="bg-bg-primary border-border grid grid-cols-2 gap-4 rounded-lg border p-4">
-                          <div>
-                            <p className="text-text-secondary text-xs">
-                              Films
-                            </p>
-                            <p className="text-text-primary text-lg font-bold">
-                              {quota.movie.isUnlimited
-                                ? "Illimité"
-                                : `${quota.movie.limit} / ${quota.movie.days}j`}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-text-secondary text-xs">
-                              Séries
-                            </p>
-                            <p className="text-text-primary text-lg font-bold">
-                              {quota.tv.isUnlimited
-                                ? "Illimité"
-                                : `${quota.tv.limit} / ${quota.tv.days}j`}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-                      <div className="grid max-w-md grid-cols-2 gap-4">
-                        <div>
-                          <FieldLabel>Limite films (vide = illimité)</FieldLabel>
-                          <FieldInput
-                            type="number"
-                            min="0"
-                            value={editMovieQuotaLimit}
-                            onChange={(e) =>
-                              setEditMovieQuotaLimit(e.target.value)
-                            }
-                          />
-                        </div>
-                        <div>
-                          <FieldLabel>Limite séries (vide = illimité)</FieldLabel>
-                          <FieldInput
-                            type="number"
-                            min="0"
-                            value={editTvQuotaLimit}
-                            onChange={(e) =>
-                              setEditTvQuotaLimit(e.target.value)
-                            }
-                          />
-                        </div>
-                      </div>
-                      <div className="flex justify-end">
-                        <BtnPrimary
-                          onClick={() => handleSaveQuota(user.id)}
-                          disabled={saving}
-                        >
-                          {saving && <Spinner />} Enregistrer
-                        </BtnPrimary>
-                      </div>
-                    </>
-                  )}
                 </CardBody>
               </div>
             )}

@@ -1,24 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Check, ChevronRight } from "lucide-react";
+import { X, Check } from "lucide-react";
 import { cn, tmdbImage } from "@/lib/utils";
 import { type RequestStatusCode } from "@/features/catalog/api";
-import {
-  getSonarrQualityProfiles,
-  getSonarrRootFolders,
-} from "@/features/sonarr/api";
-import type { ArrProfile, ArrRootFolder } from "@/shared/types/arr";
 import { RequestStatusBadge } from "@/components/ui/Badges";
 import { Button, IconButton } from "@/components/ui/Button";
 import type { Series, SeriesSeason } from "@/types";
 
 export interface SeriesRequestSubmitOptions {
   seasonNumbers: number[];
-  qualityProfileId?: number;
-  rootFolderPath?: string;
 }
 
 interface SeriesRequestModalProps {
@@ -31,8 +24,8 @@ interface SeriesRequestModalProps {
 }
 
 // Modal de requête série façon Overseerr : backdrop + titre en en-tête,
-// tableau de saisons (checkbox + statut), options avancées repliables,
-// un seul bouton de soumission — remplace le duo grille inline + petit modal.
+// tableau de saisons (checkbox + statut), un seul bouton de soumission.
+// Qualité et dossier : réglages par défaut de Seerr.
 export function SeriesRequestModal({
   series,
   seasons,
@@ -42,39 +35,6 @@ export function SeriesRequestModal({
   onClose,
 }: SeriesRequestModalProps) {
   const [selected, setSelected] = useState<Set<number>>(new Set());
-  const [showAdvanced, setShowAdvanced] = useState(false);
-
-  const [profiles, setProfiles] = useState<ArrProfile[]>([]);
-  const [folders, setFolders] = useState<ArrRootFolder[]>([]);
-  const [qualityProfileId, setQualityProfileId] = useState<number | "">("");
-  const [rootFolderPath, setRootFolderPath] = useState<string>("");
-  const [optionsLoading, setOptionsLoading] = useState(true);
-  const [optionsUnavailable, setOptionsUnavailable] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      setOptionsLoading(true);
-      try {
-        const [p, f] = await Promise.all([
-          getSonarrQualityProfiles(),
-          getSonarrRootFolders(),
-        ]);
-        if (cancelled) return;
-        setProfiles(p);
-        setFolders(f);
-      } catch {
-        if (!cancelled) setOptionsUnavailable(true);
-      } finally {
-        if (!cancelled) setOptionsLoading(false);
-      }
-    }
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const selectableSeasons = useMemo(
     () => seasons.filter((s) => !s.isAvailable && s.requestStatus === null),
     [seasons],
@@ -102,12 +62,7 @@ export function SeriesRequestModal({
   }
 
   function handleSubmit() {
-    onSubmit({
-      seasonNumbers: Array.from(selected),
-      qualityProfileId:
-        qualityProfileId === "" ? undefined : Number(qualityProfileId),
-      rootFolderPath: rootFolderPath || undefined,
-    });
+    onSubmit({ seasonNumbers: Array.from(selected) });
   }
 
   const backdrop = series.backdropPath
@@ -115,8 +70,8 @@ export function SeriesRequestModal({
     : null;
   const submitLabel =
     selected.size > 0
-      ? `Requêter ${selected.size} saison${selected.size > 1 ? "s" : ""}`
-      : "Requêter la série";
+      ? `Demander ${selected.size} saison${selected.size > 1 ? "s" : ""}`
+      : "Demander la série";
 
   return (
     <AnimatePresence>
@@ -156,7 +111,7 @@ export function SeriesRequestModal({
             </IconButton>
             <div className="absolute right-14 bottom-3 left-4">
               <p className="text-text-secondary text-[11px] tracking-widest uppercase">
-                Requêter
+                Demander
               </p>
               <p className="text-text-primary truncate text-lg font-bold">
                 {series.title}
@@ -266,65 +221,6 @@ export function SeriesRequestModal({
               )}
             </div>
 
-            {/* ── Options avancées ── */}
-            {!optionsLoading && !optionsUnavailable && (
-              <div className="px-4 pb-4">
-                <button
-                  onClick={() => setShowAdvanced((v) => !v)}
-                  className="text-accent hover:text-accent/80 flex items-center gap-1 text-xs transition-colors"
-                >
-                  <ChevronRight
-                    className={cn(
-                      "size-4 transition-transform",
-                      showAdvanced && "rotate-90",
-                    )}
-                  />
-                  Options avancées
-                </button>
-                {showAdvanced && (
-                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className="text-text-secondary mb-1 block text-[11px] tracking-wider uppercase">
-                        Qualité
-                      </label>
-                      <select
-                        value={qualityProfileId}
-                        onChange={(e) =>
-                          setQualityProfileId(
-                            e.target.value ? Number(e.target.value) : "",
-                          )
-                        }
-                        className="rounded-input border-border bg-surface text-text-primary w-full border px-2 py-1.5 text-sm"
-                      >
-                        <option value="">Par défaut</option>
-                        {profiles.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="text-text-secondary mb-1 block text-[11px] tracking-wider uppercase">
-                        Dossier
-                      </label>
-                      <select
-                        value={rootFolderPath}
-                        onChange={(e) => setRootFolderPath(e.target.value)}
-                        className="rounded-input border-border bg-surface text-text-primary w-full border px-2 py-1.5 text-sm"
-                      >
-                        <option value="">Par défaut</option>
-                        {folders.map((f) => (
-                          <option key={f.path} value={f.path}>
-                            {f.path}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
 
           {/* ── Footer ── */}

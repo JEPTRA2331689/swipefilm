@@ -30,7 +30,7 @@ namespace swipefilm.Controllers
             ("discovery-all-users", "Discover pour tous les utilisateurs",
                 "Recalcule le profil de recommandation et relance un discover par utilisateur."),
             ("sync-request-statuses", "Sync statuts des requêtes",
-                "Filet de sécurité derrière les webhooks Radarr/Sonarr — repasse sur les requêtes Approved/Downloading."),
+                "Recopie les demandes Seerr (statuts, nouvelles demandes, suppressions)."),
         };
 
         [HttpGet]

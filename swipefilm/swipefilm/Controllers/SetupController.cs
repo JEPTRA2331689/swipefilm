@@ -17,20 +17,17 @@ namespace swipefilm.Controllers
         private readonly UserManager<User> _userManager;
         private readonly AuthManager _authManager;
         private readonly IAppConfigService _config;
-        private readonly IEncryptionService _encryption;
 
         public SetupController(
             AppDbContext db,
             UserManager<User> userManager,
             AuthManager authManager,
-            IAppConfigService config,
-            IEncryptionService encryption)
+            IAppConfigService config)
         {
             _db = db;
             _userManager = userManager;
             _authManager = authManager;
             _config = config;
-            _encryption = encryption;
         }
 
         // ─── Vérifie si le setup est nécessaire ──────────────────────
@@ -84,11 +81,9 @@ namespace swipefilm.Controllers
         }
 
         // ─── Étape 1b : Adresse publique ───────────────────────────────
-        // ✅ Toujours explicite, jamais deviné depuis Request.Host — une
-        // adresse détectée automatiquement (localhost, mauvais port derrière
-        // un profil https, etc.) a causé des échecs répétés d'enregistrement
-        // webhook chez Radarr/Sonarr. L'admin la renseigne ici une fois,
-        // modifiable ensuite dans Paramètres.
+        // Toujours explicite, jamais deviné depuis Request.Host (localhost,
+        // mauvais port derrière un proxy…) : c'est l'adresse encodée dans le
+        // QR code des sessions. Modifiable ensuite dans Paramètres.
 
         [HttpPost("public-url")]
         public async Task<IActionResult> ConfigurePublicUrl([FromBody] SetupPublicUrlDto dto)
@@ -183,7 +178,7 @@ namespace swipefilm.Controllers
                 Message = "Serveur configuré",
                 UsersImported = imported,
                 AdminsImported = adminsImported,
-                NextStep = "seerr" // ← indique à l'app d'afficher l'étape Seerr
+                NextStep = "seerr" // étape optionnelle, via PUT /api/seerr
             });
         }
 
@@ -214,71 +209,6 @@ namespace swipefilm.Controllers
             {
                 return false;
             }
-        }
-
-        // ─── Étape 3 : Seerr (optionnel) ─────────────────────────────
-
-        [HttpPost("seerr")]
-        public async Task<IActionResult> ConfigureSeerr([FromBody] SetupSeerrDto dto)
-        {
-            if (!_config.IsSetupComplete)
-                return BadRequest(new { Error = "Configurez d'abord le serveur (étape 2)" });
-
-            var admins = await _userManager.GetUsersInRoleAsync("Admin");
-            var admin = admins.FirstOrDefault();
-            if (admin is null) return BadRequest();
-
-            // Vérifie que Seerr est accessible
-            try
-            {
-                using var http = new HttpClient();
-                var response = await http.GetAsync(
-                    $"{dto.Url.TrimEnd('/')}/api/v1/status?apikey={dto.ApiKey}");
-
-                if (!response.IsSuccessStatusCode)
-                    return BadRequest(new { Error = "Connexion Seerr impossible — vérifie l'URL et l'API key" });
-            }
-            catch
-            {
-                return BadRequest(new { Error = "Seerr inaccessible à cette URL" });
-            }
-
-            // ✅ Chiffre l'URL et l'API key comme UserServer le fait
-            var encryptedUrl = _encryption.Encrypt(dto.Url.TrimEnd('/'));
-            var encryptedApiKey = _encryption.Encrypt(dto.ApiKey);
-
-            var existing = await _db.UserSeerr
-                .FirstOrDefaultAsync(s => s.UserId == admin.Id);
-
-            if (existing is null)
-            {
-                _db.UserSeerr.Add(new UserSeerr
-                {
-                    Id = Guid.NewGuid(),
-                    UserId = admin.Id,
-                    UrlEncrypted = encryptedUrl,
-                    ApiKeyEncrypted = encryptedApiKey,
-                    IsActive = true,
-                    CreatedAt = DateTime.UtcNow
-                });
-            }
-            else
-            {
-                existing.UrlEncrypted = encryptedUrl;
-                existing.ApiKeyEncrypted = encryptedApiKey;
-            }
-
-            await _db.SaveChangesAsync();
-
-            return Ok(new { Message = "Seerr configuré — setup terminé !" });
-        }
-
-        // ─── Skip Seerr ───────────────────────────────────────────────
-
-        [HttpPost("seerr/skip")]
-        public IActionResult SkipSeerr()
-        {
-            return Ok(new { Message = "Setup terminé sans Seerr" });
         }
 
         // ─── Import users depuis Jellyfin/Plex ───────────────────────
@@ -552,89 +482,7 @@ namespace swipefilm.Controllers
 
             return users;
         }
-        // ─── Étape 3a : Radarr (optionnel) ───────────────────────────
-
-        [HttpPost("radarr")]
-        public async Task<IActionResult> ConfigureRadarr([FromBody] SetupArrDto dto)
-        {
-            var admins = await _userManager.GetUsersInRoleAsync("Admin");
-            var admin = admins.FirstOrDefault();
-            if (admin is null) return BadRequest(new { Error = "Setup non initialisé" });
-
-            // ✅ Test connexion
-            var radarr = HttpContext.RequestServices.GetRequiredService<RadarrService>();
-            var ok = await radarr.TestConnectionAsync(dto.Url, dto.ApiKey);
-            if (!ok)
-                return BadRequest(new { Error = "Connexion Radarr impossible — vérifie l'URL et l'API key" });
-
-            await _config.SetRadarrAsync(dto.Url.TrimEnd('/'), dto.ApiKey);
-
-            var publicUrl = _config.GetPublicUrl();
-            bool webhookRegistered = false;
-            string? callbackUrl = null;
-            string? webhookError = "Adresse publique non configurée — le webhook n'a pas été enregistré automatiquement";
-
-            if (publicUrl is not null)
-                (webhookRegistered, callbackUrl, webhookError) = await radarr.RegisterWebhookAsync(publicUrl);
-
-            return Ok(new
-            {
-                Message = "Radarr configuré",
-                NextStep = "sonarr",
-                WebhookRegistered = webhookRegistered,
-                CallbackUrl = callbackUrl,
-                WebhookError = webhookError,
-            });
-        }
-
-        [HttpPost("radarr/skip")]
-        public IActionResult SkipRadarr() =>
-            Ok(new { Message = "Radarr ignoré", NextStep = "sonarr" });
-
-        // ─── Étape 3b : Sonarr (optionnel) ───────────────────────────
-
-        [HttpPost("sonarr")]
-        public async Task<IActionResult> ConfigureSonarr([FromBody] SetupArrDto dto)
-        {
-            var admins = await _userManager.GetUsersInRoleAsync("Admin");
-            var admin = admins.FirstOrDefault();
-            if (admin is null) return BadRequest(new { Error = "Setup non initialisé" });
-
-            var sonarr = HttpContext.RequestServices.GetRequiredService<SonarrService>();
-            var ok = await sonarr.TestConnectionAsync(dto.Url, dto.ApiKey);
-            if (!ok)
-                return BadRequest(new { Error = "Connexion Sonarr impossible — vérifie l'URL et l'API key" });
-
-            await _config.SetSonarrAsync(dto.Url.TrimEnd('/'), dto.ApiKey);
-
-            var publicUrl = _config.GetPublicUrl();
-            bool webhookRegistered = false;
-            string? callbackUrl = null;
-            string? webhookError = "Adresse publique non configurée — le webhook n'a pas été enregistré automatiquement";
-
-            if (publicUrl is not null)
-                (webhookRegistered, callbackUrl, webhookError) = await sonarr.RegisterWebhookAsync(publicUrl);
-
-            // ✅ Marque le setup comme terminé après Sonarr (dernière étape)
-            await _config.MarkSetupCompleteAsync();
-
-            return Ok(new
-            {
-                Message = "Sonarr configuré — setup terminé !",
-                WebhookRegistered = webhookRegistered,
-                CallbackUrl = callbackUrl,
-                WebhookError = webhookError,
-            });
-        }
-
-        [HttpPost("sonarr/skip")]
-        public async Task<IActionResult> SkipSonarr()
-        {
-            // ✅ Marque quand même le setup comme terminé
-            await _config.MarkSetupCompleteAsync();
-            return Ok(new { Message = "Setup terminé" });
-        }
-
+        // Étape 3 (Seerr, optionnelle) : PUT /api/seerr, réservé à l'admin connecté.
     }
 
 
@@ -652,10 +500,6 @@ namespace swipefilm.Controllers
     );
 
     public record SetupPublicUrlDto(string? Url);
-
-    public record SetupArrDto(string Url, string ApiKey);
-
-    public record SetupSeerrDto(string Url, string ApiKey);
 
     internal record ServerUser(
         string ServerId,

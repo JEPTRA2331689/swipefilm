@@ -2,17 +2,13 @@ export enum Permission {
   None = 0,
   Admin = 2,
   ManageUsers = 8,
-  CanRequest = 32,
-  AutoApprove = 128,
-  ViewRequests = 1024,
-  ManageRequests = 2048,
+  CanRequest = 32, // bouton « Demander » — droits réels et quotas gérés dans Seerr
   CanSwipe = 4096,
   ViewOthersHistory = 8192,
   ViewAdminDashboard = 16384,
   // Combinaisons prédéfinies
   DefaultUser = 4128, // CanSwipe | CanRequest
-  Moderator = 7424, // CanSwipe | CanRequest | AutoApprove | ViewRequests | ManageRequests
-  FullAdmin = 34022,
+  FullAdmin = 30762, // Admin | ManageUsers | CanRequest | CanSwipe | ViewOthersHistory | ViewAdminDashboard
 }
 
 export function hasPermission(

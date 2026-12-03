@@ -5,26 +5,23 @@ import {
   UserCircle,
   Lock,
   Paintbrush,
-  Clapperboard,
-  Tv,
+  Inbox,
+  Globe,
   HardDrive,
   ShieldCheck,
   Settings2,
   Terminal,
   Users,
   Layers,
-  CheckSquare,
   ChevronDown,
-  Webhook,
   type LucideIcon,
 } from "lucide-react";
 import { TopNav } from "@/components/layout/TopNav";
 import { usePermission } from "@/features/auth/usePermission";
 import { useAuth } from "@/features/auth/AuthContext";
 import { Permission } from "@/lib/permissions";
-import { RadarrSettingsSection } from "@/features/radarr/components/RadarrSettingsSection";
-import { SonarrSettingsSection } from "@/features/sonarr/components/SonarrSettingsSection";
-import { WebhookSettingsSection } from "@/features/webhook/components/WebhookSettingsSection";
+import { SeerrSettingsSection } from "@/features/seerr/components/SeerrSettingsSection";
+import { PublicUrlSettingsSection } from "@/features/public-url/components/PublicUrlSettingsSection";
 import { ServersSection } from "@/features/media-server/components/ServersSection";
 import { MyProfileSection } from "@/features/profile/components/MyProfileSection";
 import { MyPasswordSection } from "@/features/profile/components/MyPasswordSection";
@@ -34,7 +31,6 @@ import { DefaultPermissionsSection } from "@/features/users/components/DefaultPe
 import { JobsSection } from "@/features/jobs/components/JobsSection";
 import { LogsSection } from "@/features/logs/components/LogsSection";
 import { MyRequestsSection } from "@/features/catalog/components/MyRequestsSection";
-import { ManageRequestsSection } from "@/features/catalog/components/ManageRequestsSection";
 import { cn } from "@/lib/utils";
 
 // ── Nav items ─────────────────────────────────────────────────────
@@ -42,15 +38,13 @@ type SectionId =
   | "profile"
   | "password"
   | "appearance"
-  | "radarr"
-  | "sonarr"
-  | "webhook"
+  | "seerr"
+  | "public-url"
   | "servers"
   | "default-perms"
   | "jobs"
   | "logs"
   | "my-requests"
-  | "manage-requests"
   | "users";
 
 interface NavItem {
@@ -86,34 +80,26 @@ const NAV_ITEMS: NavItem[] = [
     group: "Compte",
   },
   {
-    id: "radarr",
-    label: "Radarr",
-    icon: Clapperboard,
-    description: "Téléchargement automatique de films",
-    permission: Permission.CanSwipe,
-    group: "Téléchargement",
-  },
-  {
-    id: "sonarr",
-    label: "Sonarr",
-    icon: Tv,
-    description: "Téléchargement automatique de séries",
-    permission: Permission.CanSwipe,
-    group: "Téléchargement",
-  },
-  {
-    id: "webhook",
-    label: "Webhook",
-    icon: Webhook,
-    description: "Adresse publique pour les webhooks Radarr/Sonarr",
-    adminOnly: true,
-    group: "Téléchargement",
-  },
-  {
     id: "servers",
     label: "Serveurs média",
     icon: HardDrive,
     description: "Plex et Jellyfin connectés",
+    adminOnly: true,
+    group: "Administration",
+  },
+  {
+    id: "seerr",
+    label: "Seerr",
+    icon: Inbox,
+    description: "Demandes de films et séries",
+    adminOnly: true,
+    group: "Administration",
+  },
+  {
+    id: "public-url",
+    label: "Adresse publique",
+    icon: Globe,
+    description: "Adresse utilisée par le QR code des sessions",
     adminOnly: true,
     group: "Administration",
   },
@@ -151,19 +137,11 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     id: "my-requests",
-    label: "Mes requêtes",
+    label: "Mes demandes",
     icon: Layers,
-    description: "Films que vous avez demandés",
+    description: "Films et séries que vous avez demandés",
     permission: Permission.CanRequest,
-    group: "Requêtes",
-  },
-  {
-    id: "manage-requests",
-    label: "Gérer les requêtes",
-    icon: CheckSquare,
-    description: "Approuver ou refuser les demandes",
-    permission: Permission.ManageRequests,
-    group: "Requêtes",
+    group: "Compte",
   },
 ];
 
@@ -177,20 +155,15 @@ const SECTION_META: Record<SectionId, { title: string; description: string }> =
       title: "Mot de passe",
       description: "Changez votre mot de passe de connexion.",
     },
-    radarr: {
-      title: "Radarr",
+    seerr: {
+      title: "Seerr",
       description:
-        "Connectez Radarr pour télécharger des films automatiquement.",
+        "Connectez Seerr pour que les utilisateurs puissent demander des films et séries.",
     },
-    sonarr: {
-      title: "Sonarr",
+    "public-url": {
+      title: "Adresse publique",
       description:
-        "Connectez Sonarr pour télécharger des séries automatiquement.",
-    },
-    webhook: {
-      title: "Webhook",
-      description:
-        "Adresse à laquelle Radarr et Sonarr peuvent joindre SwipeFilm pour leurs notifications.",
+        "Adresse à laquelle les autres appareils joignent SwipeFilm (QR code pour rejoindre une session).",
     },
     servers: {
       title: "Serveurs média",
@@ -214,15 +187,11 @@ const SECTION_META: Record<SectionId, { title: string; description: string }> =
     users: {
       title: "Utilisateurs",
       description:
-        "Gérez les comptes utilisateurs, leurs droits et leurs quotas.",
+        "Gérez les comptes utilisateurs et leurs droits. Les quotas de demandes se règlent dans Seerr.",
     },
     "my-requests": {
-      title: "Mes requêtes",
+      title: "Mes demandes",
       description: "Suivez l'état de vos demandes de films et séries.",
-    },
-    "manage-requests": {
-      title: "Gérer les requêtes",
-      description: "Approuvez ou refusez les demandes en attente.",
     },
     appearance: {
       title: "Apparence",
@@ -238,7 +207,6 @@ export default function SettingsPage() {
   const canSwipe = usePermission(Permission.CanSwipe);
   const canManageUsers = usePermission(Permission.ManageUsers);
   const canRequest = usePermission(Permission.CanRequest);
-  const canManageRequests = usePermission(Permission.ManageRequests);
 
   const [active, setActive] = useState<SectionId>("profile");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -251,8 +219,6 @@ export default function SettingsPage() {
       if (item.permission === Permission.CanSwipe) return canSwipe;
       if (item.permission === Permission.ManageUsers) return canManageUsers;
       if (item.permission === Permission.CanRequest) return canRequest;
-      if (item.permission === Permission.ManageRequests)
-        return canManageRequests;
     }
     return true;
   }
@@ -365,16 +331,14 @@ export default function SettingsPage() {
             <div className="space-y-6">
               {active === "profile" && <MyProfileSection />}
               {active === "password" && <MyPasswordSection />}
-              {active === "radarr" && <RadarrSettingsSection />}
-              {active === "sonarr" && <SonarrSettingsSection />}
-              {active === "webhook" && <WebhookSettingsSection />}
+              {active === "seerr" && <SeerrSettingsSection />}
+              {active === "public-url" && <PublicUrlSettingsSection />}
               {active === "servers" && <ServersSection />}
               {active === "default-perms" && <DefaultPermissionsSection />}
               {active === "jobs" && <JobsSection />}
               {active === "logs" && <LogsSection />}
               {active === "appearance" && <AppearanceSection />}
               {active === "my-requests" && <MyRequestsSection />}
-              {active === "manage-requests" && <ManageRequestsSection />}
               {active === "users" && <UsersSection />}
             </div>
           </main>

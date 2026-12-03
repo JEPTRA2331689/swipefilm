@@ -198,7 +198,7 @@ export function MovieRequestCard({
               ) : (
                 <Plus className="size-4" />
               )}
-              {requesting ? "Envoi…" : "Requêter"}
+              {requesting ? "Envoi…" : "Demander"}
             </Button>
           )}
         </div>

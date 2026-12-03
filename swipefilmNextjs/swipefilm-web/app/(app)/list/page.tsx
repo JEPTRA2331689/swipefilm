@@ -10,10 +10,13 @@ import {
   cancelRequest,
   getRequests,
   requestMedia,
+  isClosedRequest,
   type MovieRequest,
   type RequestStatusCode,
 } from "@/features/catalog/api";
 import { useAuth } from "@/features/auth/AuthContext";
+import { useSeerrStatus } from "@/features/seerr/useSeerrStatus";
+import { friendlyError } from "@/lib/api";
 import { Permission } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { Button, ButtonLink, IconButton } from "@/components/ui/Button";
@@ -27,7 +30,7 @@ const PAGE_SIZE = 10;
 const FILTERS: { value: FilterKey; label: string }[] = [
   { value: "all", label: "Tous" },
   { value: "available", label: "Disponibles" },
-  { value: "unavailable", label: "À requêter" },
+  { value: "unavailable", label: "À demander" },
 ];
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
@@ -55,11 +58,7 @@ function toFakeRequest(
     status: statusCode,
     type: isSeries ? 1 : 0,
     requestedAt: movie.swipedAt,
-    processedAt: null,
     availableAt: null,
-    declineReason: null,
-    message: null,
-    externalId: null,
     movie: isSeries
       ? null
       : {
@@ -80,14 +79,15 @@ function toFakeRequest(
         }
       : null,
     requestedBy: { id: "", displayName: "" },
-    processedBy: null,
   };
 }
 
 export default function ListPage() {
   const { movies, loading, error, reload, remove } = useWatchlist();
   const { hasPermission } = useAuth();
-  const canRequest = hasPermission(Permission.CanRequest);
+  const seerr = useSeerrStatus();
+  // Sans Seerr configuré, pas de bouton « Demander » (il serait refusé).
+  const canRequest = hasPermission(Permission.CanRequest) && !!seerr?.isConfigured;
 
   const [filter, setFilter] = useState<FilterKey>("all");
   const [sort, setSort] = useState<SortKey>("date");
@@ -153,8 +153,8 @@ export default function ListPage() {
         isSeries ? { seriesId: movie.id } : { movieId: movie.id },
       );
       setRequestMap((prev) => ({ ...prev, [movie.tmdbId]: created }));
-    } catch {
-      showError("La requête a échoué. Réessaie dans un instant.");
+    } catch (err) {
+      showError(friendlyError(err, "La demande a échoué. Réessaie dans un instant."));
     } finally {
       setSubmitting((s) => {
         const n = new Set(s);
@@ -180,8 +180,8 @@ export default function ListPage() {
           },
         };
       });
-    } catch {
-      showError("Impossible d'annuler la requête. Réessaie dans un instant.");
+    } catch (err) {
+      showError(friendlyError(err, "Impossible d'annuler la demande. Réessaie dans un instant."));
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -282,7 +282,7 @@ export default function ListPage() {
           <EmptyState
             icon={Film}
             title="Ta liste est vide"
-            description="Chaque film que tu likes dans Swipe arrive ici, prêt à être regardé ou requêté."
+            description="Chaque film que tu likes dans Swipe arrive ici, prêt à être regardé ou demandé."
             action={
               <ButtonLink href="/swipe" variant="outline" size="sm">
                 Commencer à swiper
@@ -316,12 +316,12 @@ export default function ListPage() {
               const isSubmitting = submitting.has(movie.id);
 
               // Statut réel : requête existante > disponible > pas de requête
-              // status: 0=Pending 1=Approved 2=Downloading 3=PartiallyAvailable 4=Available 5=Declined
+              // status: 0=Pending 1=Approved 2=Downloading 3=PartiallyAvailable 4=Available 5=Declined 6=Failed
               let request: MovieRequest;
               let canShowRequest: boolean;
 
-              if (realRequest && realRequest.status !== 5) {
-                // Requête active (tout sauf refusée) — on utilise les vraies données
+              if (realRequest && realRequest.status >= 0 && !isClosedRequest(realRequest.status)) {
+                // Demande active (ni refusée, ni en échec, ni annulée) — vraies données
                 request = realRequest;
                 canShowRequest = false;
               } else if (movie.isAvailable) {

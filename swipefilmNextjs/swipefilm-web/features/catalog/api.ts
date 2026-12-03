@@ -76,10 +76,11 @@ export async function getGenreCards(): Promise<GenreCard[]> {
 }
 
 // Valeurs réelles renvoyées par le backend (Models/Request.cs RequestStatus) :
-// 0=Pending 1=Approved 2=Downloading 3=PartiallyAvailable 4=Available 5=Declined
+// 0=Pending 1=Approved 2=Downloading 3=PartiallyAvailable 4=Available
+// 5=Declined 6=Failed (Seerr n'a pas pu l'envoyer à Radarr/Sonarr).
 // -1 est un sentinel client-only (toFakeRequest) — jamais renvoyé par l'API —
 // pour représenter "aucune requête existante".
-export type RequestStatusCode = -1 | 0 | 1 | 2 | 3 | 4 | 5;
+export type RequestStatusCode = -1 | 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export type RequestStatus =
   | "none"
   | "pending"
@@ -87,7 +88,8 @@ export type RequestStatus =
   | "downloading"
   | "partially-available"
   | "available"
-  | "declined";
+  | "declined"
+  | "failed";
 
 export function statusFromCode(code: RequestStatusCode): RequestStatus {
   switch (code) {
@@ -105,6 +107,8 @@ export function statusFromCode(code: RequestStatusCode): RequestStatus {
       return "available";
     case 5:
       return "declined";
+    case 6:
+      return "failed";
   }
 }
 
@@ -136,16 +140,17 @@ export interface MovieRequest {
   status: RequestStatusCode;
   type: number;
   requestedAt: string;
-  processedAt: string | null;
   availableAt: string | null;
-  declineReason: string | null;
-  message: string | null;
-  externalId: string | null;
+  seasonNumbers?: number[];
   // ✅ Exactement un des deux est renseigné selon `type` (0=Movie, 1=Tv)
   movie: RequestMovie | null;
   series: RequestSeries | null;
   requestedBy: RequestUser;
-  processedBy: RequestUser | null;
+}
+
+/** Statuts où le titre n'est plus « demandé » (on peut redemander). */
+export function isClosedRequest(status: number | null | undefined): boolean {
+  return status === 5 || status === 6;
 }
 
 // Petit helper pour lire titre/poster/tmdbId/contentType sans se soucier
@@ -178,13 +183,6 @@ interface PaginatedRequests {
   results: MovieRequest[];
 }
 
-export interface RequestCount {
-  pending: number;
-  approved: number;
-  declined: number;
-  total: number;
-}
-
 export async function getRequests(): Promise<MovieRequest[]> {
   const res = await api.get<MovieRequest[] | PaginatedRequests>(
     "/api/requests",
@@ -194,18 +192,10 @@ export async function getRequests(): Promise<MovieRequest[]> {
   return [];
 }
 
-export async function getRequestCount(): Promise<RequestCount> {
-  return api.get<RequestCount>("/api/requests/count");
-}
-
 export interface RequestWrapper {
   hasRequest: boolean;
   isMyRequest: boolean;
   request: MovieRequest | null;
-}
-
-export async function getRequest(id: string): Promise<RequestWrapper> {
-  return api.get<RequestWrapper>(`/api/requests/${id}`);
 }
 
 export async function getRequestByMovieWrapped(
@@ -238,26 +228,15 @@ export async function getRequestBySeries(
 // ✅ Le backend attend movieId OU seriesId (jamais les deux) — pas de champ
 // "mediaType", le type est déduit de celui des deux IDs qui est renseigné.
 // seasonNumbers ne s'applique qu'aux séries — absent/vide = série entière.
+// La demande part dans Seerr au nom de l'utilisateur : approbation, quotas et
+// qualité y sont appliqués. Erreurs Seerr (quota, droits…) dans ApiError.detail.
 export async function createRequest(params: {
   movieId?: string;
   seriesId?: string;
-  message?: string;
   seasonNumbers?: number[];
-  qualityProfileId?: number;
-  rootFolderPath?: string;
 }): Promise<MovieRequest> {
-  return api.post<MovieRequest>("/api/requests", params);
-}
-
-export async function approveRequest(id: string): Promise<void> {
-  await api.put(`/api/requests/${id}/approve`);
-}
-
-export async function declineRequest(
-  id: string,
-  reason: string,
-): Promise<void> {
-  await api.put(`/api/requests/${id}/decline`, { reason });
+  const res = await api.post<{ request: MovieRequest }>("/api/requests", params);
+  return res.request;
 }
 
 export async function cancelRequest(id: string): Promise<void> {
@@ -282,6 +261,8 @@ export interface StreamingProviderInfo {
   name: string;
   logoPath: string | null;
   titleCount: number;
+  /** Fond de carte : le titre le plus populaire de son catalogue. */
+  backdropPath: string | null;
 }
 
 export async function getStreamingProviders(): Promise<StreamingProviderInfo[]> {

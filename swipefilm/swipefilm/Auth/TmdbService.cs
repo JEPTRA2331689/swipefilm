@@ -687,24 +687,6 @@
                 );
             }
 
-            // ─── Résoudre le TvdbId d'une série (requis par Sonarr) ───────
-            // TMDB et TheTVDB sont deux espaces d'ID différents : Sonarr attend
-            // un tvdbId, jamais un tmdbId.
-
-            public async Task<int?> GetTvdbIdAsync(int tmdbId)
-            {
-                var response = await _http.GetAsync(
-                    $"https://api.themoviedb.org/3/tv/{tmdbId}/external_ids" +
-                    $"?api_key={_apiKey}");
-
-                if (!response.IsSuccessStatusCode) return null;
-
-                var json = await response.Content.ReadFromJsonAsync<JsonElement>();
-                return json.TryGetProperty("tvdb_id", out var tvdb)
-                    && tvdb.ValueKind == JsonValueKind.Number
-                    ? tvdb.GetInt32() : null;
-            }
-
             // ─── Recherche par titre (fallback si pas de TmdbId) ─────────
 
             public async Task<int?> SearchTmdbIdAsync(string title, int? year, string type)

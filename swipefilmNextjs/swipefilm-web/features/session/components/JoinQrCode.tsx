@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { getPublicUrl } from "@/features/webhook/api";
+import { getPublicUrl } from "@/features/public-url/api";
 
-// ✅ Réutilise la même adresse publique que le webhook Radarr/Sonarr — pas
-// une deuxième config séparée. Sans adresse publique configurée, on retombe
+// Adresse publique configurée par l'admin (Paramètres → Adresse publique).
+// Sans adresse publique configurée, on retombe
 // sur l'origine du navigateur (suffisant pour un scan sur le même réseau).
 export function JoinQrCode({ code }: { code: string }) {
   const [joinUrl, setJoinUrl] = useState<string | null>(null);

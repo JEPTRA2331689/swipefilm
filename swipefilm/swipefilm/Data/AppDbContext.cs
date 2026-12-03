@@ -8,7 +8,6 @@ public class AppDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-    public DbSet<UserSeerr> UserSeerr => Set<UserSeerr>();
     public DbSet<Movie> Movies => Set<Movie>();
     public DbSet<StreamingProvider> StreamingProviders => Set<StreamingProvider>();
     public DbSet<ProviderAvailability> ProviderAvailabilities => Set<ProviderAvailability>();

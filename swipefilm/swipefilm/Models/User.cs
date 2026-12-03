@@ -21,11 +21,9 @@ public class User : IdentityUser<Guid>
     public bool IsAdmin => PermissionHelper.HasPermission(Permissions, Permission.Admin);
     // Ajouter dans Models/User.cs
 
-    // ─── Quotas Radarr/Sonarr ─────────────────────────────────────
-    public int? MovieQuotaLimit { get; set; } = null; // null = illimité
-    public int? MovieQuotaDays { get; set; } = null;
-    public int? TvQuotaLimit { get; set; } = null;
-    public int? TvQuotaDays { get; set; } = null;
+    /// <summary>Id du compte Seerr correspondant (retrouvé par l'id Jellyfin/Plex).
+    /// Quotas et droits de demande sont gérés dans Seerr.</summary>
+    public int? SeerrUserId { get; set; }
 
     // ─── Préférences d'affichage ──────────────────────────────────
     /// <summary>Langue interface. null = hérite du global</summary>
@@ -39,10 +37,6 @@ public class User : IdentityUser<Guid>
     public string? DiscordId { get; set; }
     public string? TelegramChatId { get; set; }
 
-    // ─── Comportement automatique ─────────────────────────────────
-    /// <summary>Swipe droit → ajout automatique à Radarr si AutoApprove</summary>
-    public bool AutoRequestOnSwipe { get; set; } = false;
-
     /// <summary>Compte éphémère provisionné pour rejoindre une session de
     /// groupe sans créer de vrai compte — nettoyable par job planifié.</summary>
     public bool IsGuest { get; set; } = false;
@@ -50,7 +44,6 @@ public class User : IdentityUser<Guid>
     public bool HasPermission(Permission permission)
         => PermissionHelper.HasPermission(Permissions, permission);
     // Navigation
-    public UserSeerr? Seerr { get; set; }
     public ICollection<WatchHistory> WatchHistory { get; set; } = [];
     public ICollection<Swipe> Swipes { get; set; } = [];
     public ICollection<Watchlist> Watchlist { get; set; } = [];

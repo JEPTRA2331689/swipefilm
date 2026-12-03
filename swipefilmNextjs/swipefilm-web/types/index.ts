@@ -63,7 +63,7 @@ export interface Series {
 
 // GET /api/series/{id}/seasons
 // requestStatus — valeurs réelles du backend (Models/Request.cs RequestStatus) :
-// 0=Pending 1=Approved 2=Downloading 3=PartiallyAvailable 4=Available 5=Declined
+// 0=Pending 1=Approved 2=Downloading 3=PartiallyAvailable 4=Available 5=Declined 6=Failed
 export interface SeriesSeason {
   seasonNumber: number;
   episodeCount: number;

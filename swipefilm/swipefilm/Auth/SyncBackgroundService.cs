@@ -107,9 +107,9 @@ namespace swipefilm.Auth
         }
 
         /// <summary>
-        /// Filet de sécurité derrière les webhooks Radarr/Sonarr — au cas où
-        /// un événement serait manqué (webhook down, Radarr redémarré...).
+        /// Recopie les demandes Seerr dans la base locale (toutes les 5 min).
         /// </summary>
+        [Hangfire.DisableConcurrentExecution(300)]
         public async Task SyncAllRequestStatusesAsync()
         {
             using var scope = _services.CreateScope();
@@ -117,7 +117,7 @@ namespace swipefilm.Auth
 
             try
             {
-                await requestService.SyncRequestStatusesAsync();
+                await requestService.SyncFromSeerrAsync();
             }
             catch (Exception ex)
             {

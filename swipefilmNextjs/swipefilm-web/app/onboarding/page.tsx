@@ -7,12 +7,9 @@ import { SetupSteps } from "@/components/onboarding/SetupSteps";
 import { ConnectForm } from "@/components/onboarding/ConnectForm";
 import { SyncingScreen } from "@/components/onboarding/SyncingScreen";
 import { AuthForm } from "@/features/auth/components/AuthForm";
-import { PublicUrlStep } from "@/features/webhook/components/PublicUrlStep";
-import { setupPublicUrl, skipPublicUrl } from "@/features/webhook/api";
-import { RadarrOnboardingStep } from "@/features/radarr/components/RadarrOnboardingStep";
-import { skipRadarr } from "@/features/radarr/api";
-import { SonarrOnboardingStep } from "@/features/sonarr/components/SonarrOnboardingStep";
-import { skipSonarr } from "@/features/sonarr/api";
+import { PublicUrlStep } from "@/features/public-url/components/PublicUrlStep";
+import { setupPublicUrl, skipPublicUrl } from "@/features/public-url/api";
+import { SeerrOnboardingStep } from "@/features/seerr/components/SeerrOnboardingStep";
 import { setupAdmin, fetchMe, checkSetupStatus } from "@/features/auth/api";
 import { setupServer, normalizeServer } from "@/features/media-server/api";
 import { useAppStore } from "@/lib/store";
@@ -22,22 +19,20 @@ import type { UserServer } from "@/types";
 // ✅ Structure reprise d'Overseerr (src/components/Setup/index.tsx, MIT) —
 // cercles d'étapes + une seule carte de contenu, pas d'écran "Bienvenue" à
 // part (fondu dans l'étape 1, comme LoginWithPlex chez eux). "syncing" n'est
-// pas une étape de config — écran de chargement plein cadre après Sonarr,
+// pas une étape de config — écran de chargement plein cadre après Seerr,
 // pas affiché dans la nav (voir STEPS plus bas, qui l'exclut).
 type Step =
   | "admin"
   | "public-url"
   | "media-server"
-  | "radarr"
-  | "sonarr"
+  | "seerr"
   | "syncing";
 
 const STEPS: { key: Step; label: string }[] = [
   { key: "admin", label: "Compte admin" },
   { key: "public-url", label: "Adresse" },
   { key: "media-server", label: "Serveur" },
-  { key: "radarr", label: "Radarr" },
-  { key: "sonarr", label: "Sonarr" },
+  { key: "seerr", label: "Seerr" },
 ];
 
 export default function OnboardingPage() {
@@ -102,7 +97,7 @@ export default function OnboardingPage() {
     const me = await fetchMe();
     const raw = (me as { server?: UserServer | null }).server ?? null;
     setServer(raw ? normalizeServer(raw) : null);
-    setStep("radarr");
+    setStep("seerr");
   }
 
   return (
@@ -216,23 +211,10 @@ export default function OnboardingPage() {
             />
           )}
 
-          {step === "radarr" && (
-            <RadarrOnboardingStep
-              onContinue={() => setStep("sonarr")}
-              onSkip={async () => {
-                await skipRadarr();
-                setStep("sonarr");
-              }}
-            />
-          )}
-
-          {step === "sonarr" && (
-            <SonarrOnboardingStep
+          {step === "seerr" && (
+            <SeerrOnboardingStep
               onContinue={() => setStep("syncing")}
-              onSkip={async () => {
-                await skipSonarr();
-                setStep("syncing");
-              }}
+              onSkip={() => setStep("syncing")}
             />
           )}
 

@@ -15,12 +15,9 @@ import {
   getMyProfile,
   getMyPreferences,
   updateMyPreferences,
-  getMyQuota,
   type UserProfile,
   type UserPreferences,
   type UpdatePreferencesPayload,
-  type UserQuota,
-  type QuotaBucket,
 } from "@/features/profile/api";
 
 const COUNTRIES: { code: string; label: string }[] = [
@@ -159,7 +156,6 @@ export default function ProfilePage() {
   const { logout: authLogout } = useAuth();
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [quota, setQuota] = useState<UserQuota | null>(null);
   const [loading, setLoading] = useState(true);
 
   const [form, setForm] = useState<UpdatePreferencesPayload>({});
@@ -170,18 +166,15 @@ export default function ProfilePage() {
     async function load() {
       setLoading(true);
       try {
-        const [p, prefs, q] = await Promise.all([
+        const [p, prefs] = await Promise.all([
           getMyProfile(),
           getMyPreferences(),
-          getMyQuota(),
         ]);
         setProfile(p);
-        setQuota(q);
         setForm({
           locale: prefs.locale,
           region: prefs.region,
           originalLanguage: prefs.originalLanguage,
-          autoRequestOnSwipe: prefs.autoRequestOnSwipe,
         });
       } catch {
         /* silencieux */
@@ -290,19 +283,6 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {/* ── Quota ── */}
-            {quota && (
-              <div className="border-border bg-surface rounded-xl border p-6">
-                <h2 className="text-text-primary mb-4 text-sm font-semibold tracking-wide uppercase">
-                  Quota de requêtes
-                </h2>
-                <div className="space-y-4">
-                  <QuotaRow label="Films" bucket={quota.movie} />
-                  <QuotaRow label="Séries" bucket={quota.tv} />
-                </div>
-              </div>
-            )}
-
             {/* ── Préférences ── */}
             <form
               onSubmit={handleSavePreferences}
@@ -344,22 +324,6 @@ export default function ProfilePage() {
                     }
                   />
                 </div>
-                <label className="flex items-center gap-2 text-sm sm:col-span-2">
-                  <input
-                    type="checkbox"
-                    checked={form.autoRequestOnSwipe ?? false}
-                    onChange={(e) =>
-                      setForm((f) => ({
-                        ...f,
-                        autoRequestOnSwipe: e.target.checked,
-                      }))
-                    }
-                    className="accent-accent h-4 w-4"
-                  />
-                  <span className="text-text-primary">
-                    Requêter automatiquement quand je like un film indisponible
-                  </span>
-                </label>
               </div>
               <div className="mt-5 flex items-center gap-3">
                 <Button
@@ -408,36 +372,6 @@ export default function ProfilePage() {
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-function QuotaRow({ label, bucket }: { label: string; bucket: QuotaBucket }) {
-  const pct =
-    !bucket.isUnlimited && bucket.limit && bucket.used !== null
-      ? Math.min(100, (bucket.used / bucket.limit) * 100)
-      : 0;
-
-  return (
-    <div>
-      <div className="mb-1.5 flex items-center justify-between text-sm">
-        <span className="text-text-primary font-medium">{label}</span>
-        <span className="text-text-secondary text-xs">
-          {bucket.isUnlimited
-            ? "Illimité"
-            : bucket.used !== null
-              ? `${bucket.used} / ${bucket.limit} (${bucket.days}j)`
-              : `Limite : ${bucket.limit} / ${bucket.days}j`}
-        </span>
-      </div>
-      {!bucket.isUnlimited && (
-        <div className="bg-surface-alt h-1.5 w-full overflow-hidden rounded-full">
-          <div
-            className="bg-accent h-full rounded-full transition-all"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-      )}
     </div>
   );
 }

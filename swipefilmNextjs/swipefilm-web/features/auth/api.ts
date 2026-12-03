@@ -27,15 +27,6 @@ export async function fetchMe(): Promise<User> {
   return mapMeResponse(raw);
 }
 
-// ── Overseerr / Seerr ─────────────────────────────────────────────
-
-export async function configureSeerr(
-  url: string,
-  apiKey: string,
-): Promise<void> {
-  await api.post("/api/seerr/configure", { url, apiKey });
-}
-
 // ── Setup (première installation) ─────────────────────────────────
 
 export type SetupStatus = { isSetupComplete: boolean; hasAdmin: boolean };
@@ -62,12 +53,4 @@ export async function setupAdmin(
     },
     { skipAuth: true },
   );
-}
-
-export async function setupSeerr(url: string, apiKey: string): Promise<void> {
-  await api.post("/api/setup/seerr", { url, apiKey });
-}
-
-export async function skipSeerr(): Promise<void> {
-  await api.post("/api/setup/seerr/skip");
 }

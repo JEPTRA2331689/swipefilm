@@ -10,9 +10,14 @@ import { DetailSkeleton, ErrorState } from "@/components/ui/States";
 import { useSeriesDetail } from "@/hooks/useSeriesDetail";
 import { useSeriesSeasons } from "@/hooks/useSeriesSeasons";
 import { useStaticRouteId } from "@/hooks/useStaticRouteId";
-import { api } from "@/lib/api";
+import { api, friendlyError } from "@/lib/api";
 import { cn, releaseYear, tmdbImage } from "@/lib/utils";
-import { createRequest, getRequestBySeries } from "@/features/catalog/api";
+import {
+  createRequest,
+  getRequestBySeries,
+  isClosedRequest,
+} from "@/features/catalog/api";
+import { useSeerrStatus } from "@/features/seerr/useSeerrStatus";
 import { useAuth } from "@/features/auth/AuthContext";
 import { Permission } from "@/lib/permissions";
 import {
@@ -29,9 +34,14 @@ export default function SeriesDetailClient() {
   const id = useStaticRouteId();
   const router = useRouter();
   const { series, loading, error, reload } = useSeriesDetail(id);
-  const { seasons, loading: seasonsLoading } = useSeriesSeasons(id);
+  const {
+    seasons,
+    loading: seasonsLoading,
+    refresh: reloadSeasons,
+  } = useSeriesSeasons(id);
   const { hasPermission } = useAuth();
-  const canRequest = hasPermission(Permission.CanRequest);
+  const seerr = useSeerrStatus();
+  const canRequest = hasPermission(Permission.CanRequest) && !!seerr?.isConfigured;
 
   const [swipeState, setSwipeState] = useState<"idle" | "liked" | "disliked">(
     "idle",
@@ -65,13 +75,13 @@ export default function SeriesDetailClient() {
         seriesId: series.id,
         seasonNumbers:
           opts.seasonNumbers.length > 0 ? opts.seasonNumbers : undefined,
-        qualityProfileId: opts.qualityProfileId,
-        rootFolderPath: opts.rootFolderPath,
       });
-      setRequested(true);
+      // Quelques saisons seulement : les autres restent demandables.
+      if (opts.seasonNumbers.length === 0) setRequested(true);
       setShowRequestModal(false);
-    } catch {
-      setRequestError("La requête a échoué. Réessaie dans un instant.");
+      reloadSeasons();
+    } catch (err) {
+      setRequestError(friendlyError(err, "La demande a échoué. Réessaie dans un instant."));
     } finally {
       setRequesting(false);
     }
@@ -81,8 +91,8 @@ export default function SeriesDetailClient() {
   useEffect(() => {
     if (!series?.tmdbId) return;
     getRequestBySeries(series.tmdbId).then((r) => {
-      // status: 0=Pending 1=Approved 2=Downloading 3=PartiallyAvailable 4=Available 5=Declined
-      if (r && r.status !== undefined && r.status !== 5) setRequested(true);
+      // Série entière demandée par le foyer ; sinon d'autres saisons restent demandables.
+      if (r && !isClosedRequest(r.status) && !r.seasonNumbers?.length) setRequested(true);
     });
   }, [series?.tmdbId]);
 
@@ -217,7 +227,7 @@ export default function SeriesDetailClient() {
                   ) : (
                     <PlusCircle className="size-4" />
                   )}
-                  {requested ? "Demandé" : requesting ? "Envoi…" : "Requêter"}
+                  {requested ? "Demandé" : requesting ? "Envoi…" : "Demander"}
                 </Button>
               )}
 

@@ -37,38 +37,6 @@ export async function updateUserPreferencesById(
   return api.put<UserPreferences>(`/api/users/${userId}/preferences`, prefs);
 }
 
-// ✅ Correspond à GET /api/users/{userId}/quota (UserSettingsController.GetUserQuota)
-// — forme différente de /me/quota : pas de Used/Remaining, juste la config.
-export interface AdminQuotaBucket {
-  limit: number | null;
-  days: number | null;
-  isUnlimited: boolean;
-  isOverride: boolean;
-}
-
-export interface AdminUserQuota {
-  movie: AdminQuotaBucket;
-  tv: AdminQuotaBucket;
-}
-
-export interface UpdateUserQuotaPayload {
-  movieQuotaLimit?: number | null;
-  movieQuotaDays?: number | null;
-  tvQuotaLimit?: number | null;
-  tvQuotaDays?: number | null;
-}
-
-export async function getUserQuota(userId: string): Promise<AdminUserQuota> {
-  return api.get<AdminUserQuota>(`/api/users/${userId}/quota`);
-}
-
-export async function updateUserQuota(
-  userId: string,
-  quota: UpdateUserQuotaPayload,
-): Promise<AdminUserQuota> {
-  return api.put<AdminUserQuota>(`/api/users/${userId}/quota`, quota);
-}
-
 export async function deleteUser(userId: string): Promise<void> {
   await api.delete(`/api/users/${userId}`);
 }
@@ -82,7 +50,7 @@ export async function updateUserPermissions(
 
 export async function applyPermissionPreset(
   userId: string,
-  preset: "none" | "user" | "moderator" | "admin",
+  preset: "none" | "user" | "admin",
 ): Promise<void> {
   await api.put(`/api/permissions/${userId}/preset`, { preset });
 }

@@ -16,9 +16,8 @@ using swipefilm.Data;
 // clés/mots de passe sortent de appsettings.json. IConfiguration lit déjà
 // les variables d'environnement par défaut (format Section__Cle), donc rien
 // d'autre à câbler : ConnectionStrings__DefaultConnection,
-// Encryption__Secret, Tmdb__ApiKey. (Les tokens webhook Radarr/Sonarr ne
-// sont plus des secrets .env — générés et gérés par l'app elle-même,
-// voir AppConfigService.GetOrCreate{Radarr,Sonarr}WebhookTokenAsync.)
+// Encryption__Secret, Tmdb__ApiKey. (L'URL et la clé Seerr vivent dans
+// config/settings.json, voir AppConfigService.)
 // ✅ Optionnel — en Docker il n'y a pas de fichier .env dans l'image (les
 // secrets arrivent déjà comme vraies variables d'env via docker-compose),
 // Env.Load() planterait sinon en cherchant un fichier qui n'existe pas.
@@ -210,8 +209,7 @@ builder.Services.AddScoped<RecommendationEngine>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<PersonalizedDiscoveryService>();
 builder.Services.AddScoped<SyncBackgroundJobService>();
-builder.Services.AddScoped<RadarrService>();
-builder.Services.AddScoped<SonarrService>();
+builder.Services.AddScoped<SeerrService>();
 builder.Services.AddScoped<MediaRequestService>();
 builder.Services.AddMemoryCache();
 
@@ -221,8 +219,6 @@ builder.Services.AddHttpClient("Jellyfin");
 builder.Services.AddHttpClient("Plex");
 builder.Services.AddHttpClient("Tmdb");
 builder.Services.AddHttpClient("Seerr");
-builder.Services.AddHttpClient("Radarr");
-builder.Services.AddHttpClient("Sonarr");
 
 // ════════════════════════════════════════════════════════════════
 var app = builder.Build();
@@ -297,11 +293,11 @@ RecurringJob.AddOrUpdate<SyncBackgroundJobService>(
     x => x.DiscoverForAllUsersAsync(),
     "0 3 * * *");
 
-// ✅ Filet de sécurité derrière les webhooks Radarr/Sonarr (toutes les 30 min)
+// Copie locale des demandes Seerr (statuts, demandes faites dans Seerr…)
 RecurringJob.AddOrUpdate<SyncBackgroundJobService>(
     "sync-request-statuses",
     x => x.SyncAllRequestStatusesAsync(),
-    "*/30 * * * *",
+    "*/5 * * * *",
     new RecurringJobOptions { QueueName = "default" });
 
 // ─── Frontend statique (export Next.js) ────────────────────────

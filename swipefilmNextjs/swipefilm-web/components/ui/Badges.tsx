@@ -6,6 +6,7 @@ import {
   CircleDashed,
   CircleCheck,
   XCircle,
+  TriangleAlert,
   MinusCircle,
   type LucideIcon,
 } from "lucide-react";
@@ -92,7 +93,7 @@ export function Pill({
 }
 
 // ── Statut de requête — Pending/Approved/Downloading/PartiallyAvailable/
-// Available/Declined/None — même badge partout (carte de requête, cartes
+// Available/Declined/Failed/None — même badge partout (carte de requête, cartes
 // de saison, modal de requête série).
 
 type StatusConfig = {
@@ -150,6 +151,13 @@ export function getStatusConfig(
         stripe: "bg-red-500",
         badge: "bg-red-500/20 text-red-400 border-red-500/30",
         icon: XCircle,
+      };
+    case "failed":
+      return {
+        label: "Échec",
+        stripe: "bg-red-500",
+        badge: "bg-red-500/20 text-red-400 border-red-500/30",
+        icon: TriangleAlert,
       };
     case "none":
     default:

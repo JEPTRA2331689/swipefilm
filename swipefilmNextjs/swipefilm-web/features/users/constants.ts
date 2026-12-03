@@ -14,23 +14,8 @@ export const PERMISSION_BITS: {
   },
   {
     value: Permission.CanRequest,
-    label: "Requêtes",
-    description: "Ajouter des films à Radarr/Sonarr",
-  },
-  {
-    value: Permission.AutoApprove,
-    label: "Auto-approbation",
-    description: "Ses requêtes sont approuvées automatiquement",
-  },
-  {
-    value: Permission.ViewRequests,
-    label: "Voir les requêtes",
-    description: "Consulter toutes les requêtes",
-  },
-  {
-    value: Permission.ManageRequests,
-    label: "Gérer les requêtes",
-    description: "Approuver ou refuser les requêtes",
+    label: "Demandes",
+    description: "Demander des films et séries (approbation et quotas : dans Seerr)",
   },
   {
     value: Permission.ViewOthersHistory,
@@ -55,7 +40,7 @@ export const PERMISSION_BITS: {
 ];
 
 export const PRESETS: {
-  value: "none" | "user" | "moderator" | "admin";
+  value: "none" | "user" | "admin";
   label: string;
   color: string;
 }[] = [
@@ -68,11 +53,6 @@ export const PRESETS: {
     value: "user",
     label: "Utilisateur",
     color: "border-blue-500/30 text-blue-400",
-  },
-  {
-    value: "moderator",
-    label: "Modérateur",
-    color: "border-yellow-500/30 text-yellow-400",
   },
   { value: "admin", label: "Admin", color: "border-accent/30 text-accent" },
 ];

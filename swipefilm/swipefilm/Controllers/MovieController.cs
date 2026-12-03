@@ -77,10 +77,13 @@ namespace swipefilm.Controllers
                 }
             }
 
+            // Seerr n'accepte qu'une demande par titre : celle d'un autre membre
+            // du foyer compte aussi (la mienne d'abord).
             var request = await _db.MediaRequests
-                .Where(r => r.MovieId == movie.Id && r.UserId == CurrentUserId
-                         && r.Status != RequestStatus.Declined)
-                .Select(r => new { r.Id, r.Status })
+                .Where(r => r.MovieId == movie.Id
+                         && r.Status != RequestStatus.Declined && r.Status != RequestStatus.Failed)
+                .OrderByDescending(r => r.UserId == CurrentUserId)
+                .Select(r => new { r.Id, r.Status, IsMine = r.UserId == CurrentUserId })
                 .FirstOrDefaultAsync();
 
             var detail = await _tmdb.GetMovieDetailsAsync(movie.TmdbId, locale, region);

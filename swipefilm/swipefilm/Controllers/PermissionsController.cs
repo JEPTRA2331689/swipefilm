@@ -37,7 +37,6 @@ namespace swipefilm.Controllers
                 PermissionsList = Enum.GetValues<Permission>()
                     .Where(p => p != Permission.None
                              && p != Permission.DefaultUser
-                             && p != Permission.Moderator
                              && p != Permission.FullAdmin
                              && PermissionHelper.HasPermission(perms, p))
                     .Select(p => p.ToString())
@@ -108,10 +107,6 @@ namespace swipefilm.Controllers
 
                 case "user":
                     newPermissions = (long)Permission.DefaultUser;
-                    break;
-
-                case "moderator":
-                    newPermissions = (long)Permission.Moderator;
                     break;
 
                 case "admin":

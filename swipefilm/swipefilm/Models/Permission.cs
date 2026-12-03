@@ -14,18 +14,10 @@ namespace swipefilm.Models
         /// <summary>Peut gérer les autres utilisateurs (rôles, permissions)</summary>
         ManageUsers = 1 << 3,    // 8
 
-        // ─── Requêtes Radarr/Sonarr ───────────────────────────────────
-        /// <summary>Peut ajouter un film/série à Radarr/Sonarr</summary>
+        // ─── Demandes ─────────────────────────────────────────────────
+        /// <summary>Affiche le bouton « Demander ». Approbation, quotas et
+        /// droits réels sont gérés dans Seerr (bits 128/1024/2048 retirés).</summary>
         CanRequest = 1 << 5,     // 32
-
-        /// <summary>Ses requêtes sont envoyées directement sans approbation admin</summary>
-        AutoApprove = 1 << 7,    // 128
-
-        /// <summary>Peut voir les requêtes des autres utilisateurs</summary>
-        ViewRequests = 1 << 10,  // 1024
-
-        /// <summary>Peut approuver ou refuser les requêtes des autres</summary>
-        ManageRequests = 1 << 11, // 2048
 
         // ─── Application SwipeFilm ────────────────────────────────────
         /// <summary>Peut utiliser l'app de swipe et voir les recommandations</summary>
@@ -41,12 +33,8 @@ namespace swipefilm.Models
         /// <summary>User standard — peut swiper et faire des requêtes</summary>
         DefaultUser = CanSwipe | CanRequest,
 
-        /// <summary>Modérateur — peut gérer les requêtes sans être admin complet</summary>
-        Moderator = CanSwipe | CanRequest | AutoApprove | ViewRequests | ManageRequests,
-
         /// <summary>Admin complet — tous les droits</summary>
-        FullAdmin = Admin | ManageUsers | CanRequest | AutoApprove |
-                    ViewRequests | ManageRequests | CanSwipe |
+        FullAdmin = Admin | ManageUsers | CanRequest | CanSwipe |
                     ViewOthersHistory | ViewAdminDashboard,
     }
 

@@ -11,7 +11,7 @@ namespace swipefilm.Auth
         bool IsSetupComplete { get; }
         Task MarkSetupCompleteAsync();
 
-        // ─── Adresse publique (callback webhook Radarr/Sonarr) ──────────
+        // ─── Adresse publique (QR code de session) ──────────────────────
         string? GetPublicUrl();
         Task SetPublicUrlAsync(string? url);
 
@@ -22,21 +22,10 @@ namespace swipefilm.Auth
         (string url, string token) GetServerCredentials();
         Task UpdateServerSyncInfoAsync(string? machineIdentifier, DateTime lastSyncAt);
 
-        // ─── Radarr ─────────────────────────────────────────────────────
-        ArrSettings? GetRadarr();
-        Task SetRadarrAsync(string url, string apiKey);
-        Task RemoveRadarrAsync();
-        Task SetRadarrPreferencesAsync(int? qualityProfileId, string? qualityProfileName, string? rootFolderPath);
-        Task<string> GetOrCreateRadarrWebhookTokenAsync();
-        Task SetRadarrWebhookConnectionIdAsync(int connectionId);
-
-        // ─── Sonarr ─────────────────────────────────────────────────────
-        ArrSettings? GetSonarr();
-        Task SetSonarrAsync(string url, string apiKey);
-        Task RemoveSonarrAsync();
-        Task SetSonarrPreferencesAsync(int? qualityProfileId, string? qualityProfileName, string? rootFolderPath);
-        Task<string> GetOrCreateSonarrWebhookTokenAsync();
-        Task SetSonarrWebhookConnectionIdAsync(int connectionId);
+        // ─── Seerr ──────────────────────────────────────────────────────
+        SeerrSettings? GetSeerr();
+        Task SetSeerrAsync(string url, string apiKey);
+        Task RemoveSeerrAsync();
     }
 
     /// <summary>
@@ -107,10 +96,7 @@ namespace swipefilm.Auth
 
         public async Task SetPublicUrlAsync(string? url)
         {
-            // ✅ Un espace résiduel (copier-coller, saisie) rend l'URL
-            // malformée pour Radarr/Sonarr — leur test de connectivité échoue
-            // silencieusement (500) et WebhookConnectionId ne se persiste
-            // jamais. TrimEnd('/') seul ne couvrait pas les espaces.
+            // Un espace résiduel (copier-coller) rendrait l'URL du QR code invalide.
             _config.PublicUrl = string.IsNullOrWhiteSpace(url) ? null : url.Trim().TrimEnd('/');
             await SaveAsync();
         }
@@ -214,108 +200,21 @@ namespace swipefilm.Auth
             await SaveAsync();
         }
 
-        // ─── Radarr ─────────────────────────────────────────────────────
+        // ─── Seerr ──────────────────────────────────────────────────────
 
-        public ArrSettings? GetRadarr() => _config.Radarr;
+        public SeerrSettings? GetSeerr() => _config.Seerr;
 
-        public async Task SetRadarrAsync(string url, string apiKey)
+        public async Task SetSeerrAsync(string url, string apiKey)
         {
-            var radarr = _config.Radarr ?? new ArrSettings();
-            radarr.Url = url.TrimEnd('/');
-            radarr.ApiKey = apiKey;
-            _config.Radarr = radarr;
+            _config.Seerr = new SeerrSettings { Url = url.Trim().TrimEnd('/'), ApiKey = apiKey.Trim() };
             await SaveAsync();
         }
 
-        public async Task RemoveRadarrAsync()
+        public async Task RemoveSeerrAsync()
         {
-            _config.Radarr = null;
+            _config.Seerr = null;
             await SaveAsync();
         }
-
-        public async Task SetRadarrPreferencesAsync(
-            int? qualityProfileId, string? qualityProfileName, string? rootFolderPath)
-        {
-            if (_config.Radarr is null) return;
-            _config.Radarr.DefaultQualityProfileId = qualityProfileId;
-            _config.Radarr.DefaultQualityProfileName = qualityProfileName;
-            _config.Radarr.DefaultRootFolderPath = rootFolderPath;
-            await SaveAsync();
-        }
-
-        public async Task<string> GetOrCreateRadarrWebhookTokenAsync()
-        {
-            if (_config.Radarr is null)
-                throw new InvalidOperationException("Radarr non configuré");
-
-            if (!string.IsNullOrEmpty(_config.Radarr.WebhookToken))
-                return _config.Radarr.WebhookToken;
-
-            var token = GenerateWebhookToken();
-            _config.Radarr.WebhookToken = token;
-            await SaveAsync();
-            return token;
-        }
-
-        public async Task SetRadarrWebhookConnectionIdAsync(int connectionId)
-        {
-            if (_config.Radarr is null) return;
-            _config.Radarr.WebhookConnectionId = connectionId;
-            await SaveAsync();
-        }
-
-        // ─── Sonarr ─────────────────────────────────────────────────────
-
-        public ArrSettings? GetSonarr() => _config.Sonarr;
-
-        public async Task SetSonarrAsync(string url, string apiKey)
-        {
-            var sonarr = _config.Sonarr ?? new ArrSettings();
-            sonarr.Url = url.TrimEnd('/');
-            sonarr.ApiKey = apiKey;
-            _config.Sonarr = sonarr;
-            await SaveAsync();
-        }
-
-        public async Task RemoveSonarrAsync()
-        {
-            _config.Sonarr = null;
-            await SaveAsync();
-        }
-
-        public async Task SetSonarrPreferencesAsync(
-            int? qualityProfileId, string? qualityProfileName, string? rootFolderPath)
-        {
-            if (_config.Sonarr is null) return;
-            _config.Sonarr.DefaultQualityProfileId = qualityProfileId;
-            _config.Sonarr.DefaultQualityProfileName = qualityProfileName;
-            _config.Sonarr.DefaultRootFolderPath = rootFolderPath;
-            await SaveAsync();
-        }
-
-        public async Task<string> GetOrCreateSonarrWebhookTokenAsync()
-        {
-            if (_config.Sonarr is null)
-                throw new InvalidOperationException("Sonarr non configuré");
-
-            if (!string.IsNullOrEmpty(_config.Sonarr.WebhookToken))
-                return _config.Sonarr.WebhookToken;
-
-            var token = GenerateWebhookToken();
-            _config.Sonarr.WebhookToken = token;
-            await SaveAsync();
-            return token;
-        }
-
-        public async Task SetSonarrWebhookConnectionIdAsync(int connectionId)
-        {
-            if (_config.Sonarr is null) return;
-            _config.Sonarr.WebhookConnectionId = connectionId;
-            await SaveAsync();
-        }
-
-        private static string GenerateWebhookToken() =>
-            Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(24));
 
         // ─── Auth Jellyfin ────────────────────────────────────────────
 

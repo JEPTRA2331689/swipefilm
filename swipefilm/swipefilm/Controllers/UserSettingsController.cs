@@ -86,7 +86,6 @@ namespace swipefilm.Controllers
                 Locale = user.Locale ?? "en",
                 Region = user.Region ?? "US",
                 OriginalLanguage = user.OriginalLanguage ?? "en",
-                AutoRequestOnSwipe = user.AutoRequestOnSwipe,
                 DiscordId = user.DiscordId,
                 TelegramChatId = user.TelegramChatId
             });
@@ -111,9 +110,6 @@ namespace swipefilm.Controllers
             if (dto.OriginalLanguage is not null)
                 user.OriginalLanguage = dto.OriginalLanguage.ToLower().Trim();
 
-            if (dto.AutoRequestOnSwipe is not null)
-                user.AutoRequestOnSwipe = dto.AutoRequestOnSwipe.Value;
-
             if (dto.DiscordId is not null)
                 user.DiscordId = string.IsNullOrWhiteSpace(dto.DiscordId)
                     ? null
@@ -128,80 +124,7 @@ namespace swipefilm.Controllers
             return Ok(new { Message = "Préférences mises à jour" });
         }
 
-        // ─── GET /api/users/me/quota ──────────────────────────────────
-        // Quota de l'utilisateur connecté
-
-        [HttpGet("me/quota")]
-        public async Task<IActionResult> GetMyQuota()
-        {
-            var user = await _db.Users.FindAsync(CurrentUserId);
-            if (user is null) return Unauthorized();
-
-            // ✅ Récupère le quota global comme fallback
-            var globalMovieLimit = await GetGlobalQuotaAsync("GlobalMovieQuotaLimit");
-            var globalMovieDays = await GetGlobalQuotaAsync("GlobalMovieQuotaDays");
-            var globalTvLimit = await GetGlobalQuotaAsync("GlobalTvQuotaLimit");
-            var globalTvDays = await GetGlobalQuotaAsync("GlobalTvQuotaDays");
-
-            // ✅ Quota effectif : user override > global > null (illimité)
-            var effectiveMovieLimit = user.MovieQuotaLimit ?? globalMovieLimit;
-            int? effectiveMovieDays = user.MovieQuotaDays ?? globalMovieDays ?? 7;
-            var effectiveTvLimit = user.TvQuotaLimit ?? globalTvLimit;
-            int? effectiveTvDays = user.TvQuotaDays ?? globalTvDays ?? 7;
-
-            // ✅ Compte les requêtes dans la période effective — même logique
-            // que MediaRequestService.CheckQuotaAsync (source de vérité : la
-            // table MediaRequest, pas la config Radarr/Sonarr).
-            int? moviesUsed = null;
-            int? tvUsed = null;
-
-            if (effectiveMovieLimit is not null)
-            {
-                var since = DateTime.UtcNow.AddDays(-(effectiveMovieDays ?? 7));
-                moviesUsed = await _db.MediaRequests.CountAsync(r =>
-                    r.UserId == CurrentUserId
-                    && r.Type == MediaRequestType.Movie
-                    && r.Status != RequestStatus.Declined
-                    && r.RequestedAt > since);
-            }
-
-            if (effectiveTvLimit is not null)
-            {
-                var since = DateTime.UtcNow.AddDays(-(effectiveTvDays ?? 7));
-                tvUsed = await _db.MediaRequests.CountAsync(r =>
-                    r.UserId == CurrentUserId
-                    && r.Type == MediaRequestType.Tv
-                    && r.Status != RequestStatus.Declined
-                    && r.RequestedAt > since);
-            }
-
-            return Ok(new
-            {
-                Movie = new
-                {
-                    Limit = effectiveMovieLimit,       // null = illimité
-                    Days = effectiveMovieLimit is null ? null : effectiveMovieDays,
-                    Used = moviesUsed,
-                    Remaining = effectiveMovieLimit is null
-                        ? null
-                        : (int?)(effectiveMovieLimit - moviesUsed),
-                    IsUnlimited = effectiveMovieLimit is null
-                },
-                Tv = new
-                {
-                    Limit = effectiveTvLimit,
-                    Days = effectiveTvLimit is null ? null : effectiveTvDays,
-                    Used = tvUsed,
-                    Remaining = effectiveTvLimit is null
-                        ? null
-                        : (int?)(effectiveTvLimit - tvUsed),
-                    IsUnlimited = effectiveTvLimit is null
-                }
-            });
-        }
-
         // ─── PUT /api/users/me/password ───────────────────────────────
-        // Changer son mot de passe (users locaux seulement)
 
         [HttpPut("me/password")]
         public async Task<IActionResult> ChangePassword(
@@ -306,7 +229,6 @@ namespace swipefilm.Controllers
                 Locale = user.Locale ?? "en",
                 Region = user.Region ?? "US",
                 OriginalLanguage = user.OriginalLanguage ?? "en",
-                AutoRequestOnSwipe = user.AutoRequestOnSwipe,
                 DiscordId = user.DiscordId,
                 TelegramChatId = user.TelegramChatId
             });
@@ -332,9 +254,6 @@ namespace swipefilm.Controllers
             if (dto.OriginalLanguage is not null)
                 user.OriginalLanguage = dto.OriginalLanguage.ToLower().Trim();
 
-            if (dto.AutoRequestOnSwipe is not null)
-                user.AutoRequestOnSwipe = dto.AutoRequestOnSwipe.Value;
-
             if (dto.DiscordId is not null)
                 user.DiscordId = string.IsNullOrWhiteSpace(dto.DiscordId)
                     ? null : dto.DiscordId.Trim();
@@ -345,69 +264,6 @@ namespace swipefilm.Controllers
 
             await _db.SaveChangesAsync();
             return Ok(new { Message = "Préférences mises à jour" });
-        }
-
-        // ─── GET /api/users/{userId}/quota ────────────────────────────
-        // Quota d'un user spécifique (admin)
-
-        [HttpGet("{userId:guid}/quota")]
-        [RequirePermission(Permission.ManageUsers)]
-        public async Task<IActionResult> GetUserQuota(Guid userId)
-        {
-            var user = await _db.Users.FindAsync(userId);
-            if (user is null) return NotFound();
-
-            return Ok(new
-            {
-                Movie = new
-                {
-                    Limit = user.MovieQuotaLimit,
-                    Days = user.MovieQuotaDays,
-                    IsUnlimited = user.MovieQuotaLimit is null,
-                    IsOverride = user.MovieQuotaLimit is not null
-                },
-                Tv = new
-                {
-                    Limit = user.TvQuotaLimit,
-                    Days = user.TvQuotaDays,
-                    IsUnlimited = user.TvQuotaLimit is null,
-                    IsOverride = user.TvQuotaLimit is not null
-                }
-            });
-        }
-
-        // ─── PUT /api/users/{userId}/quota ────────────────────────────
-        // Modifier le quota d'un user (admin)
-
-        [HttpPut("{userId:guid}/quota")]
-        [RequirePermission(Permission.ManageUsers)]
-        public async Task<IActionResult> UpdateUserQuota(
-            Guid userId, [FromBody] UpdateQuotaDto dto)
-        {
-            var user = await _db.Users.FindAsync(userId);
-            if (user is null) return NotFound();
-
-            // ✅ null = reset vers le global (illimité par défaut)
-            user.MovieQuotaLimit = dto.MovieQuotaLimit;
-            user.MovieQuotaDays = dto.MovieQuotaLimit.HasValue
-                ? (dto.MovieQuotaDays ?? 7)
-                : null;
-
-            user.TvQuotaLimit = dto.TvQuotaLimit;
-            user.TvQuotaDays = dto.TvQuotaLimit.HasValue
-                ? (dto.TvQuotaDays ?? 7)
-                : null;
-
-            await _db.SaveChangesAsync();
-
-            return Ok(new
-            {
-                Message = dto.MovieQuotaLimit is null && dto.TvQuotaLimit is null
-                    ? "Quota remis à illimité"
-                    : "Quota mis à jour",
-                Movie = new { Limit = user.MovieQuotaLimit, Days = user.MovieQuotaDays },
-                Tv = new { Limit = user.TvQuotaLimit, Days = user.TvQuotaDays }
-            });
         }
 
         // ─── DELETE /api/users/{userId} ───────────────────────────────
@@ -443,12 +299,6 @@ namespace swipefilm.Controllers
 
         // ─── Helpers ──────────────────────────────────────────────────
 
-        private async Task<int?> GetGlobalQuotaAsync(string key)
-        {
-            var setting = await _db.AppSettings.FindAsync(key);
-            return int.TryParse(setting?.Value, out var v) ? v : null;
-        }
-
         private static object MapToDto(User user) => new
         {
             user.Id,
@@ -464,18 +314,9 @@ namespace swipefilm.Controllers
             user.Locale,
             user.Region,
             user.OriginalLanguage,
-            user.AutoRequestOnSwipe,
+            user.SeerrUserId,
             user.DiscordId,
             user.TelegramChatId,
-            Quota = new
-            {
-                MovieQuotaLimit = user.MovieQuotaLimit,
-                MovieQuotaDays = user.MovieQuotaDays,
-                TvQuotaLimit = user.TvQuotaLimit,
-                TvQuotaDays = user.TvQuotaDays,
-                IsMovieUnlimited = user.MovieQuotaLimit is null,
-                IsTvUnlimited = user.TvQuotaLimit is null
-            }
         };
     }
 
@@ -490,16 +331,8 @@ namespace swipefilm.Controllers
         string? Locale,
         string? Region,
         string? OriginalLanguage,
-        bool? AutoRequestOnSwipe,
         string? DiscordId,
         string? TelegramChatId
-    );
-
-    public record UpdateQuotaDto(
-        int? MovieQuotaLimit,
-        int? MovieQuotaDays,
-        int? TvQuotaLimit,
-        int? TvQuotaDays
     );
 
     public record ChangePasswordDto(

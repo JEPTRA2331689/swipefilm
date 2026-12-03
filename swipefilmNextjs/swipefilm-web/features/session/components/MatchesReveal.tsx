@@ -2,30 +2,33 @@
 
 import { useState } from "react";
 import { Users, PlayCircle } from "lucide-react";
-import { RequestOptionsModal, type RequestOptions } from "@/features/catalog/components/RequestOptionsModal";
 import { createRequest } from "@/features/catalog/api";
+import { useSeerrStatus } from "@/features/seerr/useSeerrStatus";
+import { friendlyError } from "@/lib/api";
 import { ButtonLink } from "@/components/ui/Button";
 import { tmdbImage } from "@/lib/utils";
 import type { SessionMatchResult } from "@/features/session/api";
 
 export function MatchesReveal({ matches }: { matches: SessionMatchResult[] }) {
-  const [target, setTarget] = useState<SessionMatchResult | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const seerr = useSeerrStatus();
+  const [submitting, setSubmitting] = useState<string | null>(null);
   const [requested, setRequested] = useState<Set<string>>(new Set());
+  const [error, setError] = useState<string | null>(null);
 
-  async function handleConfirm(opts: RequestOptions) {
-    if (!target) return;
-    setSubmitting(true);
+  // Envoi direct à Seerr (qualité et dossier : ses réglages par défaut).
+  async function handleRequest(m: SessionMatchResult, key: string) {
+    setSubmitting(key);
+    setError(null);
     try {
       await createRequest({
-        movieId: target.movieId ?? undefined,
-        seriesId: target.seriesId ?? undefined,
-        ...opts,
+        movieId: m.movieId ?? undefined,
+        seriesId: m.seriesId ?? undefined,
       });
-      setRequested((prev) => new Set(prev).add(target.movieId ?? target.seriesId ?? ""));
-      setTarget(null);
+      setRequested((prev) => new Set(prev).add(key));
+    } catch (err) {
+      setError(`${m.title} : ${friendlyError(err, "la demande a échoué.")}`);
     } finally {
-      setSubmitting(false);
+      setSubmitting(null);
     }
   }
 
@@ -47,6 +50,11 @@ export function MatchesReveal({ matches }: { matches: SessionMatchResult[] }) {
       <p className="text-text-secondary mb-6 text-sm">
         Classés par consensus — le pourcentage du groupe qui a aimé.
       </p>
+      {error && (
+        <p role="alert" className="text-swipe-skip mb-4 text-sm">
+          {error}
+        </p>
+      )}
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
         {matches.map((m) => {
@@ -72,7 +80,7 @@ export function MatchesReveal({ matches }: { matches: SessionMatchResult[] }) {
                 {m.agreeCount}/{m.memberCount} ont aimé
               </p>
               {/* ✅ Même schéma que la fiche film/série (MovieDetailClient) :
-              déjà dispo → lien direct Jellyfin/Plex, sinon Requêter. */}
+              déjà dispo → lien direct Jellyfin/Plex, sinon Demander. */}
               {m.isAvailable && (m.jellyfinUrl || m.plexUrl) ? (
                 <ButtonLink
                   variant="secondary"
@@ -84,30 +92,25 @@ export function MatchesReveal({ matches }: { matches: SessionMatchResult[] }) {
                   <PlayCircle className="size-3.5" aria-hidden />
                   {m.jellyfinUrl ? "Ouvrir dans Jellyfin" : "Ouvrir dans Plex"}
                 </ButtonLink>
-              ) : (
+              ) : seerr?.isConfigured ? (
                 <button
                   type="button"
-                  onClick={() => setTarget(m)}
-                  disabled={requested.has(key)}
+                  onClick={() => handleRequest(m, key)}
+                  disabled={requested.has(key) || submitting === key}
                   className="border-accent/40 bg-accent/10 text-accent hover:bg-accent/20 rounded-md border px-2 py-1.5 text-xs font-medium disabled:opacity-40"
                 >
-                  {requested.has(key) ? "Requêtée ✓" : "Requêter"}
+                  {requested.has(key)
+                    ? "Demandé ✓"
+                    : submitting === key
+                      ? "Envoi…"
+                      : "Demander"}
                 </button>
-              )}
+              ) : null}
             </div>
           );
         })}
       </div>
 
-      {target && (
-        <RequestOptionsModal
-          contentType={target.movieId ? "movie" : "series"}
-          title={target.title}
-          submitting={submitting}
-          onConfirm={handleConfirm}
-          onClose={() => setTarget(null)}
-        />
-      )}
     </div>
   );
 }

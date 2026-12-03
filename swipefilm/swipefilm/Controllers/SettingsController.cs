@@ -7,8 +7,7 @@ using swipefilm.Models;
 namespace swipefilm.Controllers
 {
     /// <summary>Réglages d'instance transversaux — pas spécifiques à un
-    /// service (Radarr/Sonarr/serveur média ont déjà leurs propres
-    /// contrôleurs).</summary>
+    /// service (Seerr et le serveur média ont leurs propres contrôleurs).</summary>
     [ApiController]
     [Route("api/settings")]
     [Authorize]
@@ -22,11 +21,8 @@ namespace swipefilm.Controllers
             _config = config;
         }
 
-        /// <summary>Adresse à laquelle Radarr/Sonarr peuvent joindre
-        /// SwipeFilm pour le callback webhook — utile quand Radarr/Sonarr ne
-        /// tourne pas sur la même machine que le navigateur de l'admin (sinon
-        /// le callback déduit de l'URL du navigateur ne serait pas joignable
-        /// depuis Radarr/Sonarr).</summary>
+        /// <summary>Adresse à laquelle les autres appareils joignent SwipeFilm
+        /// (QR code pour rejoindre une session).</summary>
         [HttpGet("public-url")]
         public IActionResult GetPublicUrl()
         {

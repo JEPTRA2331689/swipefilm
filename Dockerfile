@@ -39,7 +39,7 @@ COPY --from=frontend-build /app/out ./wwwroot
 
 ENV ASPNETCORE_URLS=http://+:3000
 
-# ✅ config/ (Jellyfin/Radarr/Sonarr, config/settings.json) et logs/ sont
+# ✅ config/ (Jellyfin/Plex/Seerr, config/settings.json) et logs/ sont
 # créés au démarrage relativement à ce WORKDIR — à monter en volumes pour
 # survivre aux redéploiements du conteneur (voir docker-compose.yml).
 EXPOSE 3000

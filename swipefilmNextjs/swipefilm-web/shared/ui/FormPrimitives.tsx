@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
 // ✅ Primitives génériques utilisées par toutes les sections de Paramètres
-// (Radarr, Sonarr, Webhook, Utilisateurs, Jobs, Logs...) — extraites de
+// (Seerr, Adresse publique, Utilisateurs, Jobs, Logs...) — extraites de
 // app/(app)/settings/page.tsx pour être réutilisables par les composants de
 // features/*.
 
