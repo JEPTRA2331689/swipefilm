@@ -5,7 +5,7 @@ import { useInView } from "react-intersection-observer";
 import { SectionRow, SectionRowSkeleton } from "@/components/movie/SectionRow";
 import { AutoCarousel } from "@/components/movie/HeaderCarrousel";
 import { GenreCarousel } from "@/features/catalog/components/GenreCarousel";
-import { PlatformFilter } from "@/features/catalog/components/PlatformFilter";
+import { PlatformCarousel } from "@/features/catalog/components/PlatformCarousel";
 import { CreateSessionButton } from "@/features/session/components/CreateSessionButton";
 import { useHomeSections } from "@/hooks/useHomeSections";
 import { useAppStore } from "@/lib/store";
@@ -103,11 +103,10 @@ export function HomeFeed({ providerId = null }: { providerId?: number | null }) 
             <CreateSessionButton />
           </div>
         </div>
-
-        <div className="mt-3">
-          <PlatformFilter activeId={providerId} />
-        </div>
       </div>
+
+      {/* Sur la page d'une plateforme, son en-tête remplace les cartes. */}
+      {!providerId && <PlatformCarousel />}
 
       <GenreCarousel availability={availability} providerId={providerId} />
 

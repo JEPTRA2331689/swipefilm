@@ -6,7 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { TopNav } from "@/components/layout/TopNav";
 import { HomeFeed } from "@/features/catalog/components/HomeFeed";
 import { useStreamingProviders } from "@/features/catalog/useStreamingProviders";
-import { Tv } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Tv } from "lucide-react";
 import { cn, tmdbImage } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/States";
@@ -22,7 +23,17 @@ function PlatformContent() {
 
   return (
     <>
-      <header className={cn("flex items-center gap-3 px-4 pt-8 md:px-12", notFound && "hidden")}>
+      <Link
+        href="/home"
+        className={cn(
+          "text-text-secondary hover:text-text-primary mx-4 mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors md:mx-12",
+          notFound && "hidden",
+        )}
+      >
+        <ArrowLeft className="size-4" aria-hidden />
+        Toutes les plateformes
+      </Link>
+      <header className={cn("flex items-center gap-3 px-4 pt-2 md:px-12", notFound && "hidden")}>
         {logo && (
           <Image src={logo} alt="" width={40} height={40} className="rounded-md" />
         )}

@@ -37,7 +37,7 @@ namespace swipefilm.Controllers
             return string.IsNullOrWhiteSpace(region) ? "CA" : region.ToUpperInvariant();
         }
 
-        /// <summary>Plateformes de streaming suivies, pour les filtres de l'accueil et de Swipe.</summary>
+        /// <summary>Plateformes de streaming suivies : cartes de l'accueil et filtre de Swipe.</summary>
         [HttpGet("providers")]
         public async Task<IActionResult> GetProviders()
         {
@@ -51,9 +51,35 @@ namespace swipefilm.Controllers
                     p.Name,
                     p.LogoPath,
                     TitleCount = p.Availabilities.Count(a => a.Region == region),
+                    // Fond de la carte : un des titres les plus populaires de son
+                    // catalogue (films d'abord, séries sinon), comme les cartes de genre.
+                    Backdrops = p.Availabilities
+                        .Where(a => a.Region == region && a.Movie != null && a.Movie.BackdropPath != null)
+                        .OrderByDescending(a => a.Movie!.TmdbPopularity)
+                        .Select(a => a.Movie!.BackdropPath!)
+                        .Take(8)
+                        .ToList(),
+                    SeriesBackdrops = p.Availabilities
+                        .Where(a => a.Region == region && a.Series != null && a.Series.BackdropPath != null)
+                        .OrderByDescending(a => a.Series!.TmdbPopularity)
+                        .Select(a => a.Series!.BackdropPath!)
+                        .Take(8)
+                        .ToList(),
                 })
                 .ToListAsync();
-            return Ok(providers);
+
+            // Un même blockbuster est souvent sur plusieurs plateformes : chaque
+            // carte prend le plus populaire pas encore utilisé par une autre.
+            var used = new HashSet<string>();
+            return Ok(providers.Select(p => new
+            {
+                p.Id,
+                p.Name,
+                p.LogoPath,
+                p.TitleCount,
+                BackdropPath = p.Backdrops.Concat(p.SeriesBackdrops).FirstOrDefault(used.Add)
+                    ?? p.Backdrops.Concat(p.SeriesBackdrops).FirstOrDefault(),
+            }).ToList());
         }
 
         [HttpGet]
