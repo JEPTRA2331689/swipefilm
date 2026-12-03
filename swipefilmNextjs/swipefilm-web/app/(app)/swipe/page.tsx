@@ -16,8 +16,8 @@ import { TopNav } from "@/components/layout/TopNav";
 import { SwipeFocusRail } from "@/components/movie/SwipeFocusRail";
 import { SwipeActionButtons } from "@/components/movie/SwipeActionButtons";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { EmptyState, SwipeCardSkeleton } from "@/components/ui/States";
-import { api } from "@/lib/api";
+import { EmptyState, ErrorState, SwipeCardSkeleton } from "@/components/ui/States";
+import { api, friendlyError } from "@/lib/api";
 import { useStreamingProviders } from "@/features/catalog/useStreamingProviders";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -43,6 +43,7 @@ export default function SwipePage() {
   const [movies, setMovies] = useState<Movie[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [isTmdbFallback, setIsTmdbFallback] = useState(false);
   const [tmdbPage, setTmdbPage] = useState(1);
   const [swipeCount, setSwipeCount] = useState(0);
@@ -65,6 +66,7 @@ export default function SwipePage() {
   const loadMovies = useCallback(async () => {
     if (!user) return;
     setLoading(true);
+    setError(null);
     try {
       const excludeParam =
         seenIds.current.size > 0
@@ -96,8 +98,15 @@ export default function SwipePage() {
         setIsTmdbFallback(true);
       }
       setActiveIndex(0);
-    } catch {
-      // En cas d'erreur API → fallback TMDB
+    } catch (err) {
+      // Avec une plateforme choisie, les populaires TMDB sortiraient du filtre :
+      // mieux vaut afficher l'erreur.
+      if (providerId) {
+        setMovies([]);
+        setError(friendlyError(err, "Impossible de charger les recommandations."));
+        return;
+      }
+      // Sinon → fallback TMDB ; si lui aussi échoue, l'API est injoignable.
       try {
         const popular = await loadTmdbPopular(1);
         setMovies(popular);
@@ -105,7 +114,8 @@ export default function SwipePage() {
         setTmdbPage(1);
         setActiveIndex(0);
       } catch {
-        /* silencieux */
+        setMovies([]);
+        setError(friendlyError(err, "Impossible de charger les recommandations."));
       }
     } finally {
       setLoading(false);
@@ -282,6 +292,8 @@ export default function SwipePage() {
         <div className="min-h-0 flex-1">
           {loading ? (
             <SwipeCardSkeleton />
+          ) : error ? (
+            <ErrorState message={error} onRetry={loadMovies} className="h-full" />
           ) : movies.length === 0 ? (
             <EmptyState
               icon={Layers}
