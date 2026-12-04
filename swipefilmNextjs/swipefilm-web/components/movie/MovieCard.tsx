@@ -50,7 +50,7 @@ export function MovieCard({ movie, size = "md", className }: MovieCardProps) {
           <div className="absolute top-2 left-2">
             <div
               className={cn(
-                "ring-bg-primary/60 h-2.5 w-2.5 rounded-full ring-2",
+                "ring-bg-primary/60 h-2.5 w-2.5 ring-2",
                 movie.isAvailable ? "bg-success" : "bg-swipe-star",
               )}
               title={movie.isAvailable ? "Disponible" : "Non disponible"}
@@ -58,19 +58,19 @@ export function MovieCard({ movie, size = "md", className }: MovieCardProps) {
           </div>
 
           {/* Note TMDB */}
-          <div className="bg-bg-primary/75 absolute right-2 bottom-2 flex items-center gap-1 rounded-md px-1.5 py-0.5 backdrop-blur-sm">
-            <span className="text-warning text-[9px]">★</span>
-            <span className="text-text-primary text-[10px] font-bold">
+          <div className="bg-bg-primary/75 absolute right-2 bottom-2 flex items-center gap-1 px-1.5 py-0.5 backdrop-blur-sm">
+            <span className="text-warning text-micro">★</span>
+            <span className="text-text-primary text-micro font-bold">
               {movie.tmdbRating.toFixed(1)}
             </span>
           </div>
         </div>
 
         <div className="mt-2 px-0.5">
-          <p className="text-text-primary group-hover:text-accent line-clamp-2 text-[13px] leading-tight font-medium transition-colors duration-150">
+          <p className="text-text-primary group-hover:text-accent text-label line-clamp-2 leading-tight font-medium transition-colors duration-150">
             {movie.title}
           </p>
-          <p className="text-text-secondary mt-0.5 text-[11px]">{year}</p>
+          <p className="text-text-secondary text-caption mt-0.5">{year}</p>
         </div>
       </Link>
     </motion.div>

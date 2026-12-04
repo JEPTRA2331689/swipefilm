@@ -76,11 +76,11 @@ export function MyPasswordSection() {
               />
             </div>
           </div>
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p className="text-error text-sm">{error}</p>}
         </CardBody>
         <CardFooter>
           {saved && (
-            <span className="mr-auto flex items-center gap-1.5 text-sm text-green-400">
+            <span className="text-success mr-auto flex items-center gap-1.5 text-sm">
               <CircleCheck className="size-4" /> Modifié
             </span>
           )}

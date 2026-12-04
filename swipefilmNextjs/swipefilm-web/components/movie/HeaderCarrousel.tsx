@@ -31,9 +31,9 @@ function ProgressBar({
   paused: boolean;
 }) {
   return (
-    <div className="bg-border h-0.5 w-32 overflow-hidden rounded-full">
+    <div className="bg-border h-0.5 w-32 overflow-hidden">
       <div
-        className="bg-accent h-full rounded-full"
+        className="bg-accent h-full"
         style={{
           animationName: "progress-fill",
           animationDuration: `${duration}ms`,
@@ -284,7 +284,7 @@ export function AutoCarousel({
                     />
 
                     {/* Infos sur la carte sélectionnée — disparaissent
-                    pendant la lecture de la bande-annonce */}
+ pendant la lecture de la bande-annonce */}
                     {isSelected && (
                       <div
                         className={cn(
@@ -305,13 +305,13 @@ export function AutoCarousel({
                           {movie.genres?.slice(0, 4).map((g) => (
                             <span
                               key={g}
-                              className="text-text-secondary-500 border-accent sm:py-0.5, rounded-full border-2 bg-black/40 backdrop-blur-sm sm:px-1.5 sm:text-[9px] md:px-2 md:py-1 md:text-[10px] lg:px-3 lg:py-1.5 lg:text-sm"
+                              className="text-text-secondary-500 border-accent sm:py-0.5, sm:text-micro md:text-micro border-2 bg-black/40 backdrop-blur-sm sm:px-1.5 md:px-2 md:py-1 lg:px-3 lg:py-1.5 lg:text-sm"
                             >
                               {g}
                             </span>
                           ))}
                           {releaseYear(movie.releaseDate) && (
-                            <span className="font-body text-text-primary border-accent sm:py-0.5, rounded-full border-2 font-medium backdrop-blur-sm sm:px-1.5 sm:text-[9px] md:px-2 md:py-1 md:text-[10px] lg:px-3 lg:py-1.5 lg:text-sm">
+                            <span className="font-body text-text-primary border-accent sm:py-0.5, sm:text-micro md:text-micro border-2 font-medium backdrop-blur-sm sm:px-1.5 md:px-2 md:py-1 lg:px-3 lg:py-1.5 lg:text-sm">
                               {releaseYear(movie.releaseDate)}
                             </span>
                           )}
@@ -328,7 +328,10 @@ export function AutoCarousel({
                         )}
                       >
                         <div className="absolute top-2 left-2">
-                          <AvailabilityDot isAvailable={movie.isAvailable} className="h-3 w-3" />
+                          <AvailabilityDot
+                            isAvailable={movie.isAvailable}
+                            className="h-3 w-3"
+                          />
                         </div>
                       </div>
 
@@ -343,12 +346,12 @@ export function AutoCarousel({
                     </div>
 
                     {/* ✅ Overlay invisible dédié au survol — au-dessus de
-                    tout, indépendant du Link et de l'iframe YouTube (dont le
-                    document séparé peut déclencher des mouseleave parasites).
-                    Le bouton son est un ENFANT de cet overlay, pas un sibling
-                    : mouseleave (contrairement à mouseover/mouseout) ne se
-                    déclenche jamais en entrant sur un descendant, donc le
-                    survol du bouton ne compte plus comme une sortie. */}
+ tout, indépendant du Link et de l'iframe YouTube (dont le
+ document séparé peut déclencher des mouseleave parasites).
+ Le bouton son est un ENFANT de cet overlay, pas un sibling
+ : mouseleave (contrairement à mouseover/mouseout) ne se
+ déclenche jamais en entrant sur un descendant, donc le
+ survol du bouton ne compte plus comme une sortie. */}
                     <div
                       className="absolute inset-0 z-30"
                       onMouseEnter={() => handleCardMouseEnter(movie)}
@@ -384,7 +387,10 @@ export function AutoCarousel({
 
       {/* ── Dots + jauge ── */}
       <div className="mt-3 flex flex-col items-center gap-2">
-        <p className="text-text-secondary text-xs tabular-nums md:hidden" aria-live="polite">
+        <p
+          className="text-text-secondary text-xs tabular-nums md:hidden"
+          aria-live="polite"
+        >
           {selectedIndex + 1} / {movies.length}
         </p>
         <div className="hidden flex-wrap justify-center gap-1.5 md:flex">
@@ -393,7 +399,7 @@ export function AutoCarousel({
               key={i}
               onClick={() => emblaApi?.scrollTo(i)}
               className={cn(
-                "rounded-full transition-all duration-200",
+                "transition-all duration-200",
                 selectedIndex === i
                   ? "bg-accent h-2 w-5"
                   : "bg-text-secondary/30 hover:bg-text-secondary/60 h-2 w-2",

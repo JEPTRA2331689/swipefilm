@@ -12,13 +12,17 @@ export function JoinQrCode({ code }: { code: string }) {
 
   useEffect(() => {
     getPublicUrl()
-      .then((url) => setJoinUrl(`${(url ?? window.location.origin).replace(/\/$/, "")}/join/${code}`))
+      .then((url) =>
+        setJoinUrl(
+          `${(url ?? window.location.origin).replace(/\/$/, "")}/join/${code}`,
+        ),
+      )
       .catch(() => setJoinUrl(`${window.location.origin}/join/${code}`));
   }, [code]);
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="rounded-lg bg-white p-3">
+      <div className="bg-white p-3">
         {joinUrl ? (
           <QRCodeSVG value={joinUrl} size={160} />
         ) : (

@@ -1,10 +1,12 @@
 "use client";
 
+import { actionError } from "@/lib/api";
 import { useState } from "react";
 import { Crown, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { launchSession, type SessionMember } from "@/features/session/api";
 import { JoinQrCode } from "@/features/session/components/JoinQrCode";
+import { toast } from "@/shared/ui/Toaster";
 
 // ✅ Seul écran où le QR/code apparaît — une fois l'hôte lancé, on passe à
 // la configuration (genre, durée) puis au swipe, sans distraction.
@@ -26,6 +28,8 @@ export function SessionLobby({
     try {
       await launchSession(code);
       onLaunched();
+    } catch (err) {
+      toast.error(actionError(err, "La session n'a pas pu être lancée."));
     } finally {
       setLaunching(false);
     }
@@ -43,7 +47,7 @@ export function SessionLobby({
           {members.map((m) => (
             <span
               key={m.userId}
-              className="bg-surface-alt text-text-secondary flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-sm"
+              className="bg-surface-alt text-text-secondary rounded-pill flex items-center gap-1.5 px-3 py-1.5 text-sm"
             >
               {m.isHost ? (
                 <Crown className="text-accent size-3.5" aria-hidden />

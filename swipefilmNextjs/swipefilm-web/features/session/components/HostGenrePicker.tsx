@@ -1,5 +1,7 @@
 "use client";
 
+import { actionError } from "@/lib/api";
+import { toast } from "@/shared/ui/Toaster";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Clock, Infinity as InfinityIcon } from "lucide-react";
@@ -46,7 +48,15 @@ export function HostGenrePicker({
   useEffect(() => {
     getGenreCards()
       .then(setGenres)
-      .catch(() => setGenres([]))
+      .catch((err) => {
+        setGenres([]);
+        toast.error(
+          actionError(
+            err,
+            "Genres indisponibles : tu peux continuer sans filtre.",
+          ),
+        );
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -68,6 +78,10 @@ export function HostGenrePicker({
         contentType,
       );
       setStep("duration");
+    } catch (err) {
+      toast.error(
+        actionError(err, "Le choix des genres n'a pas été enregistré."),
+      );
     } finally {
       setSavingGenre(false);
     }
@@ -78,6 +92,8 @@ export function HostGenrePicker({
     try {
       await startSession(code, durationMinutes);
       onStarted();
+    } catch (err) {
+      toast.error(actionError(err, "La session n'a pas pu démarrer."));
     } finally {
       setStarting(false);
     }
@@ -100,7 +116,7 @@ export function HostGenrePicker({
               type="button"
               onClick={() => handleStart(d.minutes)}
               disabled={starting}
-              className="border-border bg-surface-alt hover:border-accent hover:bg-accent/10 flex flex-col items-center gap-2 rounded-lg border px-4 py-6 transition-colors disabled:opacity-40"
+              className="border-border bg-surface-alt hover:border-accent hover:bg-accent/10 flex flex-col items-center gap-2 border px-4 py-6 transition-colors disabled:opacity-40"
             >
               {d.minutes === null ? (
                 <InfinityIcon className="text-accent size-5" aria-hidden />
@@ -140,7 +156,7 @@ export function HostGenrePicker({
             size="sm"
             onClick={() => setContentType(f.value)}
             className={cn(
-              "rounded-pill px-4 py-1.5 text-[13px]",
+              "rounded-pill text-label px-4 py-1.5",
               contentType === f.value &&
                 "border-secondary bg-secondary/10 text-secondary",
             )}
@@ -155,7 +171,7 @@ export function HostGenrePicker({
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="bg-surface-alt aspect-video animate-pulse rounded-lg"
+              className="bg-surface-alt aspect-video animate-pulse"
             />
           ))}
         </div>
@@ -170,7 +186,7 @@ export function HostGenrePicker({
                 type="button"
                 onClick={() => toggle(g.genre)}
                 className={cn(
-                  "group relative aspect-video overflow-hidden rounded-lg outline-2 outline-offset-2 outline-transparent transition-all",
+                  "group relative aspect-video overflow-hidden outline-2 outline-offset-2 outline-transparent transition-all",
                   isSelected && "outline-accent",
                 )}
               >

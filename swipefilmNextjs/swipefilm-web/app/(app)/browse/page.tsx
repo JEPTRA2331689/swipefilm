@@ -1,13 +1,18 @@
 "use client";
 
 import { friendlyError } from "@/lib/api";
-import { EmptyState, ErrorState, PosterGridSkeleton } from "@/components/ui/States";
+import {
+  EmptyState,
+  ErrorState,
+  PosterGridSkeleton,
+} from "@/components/ui/States";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useInView } from "react-intersection-observer";
 import { Film } from "lucide-react";
 import { TopNav } from "@/components/layout/TopNav";
 import { MoviePoster } from "@/components/movie/MoviePoster";
+import { FilterChip } from "@/components/ui/FilterChip";
 import { Button } from "@/components/ui/Button";
 import { browseSection, browseGenre } from "@/features/catalog/api";
 import { cn } from "@/lib/utils";
@@ -140,19 +145,13 @@ function BrowseContent() {
         <div className="mb-6 flex flex-col gap-2">
           <div className="flex gap-1.5">
             {AVAILABILITY_FILTERS.map((f) => (
-              <Button
+              <FilterChip
                 key={f.value}
-                variant="secondary"
-                size="sm"
+                selected={availability === f.value}
                 onClick={() => setAvailability(f.value)}
-                className={cn(
-                  "rounded-pill px-4 py-1.5 text-[13px]",
-                  availability === f.value &&
-                    "border-accent bg-accent/15 text-accent",
-                )}
               >
-                {f.label}
-              </Button>
+                {f.label}{" "}
+              </FilterChip>
             ))}
           </div>
 
@@ -161,19 +160,14 @@ function BrowseContent() {
           {genre && (
             <div className="ml-2 flex gap-1.5">
               {CONTENT_FILTERS.map((f) => (
-                <Button
+                <FilterChip
                   key={f.value}
-                  variant="secondary"
-                  size="sm"
+                  selected={contentType === f.value}
+                  tone="secondary"
                   onClick={() => setContentType(f.value)}
-                  className={cn(
-                    "rounded-pill px-4 py-1.5 text-[13px]",
-                    contentType === f.value &&
-                      "border-secondary bg-secondary/10 text-secondary",
-                  )}
                 >
-                  {f.label}
-                </Button>
+                  {f.label}{" "}
+                </FilterChip>
               ))}
             </div>
           )}
@@ -198,7 +192,11 @@ function BrowseContent() {
             }
             action={
               availability !== 0 ? (
-                <Button variant="outline" size="sm" onClick={() => setAvailability(0)}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setAvailability(0)}
+                >
                   Voir tout
                 </Button>
               ) : undefined
@@ -209,7 +207,11 @@ function BrowseContent() {
         {!loading && movies.length > 0 && (
           <div className="flex flex-wrap gap-4">
             {movies.map((m, i) => (
-              <MoviePoster key={`${m.contentType}-${m.id}-${i}`} size="md" movie={m} />
+              <MoviePoster
+                key={`${m.contentType}-${m.id}-${i}`}
+                size="md"
+                movie={m}
+              />
             ))}
           </div>
         )}

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 import { AuthProvider } from "@/features/auth/AuthContext";
+import { Toaster } from "@/shared/ui/Toaster";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://swipefilm.app"),
@@ -109,6 +110,7 @@ export default function RootLayout({
 
       <body className="bg-bg-primary text-text-primary antialiased">
         <AuthProvider>{children}</AuthProvider>
+        <Toaster />
       </body>
     </html>
   );

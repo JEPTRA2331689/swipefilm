@@ -1,5 +1,6 @@
 "use client";
 
+import { actionError } from "@/lib/api";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
@@ -8,9 +9,13 @@ import "country-flag-icons/3x2/flags.css";
 import { ChevronDown, Settings2, Radio, LogOut } from "lucide-react";
 import { TopNav } from "@/components/layout/TopNav";
 import { Button } from "@/components/ui/Button";
+import { ErrorState } from "@/components/ui/States";
+import { friendlyError } from "@/lib/api";
+import { toast } from "@/shared/ui/Toaster";
 import { useAppStore } from "@/lib/store";
 import { useAuth } from "@/features/auth/AuthContext";
 import { cn } from "@/lib/utils";
+import { Pill } from "@/components/ui/Badges";
 import {
   getMyProfile,
   getMyPreferences,
@@ -109,20 +114,18 @@ function CountrySelect({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="border-border bg-bg-primary text-text-primary focus:ring-accent/40 focus:border-accent/60 flex w-full items-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition-all focus:ring-2 focus:outline-none"
+        className="border-border bg-bg-primary text-text-primary focus:ring-accent/40 focus:border-accent/60 flex w-full items-center gap-2 border px-3 py-2.5 text-sm transition-all focus:ring-2 focus:outline-none"
       >
         {selected && hasFlag(selected.code) && (
-          <span
-            className={cn(`flag:${selected.code}`, "flex-shrink-0 rounded-sm")}
-          />
+          <span className={cn(`flag:${selected.code}`, "flex-shrink-0")} />
         )}
         <span className="flex-1 text-left">
           {selected ? selected.label : "Choisir un pays"}
         </span>
-        <ChevronDown className="size-4 text-text-secondary" />
+        <ChevronDown className="text-text-secondary size-4" />
       </button>
       {open && (
-        <div className="border-border bg-surface absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border shadow-lg">
+        <div className="border-border bg-surface absolute z-20 mt-1 max-h-64 w-full overflow-y-auto border shadow-lg">
           {COUNTRIES.map((c) => (
             <button
               key={c.code}
@@ -137,9 +140,7 @@ function CountrySelect({
               )}
             >
               {hasFlag(c.code) && (
-                <span
-                  className={cn(`flag:${c.code}`, "flex-shrink-0 rounded-sm")}
-                />
+                <span className={cn(`flag:${c.code}`, "flex-shrink-0")} />
               )}
               {c.label}
             </button>
@@ -161,10 +162,13 @@ export default function ProfilePage() {
   const [form, setForm] = useState<UpdatePreferencesPayload>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     async function load() {
       setLoading(true);
+      setLoadError(null);
       try {
         const [p, prefs] = await Promise.all([
           getMyProfile(),
@@ -176,14 +180,14 @@ export default function ProfilePage() {
           region: prefs.region,
           originalLanguage: prefs.originalLanguage,
         });
-      } catch {
-        /* silencieux */
+      } catch (err) {
+        setLoadError(friendlyError(err, "Impossible de charger ton profil."));
       } finally {
         setLoading(false);
       }
     }
     load();
-  }, []);
+  }, [reloadKey]);
 
   async function handleSavePreferences(e: FormEvent) {
     e.preventDefault();
@@ -193,8 +197,8 @@ export default function ProfilePage() {
       await updateMyPreferences(form);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
-    } catch {
-      /* silencieux */
+    } catch (err) {
+      toast.error(actionError(err, "Préférences non enregistrées."));
     } finally {
       setSaving(false);
     }
@@ -222,15 +226,20 @@ export default function ProfilePage() {
     <div className="min-h-screen">
       <TopNav />
       <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-        {loading ? (
+        {loadError ? (
+          <ErrorState
+            message={loadError}
+            onRetry={() => setReloadKey((k) => k + 1)}
+          />
+        ) : loading ? (
           <div className="flex justify-center py-20">
-            <div className="border-accent h-8 w-8 animate-spin rounded-full border-2 border-t-transparent" />
+            <div className="border-accent h-8 w-8 animate-spin border-2 border-t-transparent" />
           </div>
         ) : (
           <div className="space-y-6">
             {/* ── En-tête ── */}
-            <div className="border-border bg-surface flex items-center gap-4 rounded-xl border p-6">
-              <div className="bg-accent/15 text-accent flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full text-xl font-bold">
+            <div className="border-border bg-surface flex items-center gap-4 border p-6">
+              <div className="bg-accent/15 text-accent flex h-16 w-16 flex-shrink-0 items-center justify-center text-xl font-bold">
                 {initials}
               </div>
               <div className="min-w-0 flex-1">
@@ -241,29 +250,29 @@ export default function ProfilePage() {
                   {profile?.email}
                 </p>
                 {profile?.isAdmin && (
-                  <span className="border-accent/30 bg-accent/10 text-accent rounded-pill mt-1.5 inline-flex items-center border px-2 py-0.5 text-[11px] font-medium">
+                  <Pill variant="accent" className="mt-1.5 inline-flex">
                     Administrateur
-                  </span>
+                  </Pill>
                 )}
               </div>
               <Link
                 href="/settings"
                 title="Paramètres du compte"
-                className="bg-surface-alt border-border text-text-secondary hover:text-text-primary flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border transition-colors"
+                className="bg-surface-alt border-border text-text-secondary hover:text-text-primary flex h-9 w-9 flex-shrink-0 items-center justify-center border transition-colors"
               >
                 <Settings2 className="size-4" />
               </Link>
             </div>
 
             {/* ── Serveur média ── */}
-            <div className="border-border bg-surface rounded-xl border p-6">
+            <div className="border-border bg-surface border p-6">
               <h2 className="text-text-primary mb-4 text-sm font-semibold tracking-wide uppercase">
                 Serveur média
               </h2>
               {server ? (
                 <div className="flex items-center gap-3">
-                  <div className="bg-accent/10 border-accent/20 flex h-9 w-9 items-center justify-center rounded-lg border">
-                    <Radio className="size-4 text-accent" />
+                  <div className="bg-accent/10 border-accent/20 flex h-9 w-9 items-center justify-center border">
+                    <Radio className="text-accent size-4" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-text-primary text-sm font-medium">
@@ -286,7 +295,7 @@ export default function ProfilePage() {
             {/* ── Préférences ── */}
             <form
               onSubmit={handleSavePreferences}
-              className="border-border bg-surface rounded-xl border p-6"
+              className="border-border bg-surface border p-6"
             >
               <h2 className="text-text-primary mb-4 text-sm font-semibold tracking-wide uppercase">
                 Préférences
@@ -301,7 +310,7 @@ export default function ProfilePage() {
                     onChange={(e) =>
                       setForm((f) => ({ ...f, locale: e.target.value }))
                     }
-                    className="border-border bg-bg-primary text-text-primary focus:ring-accent/40 focus:border-accent/60 w-full rounded-lg border px-3 py-2.5 text-sm transition-all focus:ring-2 focus:outline-none"
+                    className="border-border bg-bg-primary text-text-primary focus:ring-accent/40 focus:border-accent/60 w-full border px-3 py-2.5 text-sm transition-all focus:ring-2 focus:outline-none"
                   >
                     <option value="" disabled>
                       Choisir une langue
@@ -319,9 +328,7 @@ export default function ProfilePage() {
                   </label>
                   <CountrySelect
                     value={form.region ?? ""}
-                    onChange={(region) =>
-                      setForm((f) => ({ ...f, region }))
-                    }
+                    onChange={(region) => setForm((f) => ({ ...f, region }))}
                   />
                 </div>
               </div>
@@ -331,7 +338,6 @@ export default function ProfilePage() {
                   variant="primary"
                   size="sm"
                   disabled={saving}
-                  className="rounded-lg"
                 >
                   {saving ? "Enregistrement…" : "Enregistrer"}
                 </Button>
@@ -344,7 +350,7 @@ export default function ProfilePage() {
             </form>
 
             {/* ── Compte ── */}
-            <div className="border-border bg-surface flex flex-wrap items-center justify-between gap-3 rounded-xl border p-6">
+            <div className="border-border bg-surface flex flex-wrap items-center justify-between gap-3 border p-6">
               <div>
                 <p className="text-text-primary text-sm font-medium">
                   Modifier mon profil ou mot de passe
@@ -354,7 +360,7 @@ export default function ProfilePage() {
                 </p>
               </div>
               <Link href="/settings">
-                <Button variant="secondary" size="sm" className="rounded-lg">
+                <Button variant="secondary" size="sm">
                   Aller aux paramètres
                 </Button>
               </Link>
@@ -364,7 +370,7 @@ export default function ProfilePage() {
               variant="danger"
               size="sm"
               onClick={handleLogout}
-              className="w-full justify-center rounded-lg"
+              className="w-full justify-center"
             >
               <LogOut className="size-4" />
               Se déconnecter

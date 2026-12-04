@@ -112,7 +112,7 @@ export function ConnectForm({
               type="button"
               onClick={() => setSelected(opt.id)}
               className={cn(
-                "rounded-pill border px-4 py-1.5 text-[13px] font-medium transition-colors",
+                "rounded-pill text-label border px-4 py-1.5 font-medium transition-colors",
                 selected === opt.id
                   ? "border-accent bg-accent/20 text-accent"
                   : "border-border text-text-secondary hover:text-text-primary",
@@ -228,7 +228,7 @@ export function ConnectForm({
         )}
 
         {error && (
-          <p className="bg-error/10 border-error/30 text-error rounded-md border px-3 py-2 text-xs">
+          <p className="bg-error/10 border-error/30 text-error border px-3 py-2 text-xs">
             {error}
           </p>
         )}

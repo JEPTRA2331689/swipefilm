@@ -5,7 +5,11 @@ import { Search, Film } from "lucide-react";
 import { TopNav } from "@/components/layout/TopNav";
 import { MoviePoster } from "@/components/movie/MoviePoster";
 import { api, friendlyError } from "@/lib/api";
-import { EmptyState, ErrorState, PosterGridSkeleton } from "@/components/ui/States";
+import {
+  EmptyState,
+  ErrorState,
+  PosterGridSkeleton,
+} from "@/components/ui/States";
 
 const DEBOUNCE_MS = 350;
 
@@ -91,7 +95,7 @@ export default function SearchPage() {
       <div className="mx-auto max-w-6xl px-4 pt-8 pb-16">
         <div className="relative mb-8">
           <Search
-            className="size-5 text-text-secondary absolute top-1/2 left-4 -translate-y-1/2"
+            className="text-text-secondary absolute top-1/2 left-4 size-5 -translate-y-1/2"
             aria-hidden
           />
           <input
@@ -106,7 +110,9 @@ export default function SearchPage() {
 
         {loading && <PosterGridSkeleton count={10} />}
 
-        {!loading && error && <ErrorState message={error} onRetry={() => runSearch(query)} />}
+        {!loading && error && (
+          <ErrorState message={error} onRetry={() => runSearch(query)} />
+        )}
 
         {!loading && !error && searched && results.length === 0 && (
           <EmptyState

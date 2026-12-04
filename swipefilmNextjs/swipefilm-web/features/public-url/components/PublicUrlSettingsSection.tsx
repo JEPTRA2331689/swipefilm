@@ -68,22 +68,21 @@ export function PublicUrlSettingsSection() {
             placeholder="http://192.168.1.10:5250"
           />
           <p className="text-text-secondary mt-2 text-xs">
-            L&apos;adresse encodée dans le QR code pour rejoindre une
-            session. Doit être joignable depuis les téléphones du foyer —
-            pas <code>localhost</code>.
+            L&apos;adresse encodée dans le QR code pour rejoindre une session.
+            Doit être joignable depuis les téléphones du foyer — pas{" "}
+            <code>localhost</code>.
           </p>
         </div>
 
         {saveState === "error" && saveError && (
-          <p className="text-sm text-red-400">{saveError}</p>
+          <p className="text-error text-sm">{saveError}</p>
         )}
         {saveState === "ok" && (
-          <p className="flex items-center gap-1.5 text-sm text-green-400">
+          <p className="text-success flex items-center gap-1.5 text-sm">
             <CircleCheck className="size-4" />
             Adresse enregistrée.
           </p>
         )}
-
       </CardBody>
 
       <CardFooter>

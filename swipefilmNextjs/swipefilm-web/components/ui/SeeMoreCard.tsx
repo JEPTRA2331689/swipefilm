@@ -17,11 +17,11 @@ export function SeeMoreCard({
     <Link
       href={href}
       className={cn(
-        "group bg-surface-alt hover:bg-surface-alt/70 flex flex-shrink-0 flex-col items-center justify-center gap-2 rounded-lg transition-colors",
+        "group bg-surface-alt hover:bg-surface-alt/70 flex flex-shrink-0 flex-col items-center justify-center gap-2 transition-colors",
         className,
       )}
     >
-      <div className="border-border group-hover:border-accent group-hover:text-accent text-text-secondary flex size-11 items-center justify-center rounded-full border-2 transition-colors">
+      <div className="border-border group-hover:border-accent group-hover:text-accent text-text-secondary flex size-11 items-center justify-center border-2 transition-colors">
         <ChevronRight className="size-5" aria-hidden />
       </div>
       <span className="text-text-secondary group-hover:text-accent text-xs font-medium transition-colors">

@@ -20,13 +20,16 @@ export function PlatformCarousel() {
   if (providers.length === 0) return null;
 
   return (
-    <section aria-labelledby="platforms-title" className="border-border border-t pt-5 pb-2 sm:pt-7">
+    <section
+      aria-labelledby="platforms-title"
+      className="border-border border-t pt-5 pb-2 sm:pt-7"
+    >
       <div className="mb-3 flex items-baseline justify-between gap-2 px-3 sm:gap-3 sm:px-6 md:px-12">
         <div className="flex items-center gap-3">
-          <div className="bg-accent h-5 w-0.5 rounded-full opacity-70" />
+          <div className="bg-accent h-5 w-0.5 opacity-70" />
           <h2
             id="platforms-title"
-            className="font-display text-text-primary text-base sm:text-[17px] lg:text-[19px]"
+            className="font-display text-text-primary sm:text-section lg:text-section-lg text-base"
           >
             Parcourir par plateforme
           </h2>
@@ -54,7 +57,7 @@ export function PlatformCarousel() {
               <Link
                 key={p.id}
                 href={`/platform?id=${p.id}`}
-                className="group focus-visible:ring-accent relative aspect-video w-[280px] flex-shrink-0 snap-start overflow-hidden rounded-lg focus-visible:ring-2 focus-visible:outline-none sm:w-[400px]"
+                className="group focus-visible:ring-accent relative aspect-video w-[280px] flex-shrink-0 snap-start overflow-hidden focus-visible:ring-2 focus-visible:outline-none sm:w-[400px]"
               >
                 <div className="bg-surface-alt absolute inset-0">
                   {backdrop && (
@@ -76,7 +79,7 @@ export function PlatformCarousel() {
                       alt=""
                       width={56}
                       height={56}
-                      className="size-11 rounded-xl shadow-lg sm:size-14"
+                      className="size-11 shadow-lg sm:size-14"
                       aria-hidden
                     />
                   )}

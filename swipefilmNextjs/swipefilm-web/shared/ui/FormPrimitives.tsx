@@ -21,7 +21,7 @@ export function SectionCard({
   return (
     <div
       className={cn(
-        "border-border bg-surface overflow-hidden rounded-xl border",
+        "border-border bg-surface overflow-hidden border",
         className,
       )}
     >
@@ -64,7 +64,7 @@ export function FieldInput({
     <input
       {...props}
       className={cn(
-        "border-border bg-bg-primary text-text-primary w-full rounded-lg border px-3 py-2.5 text-sm",
+        "border-border bg-bg-primary text-text-primary w-full border px-3 py-2.5 text-sm",
         "placeholder:text-text-secondary/40 focus:ring-accent/40 focus:border-accent/60 transition-all focus:ring-2 focus:outline-none",
         className,
       )}
@@ -80,7 +80,7 @@ export function FieldSelect({
     <select
       {...props}
       className={cn(
-        "border-border bg-bg-primary text-text-primary w-full rounded-lg border px-3 py-2.5 text-sm",
+        "border-border bg-bg-primary text-text-primary w-full border px-3 py-2.5 text-sm",
         "focus:ring-accent/40 focus:border-accent/60 transition-all focus:ring-2 focus:outline-none",
         className,
       )}
@@ -101,7 +101,7 @@ export function BtnPrimary({
       variant="primary"
       size="sm"
       className={cn(
-        "bg-accent hover:bg-accent/90 rounded-lg hover:brightness-100",
+        "bg-accent hover:bg-accent/90 hover:brightness-100",
         className,
       )}
       {...props}
@@ -117,12 +117,7 @@ export function BtnSecondary({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <Button
-      variant="secondary"
-      size="sm"
-      className={cn("rounded-lg", className)}
-      {...props}
-    >
+    <Button variant="secondary" size="sm" className={className} {...props}>
       {children}
     </Button>
   );
@@ -134,12 +129,7 @@ export function BtnDanger({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <Button
-      variant="danger"
-      size="sm"
-      className={cn("rounded-lg", className)}
-      {...props}
-    >
+    <Button variant="danger" size="sm" className={className} {...props}>
       {children}
     </Button>
   );
@@ -149,7 +139,7 @@ export function Spinner({ size = "sm" }: { size?: "sm" | "md" }) {
   return (
     <span
       className={cn(
-        "border-accent inline-block animate-spin rounded-full border-2 border-t-transparent",
+        "border-accent inline-block animate-spin border-2 border-t-transparent",
         size === "sm" ? "h-3.5 w-3.5" : "h-5 w-5",
       )}
     />

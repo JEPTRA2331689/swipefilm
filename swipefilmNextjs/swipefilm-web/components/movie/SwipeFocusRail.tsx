@@ -146,7 +146,7 @@ export function SwipeFocusRail({
               onDragEnd={isCenter ? handleDragEnd : undefined}
               whileDrag={{ scale: 1.05, rotate: 5, cursor: "grabbing" }}
             >
-              <div className="bg-surface aspect-[2/3] size-fluid-swipe-poster overflow-hidden border-t border-white/15 shadow-2xl">
+              <div className="bg-surface size-fluid-swipe-poster aspect-[2/3] overflow-hidden border-t border-white/15 shadow-2xl">
                 {movie.posterPath ? (
                   <MoviePoster
                     movie={movies[idx]}
@@ -155,10 +155,10 @@ export function SwipeFocusRail({
                   />
                 ) : (
                   <div className="bg-surface-alt flex h-full w-full items-center justify-center">
-                    <Clapperboard className="size-8 text-text-secondary/30" />
+                    <Clapperboard className="text-text-secondary/30 size-8" />
                   </div>
                 )}
-                <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-b from-white/8 to-transparent" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/8 to-transparent" />
               </div>
             </motion.div>
           );

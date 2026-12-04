@@ -1,5 +1,7 @@
 "use client";
 
+import { actionError } from "@/lib/api";
+import { toast } from "@/shared/ui/Toaster";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -35,7 +37,8 @@ export default function MovieDetailClient() {
   const { movie, extra, loading, error, reload } = useMovieDetail(id);
   const { hasPermission } = useAuth();
   const seerr = useSeerrStatus();
-  const canRequest = hasPermission(Permission.CanRequest) && !!seerr?.isConfigured;
+  const canRequest =
+    hasPermission(Permission.CanRequest) && !!seerr?.isConfigured;
 
   const [swipeState, setSwipeState] = useState<"idle" | "liked" | "disliked">(
     "idle",
@@ -54,8 +57,12 @@ export default function MovieDetailClient() {
         durationMs: 2000,
         context: 0,
       });
-    } catch {
-      /* silencieux */
+    } catch (err) {
+      setSwipeState("idle");
+      toast.error(actionError(err, "Ton avis n'a pas été enregistré."), {
+        label: "Réessayer",
+        onClick: () => handleSwipe(direction),
+      });
     }
   }
 
@@ -68,7 +75,9 @@ export default function MovieDetailClient() {
       await createRequest({ movieId: movie.id });
       setRequested(true);
     } catch (err) {
-      setRequestError(friendlyError(err, "La demande a échoué. Réessaie dans un instant."));
+      setRequestError(
+        friendlyError(err, "La demande a échoué. Réessaie dans un instant."),
+      );
     } finally {
       setRequesting(false);
     }
@@ -269,11 +278,12 @@ export default function MovieDetailClient() {
                         {movie.isAvailable ? "Disponible" : "Non disponible"}
                       </Pill>
                     </DetailRow>
-                    {movie.streamingProviders && movie.streamingProviders.length > 0 && (
-                      <DetailRow label="Aussi sur">
-                        {movie.streamingProviders.join(", ")}
-                      </DetailRow>
-                    )}
+                    {movie.streamingProviders &&
+                      movie.streamingProviders.length > 0 && (
+                        <DetailRow label="Aussi sur">
+                          {movie.streamingProviders.join(", ")}
+                        </DetailRow>
+                      )}
                     {/* Genres */}
                     {movie.genres?.length > 0 && (
                       <DetailRow label="Genres">
@@ -307,7 +317,7 @@ export default function MovieDetailClient() {
                           key={actor.name}
                           className="flex items-center gap-2.5"
                         >
-                          <div className="size-fluid-avatar bg-surface border-border/60 relative aspect-square flex-shrink-0 overflow-hidden rounded-full border shadow-sm">
+                          <div className="size-fluid-avatar bg-surface border-border/60 relative aspect-square flex-shrink-0 overflow-hidden border shadow-sm">
                             {actor.profilePath ? (
                               <Image
                                 src={actor.profilePath}
@@ -322,7 +332,7 @@ export default function MovieDetailClient() {
                               </div>
                             )}
                           </div>
-                          <div className="">
+                          <div>
                             <p className="text-fluid-cast text-text-primary truncate leading-tight font-medium">
                               {actor.name}
                             </p>
@@ -366,7 +376,6 @@ export default function MovieDetailClient() {
           <SimilarMedia id={movie.id} title={movie.title} contentType="movie" />
         )}
       </div>
-
     </div>
   );
 }
@@ -385,7 +394,9 @@ function DetailRow({
       <dt className="text-fluid-label text-text-secondary flex-shrink-0 pt-0.5 tracking-wider uppercase">
         {label}
       </dt>
-      <dd className="text-fluid-value text-text-primary flex-1 m-0">{children}</dd>
+      <dd className="text-fluid-value text-text-primary m-0 flex-1">
+        {children}
+      </dd>
     </div>
   );
 }
@@ -407,4 +418,3 @@ function RatingStars({ rating }: { rating: number }) {
     </span>
   );
 }
-

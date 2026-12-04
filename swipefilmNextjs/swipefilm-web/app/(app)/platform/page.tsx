@@ -33,10 +33,13 @@ function PlatformContent() {
         <ArrowLeft className="size-4" aria-hidden />
         Toutes les plateformes
       </Link>
-      <header className={cn("flex items-center gap-3 px-4 pt-2 md:px-12", notFound && "hidden")}>
-        {logo && (
-          <Image src={logo} alt="" width={40} height={40} className="rounded-md" />
+      <header
+        className={cn(
+          "flex items-center gap-3 px-4 pt-2 md:px-12",
+          notFound && "hidden",
         )}
+      >
+        {logo && <Image src={logo} alt="" width={40} height={40} />}
         <div>
           <h1 className="font-display text-text-primary text-2xl font-bold">
             {provider?.name ?? "Plateforme"}

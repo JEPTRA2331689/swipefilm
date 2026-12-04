@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CircleCheck, AlertTriangle } from "lucide-react";
-import { triggerSync, discoverRecommendations } from "@/features/media-server/api";
+import {
+  triggerSync,
+  discoverRecommendations,
+} from "@/features/media-server/api";
 import { waitForJob } from "@/features/jobs/api";
 
 type Phase = "sync" | "discover" | "done" | "error";
@@ -58,7 +61,7 @@ export function SyncingScreen({ onDone }: SyncingScreenProps) {
       ) : phase === "done" ? (
         <CircleCheck className="text-success size-10" />
       ) : (
-        <div className="border-accent h-10 w-10 animate-spin rounded-full border-2 border-t-transparent" />
+        <div className="border-accent h-10 w-10 animate-spin border-2 border-t-transparent" />
       )}
 
       <div>
@@ -107,14 +110,12 @@ function SyncStep({
       ) : failed ? (
         <AlertTriangle className="text-swipe-skip size-4 flex-shrink-0" />
       ) : active ? (
-        <span className="border-accent h-4 w-4 flex-shrink-0 animate-spin rounded-full border-2 border-t-transparent" />
+        <span className="border-accent h-4 w-4 flex-shrink-0 animate-spin border-2 border-t-transparent" />
       ) : (
-        <span className="border-border-strong h-4 w-4 flex-shrink-0 rounded-full border-2" />
+        <span className="border-border-strong h-4 w-4 flex-shrink-0 border-2" />
       )}
       <span
-        className={
-          active || done ? "text-text-primary" : "text-text-secondary"
-        }
+        className={active || done ? "text-text-primary" : "text-text-secondary"}
       >
         {label}
       </span>

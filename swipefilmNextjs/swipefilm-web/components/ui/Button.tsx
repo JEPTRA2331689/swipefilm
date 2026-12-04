@@ -50,11 +50,11 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-primary text-text-primary hover:brightness-110 active:scale-[0.98]",
+          "bg-primary text-on-primary hover:brightness-110 active:scale-[0.98]",
         outline:
           "border border-accent bg-transparent text-accent hover:bg-accent/10 active:scale-[0.98]",
         ghost:
-          "bg-transparent text-text-secondary hover:bg-surface-alt/50 hover:text-text-primary",
+          "bg-transparent text-text-secondary hover:bg-surface-alt/50 hover:text-text-primary active:scale-[0.98]",
         // ✅ Like/Dislike pleine couleur (fiche film/série) — fond plein +
         // texte noir gras, contraste volontairement fort plutôt que teinté.
         like: "bg-swipe-like text-black hover:brightness-105 active:scale-[0.97]",
@@ -64,14 +64,14 @@ export const buttonVariants = cva(
           "border border-border bg-surface text-text-secondary hover:bg-surface-alt/60 hover:text-text-primary active:scale-[0.98]",
         // ✅ Actions destructives — supprimer, refuser
         danger:
-          "border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 active:scale-[0.98]",
+          "border border-error/30 bg-error/10 text-error hover:bg-error/20 active:scale-[0.98]",
         // ✅ Accent doux — Requêter/Approuver/actions secondaires mises en avant
         "accent-soft":
           "border border-accent/40 bg-accent/10 text-accent hover:bg-accent/20 active:scale-[0.98]",
       },
       size: {
         sm: "px-4 py-2 text-sm",
-        md: "px-6 py-3.5 text-[15px]",
+        md: "px-6 py-3.5 text-button",
         lg: "px-8 py-4 text-base",
       },
     },
@@ -128,15 +128,14 @@ ButtonLink.displayName = "ButtonLink";
 // pagination) — remplace les ActionBtn/boutons carrés dupliqués partout ──
 
 export const iconButtonVariants = cva(
-  "flex flex-shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-40",
+  "flex flex-shrink-0 cursor-pointer items-center justify-center transition-[color,background-color,transform] active:scale-95 disabled:pointer-events-none disabled:opacity-40",
   {
     variants: {
       variant: {
         neutral:
           "border border-border text-text-secondary hover:bg-surface-alt hover:text-text-primary",
-        success:
-          "border border-green-500/30 text-green-400 hover:bg-green-500/15",
-        danger: "border border-red-500/30 text-red-400 hover:bg-red-500/15",
+        success: "border border-success/30 text-success hover:bg-success/15",
+        danger: "border border-error/30 text-error hover:bg-error/15",
         // ✅ Sur backdrop/vidéo (bouton mute du carrousel/modal bande-annonce)
         dark: "bg-black/50 text-white/80 backdrop-blur-sm hover:bg-black/70 hover:text-white",
       },

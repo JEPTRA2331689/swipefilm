@@ -2,7 +2,11 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { ExternalLink, Layers } from "lucide-react";
-import { getRequests, cancelRequest, type MovieRequest } from "@/features/catalog/api";
+import {
+  getRequests,
+  cancelRequest,
+  type MovieRequest,
+} from "@/features/catalog/api";
 import { MovieRequestCard } from "@/features/catalog/components/MovieRequestCard";
 import { SectionCard, CardBody, Spinner } from "@/shared/ui/FormPrimitives";
 import { useSeerrStatus } from "@/features/seerr/useSeerrStatus";
@@ -62,7 +66,7 @@ export function MyRequestsSection() {
           </a>
         </p>
       )}
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-error text-sm">{error}</p>}
       {requests.length === 0 ? (
         <SectionCard>
           <CardBody>

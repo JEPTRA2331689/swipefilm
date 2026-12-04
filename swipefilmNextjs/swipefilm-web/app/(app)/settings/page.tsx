@@ -244,14 +244,14 @@ export default function SettingsPage() {
                   (i) => i.id === active,
                 )?.icon;
                 return ActiveIcon ? (
-                  <ActiveIcon className="size-4 text-accent" />
+                  <ActiveIcon className="text-accent size-4" />
                 ) : null;
               })()}
               {visibleItems.find((i) => i.id === active)?.label}
             </span>
             <ChevronDown
               className={cn(
-                "size-4 text-text-secondary transition-transform",
+                "text-text-secondary size-4 transition-transform",
                 mobileOpen && "rotate-180",
               )}
             />
@@ -288,7 +288,7 @@ export default function SettingsPage() {
                 const items = visibleItems.filter((i) => i.group === group);
                 return (
                   <div key={group}>
-                    <p className="text-text-secondary/50 mb-1 px-3 text-[11px] font-semibold tracking-widest uppercase">
+                    <p className="text-text-secondary/50 text-caption mb-1 px-3 font-semibold tracking-widest uppercase">
                       {group}
                     </p>
                     <ul className="space-y-0.5">
@@ -297,7 +297,7 @@ export default function SettingsPage() {
                           <button
                             onClick={() => setActive(item.id)}
                             className={cn(
-                              "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-all",
+                              "flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm font-medium transition-all",
                               active === item.id
                                 ? "bg-accent shadow-accent/20 text-white shadow-sm"
                                 : "text-text-secondary hover:bg-surface hover:text-text-primary",
@@ -347,4 +347,3 @@ export default function SettingsPage() {
     </div>
   );
 }
-

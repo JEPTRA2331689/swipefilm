@@ -1,8 +1,10 @@
 "use client";
 
+import { actionError } from "@/lib/api";
 import { useEffect, useState, useCallback } from "react";
 import { api, friendlyError } from "@/lib/api";
 import { useAppStore } from "@/lib/store";
+import { toast } from "@/shared/ui/Toaster";
 
 export interface WatchlistMovie {
   id: string;
@@ -51,8 +53,8 @@ export function useWatchlist() {
     try {
       await api.delete(`/api/watchlist/${movieId}`);
       setMovies((prev) => prev.filter((m) => m.id !== movieId));
-    } catch {
-      // silencieux
+    } catch (err) {
+      toast.error(actionError(err, "Impossible de retirer ce titre."));
     }
   }, []);
 

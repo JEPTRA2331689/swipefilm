@@ -58,7 +58,7 @@ export function PosterSlider({
               /* Correction de "h-10/12 w" par des classes flex-shrink-0 et dimensions explicites */
               <div
                 key={movie._key}
-                className={`relative aspect-[2/3] h-5/6 flex-none overflow-hidden bg-amber-500 transition-all duration-300 ${
+                className={`bg-warning relative aspect-[2/3] h-5/6 flex-none overflow-hidden transition-all duration-300 ${
                   isSelected
                     ? "z-10 scale-100 opacity-100"
                     : "z-0 scale-90 opacity-40"
@@ -78,7 +78,7 @@ export function PosterSlider({
           <button
             key={index}
             onClick={() => emblaApi?.scrollTo(index)}
-            className={`rounded-full transition-all duration-100 ${
+            className={`transition-all duration-100 ${
               selectedIndex === index
                 ? "bg-accent h-2.5 w-5"
                 : "bg-text-secondary/30 hover:bg-text-secondary/60 h-2.5 w-2.5"

@@ -39,32 +39,34 @@ export function AppearanceSection() {
                 key={opt.value}
                 onClick={() => setTheme(opt.value)}
                 className={cn(
-                  "relative flex cursor-pointer flex-col items-start gap-3 rounded-xl border-2 p-4 text-left transition-all",
+                  "relative flex cursor-pointer flex-col items-start gap-3 border-2 p-4 text-left transition-all",
                   isActive
                     ? "border-accent bg-accent/10 shadow-accent/20 shadow-sm"
                     : "border-border bg-surface-alt hover:border-border hover:bg-surface",
                 )}
               >
-                {/* Preview thumbnail */}
+                {/* Preview thumbnail — valeurs en dur volontaires : l'aperçu
+                    doit montrer l'AUTRE thème, pas le thème courant. Ce sont
+                    --color-bg-primary et --color-surface de chaque thème. */}
                 <div
                   className={cn(
-                    "flex h-20 w-full flex-col overflow-hidden rounded-lg border",
+                    "flex h-20 w-full flex-col overflow-hidden border",
                     opt.value === "dark"
-                      ? "border-white/10 bg-[#0A130D]"
-                      : "border-black/10 bg-[#F5F0E8]",
+                      ? "border-white/10 bg-[#0a0e1a]"
+                      : "border-black/10 bg-[#f8f8f8]",
                   )}
                 >
                   {/* Fake topbar */}
                   <div
                     className={cn(
                       "flex h-5 items-center gap-1.5 px-3",
-                      opt.value === "dark" ? "bg-[#111E14]" : "bg-[#EDE8DC]",
+                      opt.value === "dark" ? "bg-[#121829]" : "bg-[#ffffff]",
                     )}
                   >
-                    <span className="bg-accent/70 h-2 w-2 rounded-full" />
+                    <span className="bg-accent/70 h-2 w-2" />
                     <span
                       className={cn(
-                        "h-1.5 w-16 rounded-full",
+                        "h-1.5 w-16",
                         opt.value === "dark" ? "bg-white/10" : "bg-black/10",
                       )}
                     />
@@ -73,13 +75,13 @@ export function AppearanceSection() {
                   <div className="flex flex-1 flex-col gap-1.5 px-3 pt-2">
                     <span
                       className={cn(
-                        "h-2 w-3/4 rounded-full",
+                        "h-2 w-3/4",
                         opt.value === "dark" ? "bg-white/15" : "bg-black/15",
                       )}
                     />
                     <span
                       className={cn(
-                        "h-1.5 w-1/2 rounded-full",
+                        "h-1.5 w-1/2",
                         opt.value === "dark" ? "bg-white/8" : "bg-black/8",
                       )}
                     />
@@ -111,13 +113,11 @@ export function AppearanceSection() {
                   {/* Checkmark */}
                   <span
                     className={cn(
-                      "mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition-all",
+                      "mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center border-2 transition-all",
                       isActive ? "border-accent bg-accent" : "border-border",
                     )}
                   >
-                    {isActive && (
-                      <Check className="size-2.5 text-white" />
-                    )}
+                    {isActive && <Check className="size-2.5 text-white" />}
                   </span>
                 </div>
               </button>

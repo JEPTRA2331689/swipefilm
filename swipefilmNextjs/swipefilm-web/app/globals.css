@@ -124,6 +124,19 @@
 }
 
 @theme inline {
+  /* Texte posé sur --color-primary : blanc dans les deux thèmes (le texte
+     principal du thème clair, presque noir, contraste mal sur ce rouge). */
+  --color-on-primary: #ffffff;
+
+  /* Échelle typographique des petits textes, au lieu de text-[Npx] épars.
+     Sous 10px ce n'est plus lisible : micro est le plancher. */
+  --text-micro: 0.625rem; /* 10px — compteurs, badges sur affiche */
+  --text-caption: 0.6875rem; /* 11px — pills, métadonnées */
+  --text-label: 0.8125rem; /* 13px — chips de filtre */
+  --text-button: 0.9375rem; /* 15px — bouton md */
+  --text-section: 1.0625rem; /* 17px — titre de section (sm) */
+  --text-section-lg: 1.1875rem; /* 19px — titre de section (lg) */
+
   --color-bg-primary: var(--color-bg-primary);
   --color-bg-secondary: var(--color-bg-secondary);
 
@@ -299,10 +312,11 @@ body {
   border-color: var(--color-border);
 }
 
-/* ✅ Aucun angle arrondi nulle part — tue toutes les classes rounded-*
-   Tailwind (rounded-full, rounded-xl, rounded-lg, arbitraires...) en une
-   seule règle plutôt que d'éditer ~150 usages dispersés dans ~25 fichiers.
-   Les tokens --radius-* ci-dessus sont aussi à 0 pour rester cohérents. */
+/* ✅ Aucun angle arrondi : choix de design. Le code n'utilise plus que les
+   classes rounded-pill/button/card/sheet/input (tokens --radius-*, à 0) ;
+   les rounded-* bruts de Tailwind ont été retirés. Cette règle reste en
+   filet de sécurité pour les composants tiers. Pour réintroduire des
+   arrondis, changer les tokens ET retirer cette règle. */
 * {
   border-radius: 0 !important;
 }
@@ -337,7 +351,9 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  /* accent-light : ≥ 3:1 sur les deux thèmes (l'accent #7c3aed ne fait que
+     ~2,8:1 sur le fond sombre, sous le minimum WCAG pour un indicateur). */
+  outline: 2px solid var(--color-accent-light);
   outline-offset: 3px;
 }
 

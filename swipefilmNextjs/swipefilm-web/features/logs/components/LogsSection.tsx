@@ -1,5 +1,7 @@
 "use client";
 
+import { ErrorState } from "@/components/ui/States";
+import { friendlyError } from "@/lib/api";
 import { useState, useEffect, useCallback } from "react";
 import { Terminal } from "lucide-react";
 import { getLogs, type LogEntry } from "@/features/logs/api";
@@ -29,6 +31,7 @@ export function LogsSection() {
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const pageSize = 25;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
@@ -43,8 +46,9 @@ export function LogsSection() {
       });
       setEntries(res.results);
       setTotal(res.total);
-    } catch {
-      /* silencieux */
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(friendlyError(err, "Chargement des logs impossible."));
     } finally {
       setLoading(false);
     }
@@ -94,7 +98,11 @@ export function LogsSection() {
         </form>
       </div>
 
-      {loading ? (
+      {loadError ? (
+        <CardBody>
+          <ErrorState message={loadError} onRetry={load} />
+        </CardBody>
+      ) : loading ? (
         <CardBody>
           <Spinner size="md" />
         </CardBody>
@@ -114,7 +122,7 @@ export function LogsSection() {
                 <p className="text-text-primary text-sm break-words">
                   {entry.message}
                 </p>
-                <p className="text-text-secondary/70 mt-0.5 text-[11px]">
+                <p className="text-text-secondary/70 text-caption mt-0.5">
                   {new Date(entry.timestamp).toLocaleString("fr-FR")}
                   {entry.sourceContext && ` · ${entry.sourceContext}`}
                 </p>

@@ -1,13 +1,17 @@
 "use client";
 
+import { actionError } from "@/lib/api";
 import { useEffect, useState } from "react";
 import { useStaticRouteId } from "@/hooks/useStaticRouteId";
 import { useAuth } from "@/features/auth/AuthContext";
 import { TopNav } from "@/components/layout/TopNav";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { toast } from "@/shared/ui/Toaster";
 import {
   getSessionState,
   getSessionMatches,
+  isSessionPreview,
+  leaveSession,
   revealSessionMatches,
   type SessionState,
   type SessionMatchResult,
@@ -25,18 +29,35 @@ export default function SessionClient() {
   const [matches, setMatches] = useState<SessionMatchResult[] | null>(null);
   const [revealing, setRevealing] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
-  const { state: hubState, matches: hubMatches, swipeProgress } = useSessionHub(code);
+  const {
+    state: hubState,
+    matches: hubMatches,
+    swipeProgress,
+  } = useSessionHub(code, undefined, state);
 
   useEffect(() => {
     if (!code) return;
     getSessionState(code)
       .then((s) => {
+        // ✅ Pas (ou plus) participant : on renvoie vers l'écran pour rejoindre.
+        if (isSessionPreview(s)) {
+          window.location.replace(`/join/${code}`);
+          return;
+        }
         setState(s);
         // ✅ Rouvrir une session déjà terminée (fenêtre de grâce de 2h) doit
         // remontrer les matchs — sinon "matches" reste null localement et
         // MatchesReveal affiche à tort "aucun consensus".
-        if (s.status === 1) getSessionMatches(code).then(setMatches);
+        if (s.status === 1)
+          getSessionMatches(code)
+            .then(setMatches)
+            .catch((err) =>
+              toast.error(
+                actionError(err, "Impossible de charger les résultats."),
+              ),
+            );
       })
       .catch(() => setNotFound(true));
   }, [code]);
@@ -56,25 +77,63 @@ export default function SessionClient() {
     setRevealing(true);
     try {
       setMatches(await revealSessionMatches(state.code));
+    } catch (err) {
+      toast.error(
+        actionError(err, "Les résultats n'ont pas pu être calculés."),
+        {
+          label: "Réessayer",
+          onClick: () => void handleReveal(),
+        },
+      );
     } finally {
       setRevealing(false);
     }
   }
 
+  async function handleLeave() {
+    if (!state) return;
+    setLeaving(true);
+    try {
+      await leaveSession(state.code);
+      window.location.href = "/home";
+    } catch (err) {
+      toast.error(actionError(err, "Tu n'as pas pu quitter la session."));
+      setLeaving(false);
+    }
+  }
+
+  const leaveButton = (
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={handleLeave}
+      disabled={leaving}
+    >
+      {leaving ? "Départ…" : "Quitter la session"}
+    </Button>
+  );
+
   if (notFound) {
     return (
-      <div className="flex h-screen items-center justify-center px-4">
+      <div className="flex h-screen flex-col items-center justify-center gap-4 px-4 text-center">
         <p className="text-text-secondary text-sm">
           Session introuvable ou expirée.
         </p>
+        <ButtonLink href="/home" variant="outline" size="sm">
+          Retour à l&apos;accueil
+        </ButtonLink>
       </div>
     );
   }
 
   if (authLoading || !code || !state) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <div className="border-accent h-8 w-8 animate-spin rounded-full border-2 border-t-transparent" />
+      <div
+        className="flex h-screen items-center justify-center"
+        aria-busy="true"
+        aria-label="Chargement"
+      >
+        <div className="border-accent h-8 w-8 animate-spin border-2 border-t-transparent" />
       </div>
     );
   }
@@ -101,7 +160,9 @@ export default function SessionClient() {
       grand ; la dupliquer ici serait redondant. */}
       {phase !== "lobby" && (
         <div className="border-border flex flex-shrink-0 flex-wrap items-center gap-2 border-b px-4 py-3 md:px-12">
-          <span className="text-text-secondary text-xs">Code {state.code} ·</span>
+          <span className="text-text-secondary text-xs">
+            Code {state.code} ·
+          </span>
           {state.members.map((m) => {
             const count = swipeProgress[m.userId] ?? m.swipeCount;
             return (
@@ -115,6 +176,7 @@ export default function SessionClient() {
               </span>
             );
           })}
+          <div className="ml-auto">{leaveButton}</div>
         </div>
       )}
 
@@ -128,6 +190,7 @@ export default function SessionClient() {
               setState((s) => (s ? { ...s, hasLaunched: true } : s))
             }
           />
+          <div className="flex justify-center px-4 pb-8">{leaveButton}</div>
         </div>
       )}
 
@@ -151,12 +214,25 @@ export default function SessionClient() {
       {phase === "swiping" && (
         <>
           <SessionSwipeDeck code={state.code} />
-          {isHost && (
+          {isHost ? (
             <div className="border-border flex flex-shrink-0 justify-center border-t px-4 py-3">
-              <Button variant="primary" onClick={handleReveal} disabled={revealing}>
+              <Button
+                variant="primary"
+                onClick={handleReveal}
+                disabled={revealing}
+              >
                 {revealing ? "Calcul…" : "Voir les résultats"}
               </Button>
             </div>
+          ) : (
+            // Les invités n'ont pas la main sur la fin : on leur dit qui l'a.
+            <p
+              role="status"
+              className="border-border text-text-secondary flex-shrink-0 border-t px-4 py-3 text-center text-sm"
+            >
+              Les résultats s&apos;afficheront ici quand l&apos;hôte les
+              révélera.
+            </p>
           )}
         </>
       )}

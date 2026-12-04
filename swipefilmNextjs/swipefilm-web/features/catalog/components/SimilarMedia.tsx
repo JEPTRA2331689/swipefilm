@@ -50,11 +50,13 @@ export function SimilarMedia({ id, title, contentType }: SimilarMediaProps) {
     <div className="mt-8 pb-20">
       <div className="mb-5 flex items-baseline justify-between gap-2">
         <div className="flex items-center gap-3">
-          <div className="bg-surface border-border flex h-6 w-6 flex-shrink-0 items-center justify-center rounded border">
-            <Film className="size-3.5 text-text-secondary" aria-hidden />
+          <div className="bg-surface border-border flex h-6 w-6 flex-shrink-0 items-center justify-center border">
+            <Film className="text-text-secondary size-3.5" aria-hidden />
           </div>
           <p className="text-fluid-heading-lg text-text-primary font-semibold">
-            {contentType === "series" ? "Séries similaires" : "Films similaires"}
+            {contentType === "series"
+              ? "Séries similaires"
+              : "Films similaires"}
           </p>
         </div>
         <ScrollArrows
@@ -68,7 +70,10 @@ export function SimilarMedia({ id, title, contentType }: SimilarMediaProps) {
       <div className="relative">
         <div className="from-bg-primary pointer-events-none absolute top-0 right-0 bottom-0 z-10 w-12 bg-gradient-to-l to-transparent" />
 
-        <div ref={containerRef} className="scrollbar-hide flex gap-3 overflow-x-auto pb-2">
+        <div
+          ref={containerRef}
+          className="scrollbar-hide flex gap-3 overflow-x-auto pb-2"
+        >
           {loading
             ? Array.from({ length: 6 }).map((_, i) => (
                 <div
@@ -76,7 +81,9 @@ export function SimilarMedia({ id, title, contentType }: SimilarMediaProps) {
                   className="rounded-card bg-surface-alt aspect-[2/3] w-1/10 flex-shrink-0 animate-pulse"
                 />
               ))
-            : items.map((m) => <SimilarCard key={`${m.contentType}-${m.id}`} movie={m} />)}
+            : items.map((m) => (
+                <SimilarCard key={`${m.contentType}-${m.id}`} movie={m} />
+              ))}
         </div>
       </div>
     </div>
@@ -87,7 +94,10 @@ function SimilarCard({ movie }: { movie: Movie }) {
   const poster = tmdbImage(movie.posterPath, "original");
   const genre = movie.genres?.[0] ?? null;
   const rating = Math.round(movie.tmdbRating / 2);
-  const href = movie.contentType === "series" ? `/series/${movie.id}` : `/movie/${movie.id}`;
+  const href =
+    movie.contentType === "series"
+      ? `/series/${movie.id}`
+      : `/movie/${movie.id}`;
 
   return (
     <Link href={href} className="group w-1/10 flex-shrink-0">
@@ -116,11 +126,11 @@ function SimilarCard({ movie }: { movie: Movie }) {
         </div>
 
         <div className="mt-2 px-0.5">
-          <p className="text-text-primary group-hover:text-accent line-clamp-2 text-[12px] leading-tight font-bold tracking-wide uppercase transition-colors">
+          <p className="text-text-primary group-hover:text-accent line-clamp-2 text-xs leading-tight font-bold tracking-wide uppercase transition-colors">
             {movie.title}
           </p>
           {genre && (
-            <p className="text-text-secondary mt-0.5 text-[10px] tracking-widest uppercase">
+            <p className="text-text-secondary text-micro mt-0.5 tracking-widest uppercase">
               {genre}
             </p>
           )}

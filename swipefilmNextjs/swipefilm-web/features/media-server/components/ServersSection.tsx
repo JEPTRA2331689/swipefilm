@@ -1,5 +1,7 @@
 "use client";
 
+import { ErrorState } from "@/components/ui/States";
+import { friendlyError } from "@/lib/api";
 import { useState, useEffect, useCallback } from "react";
 import { Radio, Pencil, RefreshCw } from "lucide-react";
 import { ConnectForm } from "@/components/onboarding/ConnectForm";
@@ -20,17 +22,19 @@ import type { UserServer } from "@/types";
 export function ServersSection() {
   const [server, setServer] = useState<UserServer | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const s = await getServerConfig();
       setServer(s ? normalizeServer(s) : null);
-    } catch {
-      /* silencieux */
+    } catch (err) {
+      setLoadError(friendlyError(err, "Chargement impossible."));
     } finally {
       setLoading(false);
     }
@@ -72,6 +76,15 @@ export function ServersSection() {
     await load();
   }
 
+  if (loadError)
+    return (
+      <SectionCard>
+        <CardBody>
+          <ErrorState message={loadError} onRetry={load} />
+        </CardBody>
+      </SectionCard>
+    );
+
   if (loading)
     return (
       <SectionCard>
@@ -110,12 +123,12 @@ export function ServersSection() {
     <SectionCard>
       {error && (
         <div className="px-6 pt-4">
-          <p className="text-sm text-red-400">{error}</p>
+          <p className="text-error text-sm">{error}</p>
         </div>
       )}
       <div className="flex items-center gap-4 px-6 py-4">
-        <div className="bg-accent/10 border-accent/20 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border">
-          <Radio className="size-4 text-accent" />
+        <div className="bg-accent/10 border-accent/20 flex h-9 w-9 flex-shrink-0 items-center justify-center border">
+          <Radio className="text-accent size-4" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-text-primary truncate text-sm font-semibold">
@@ -129,11 +142,7 @@ export function ServersSection() {
         </div>
         <div className="flex items-center gap-2">
           <BtnSecondary onClick={handleSync} disabled={syncing}>
-            {syncing ? (
-              <Spinner />
-            ) : (
-              <RefreshCw className="size-4" />
-            )}
+            {syncing ? <Spinner /> : <RefreshCw className="size-4" />}
             Sync
           </BtnSecondary>
           <BtnSecondary onClick={() => setShowForm(true)}>

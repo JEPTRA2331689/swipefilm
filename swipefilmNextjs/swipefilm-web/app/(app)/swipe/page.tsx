@@ -1,5 +1,6 @@
 "use client";
 
+import { actionError } from "@/lib/api";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Shuffle,
@@ -15,12 +16,18 @@ import {
 import { TopNav } from "@/components/layout/TopNav";
 import { SwipeFocusRail } from "@/components/movie/SwipeFocusRail";
 import { SwipeActionButtons } from "@/components/movie/SwipeActionButtons";
+import { FilterChip } from "@/components/ui/FilterChip";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { EmptyState, ErrorState, SwipeCardSkeleton } from "@/components/ui/States";
+import {
+  EmptyState,
+  ErrorState,
+  SwipeCardSkeleton,
+} from "@/components/ui/States";
 import { api, friendlyError } from "@/lib/api";
 import { useStreamingProviders } from "@/features/catalog/useStreamingProviders";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { toast } from "@/shared/ui/Toaster";
 import type { AvailabilityFilter, Movie } from "@/types";
 
 const AVAILABILITY_OPTIONS: {
@@ -51,6 +58,7 @@ export default function SwipePage() {
   const [profileUpdated, setProfileUpdated] = useState(false);
   const seenIds = useRef<Set<string>>(new Set());
   const swipeStartTime = useRef<number>(Date.now());
+  const loadingMoreRef = useRef(false);
 
   const currentMovie = movies[activeIndex] ?? null;
 
@@ -103,7 +111,9 @@ export default function SwipePage() {
       // mieux vaut afficher l'erreur.
       if (providerId) {
         setMovies([]);
-        setError(friendlyError(err, "Impossible de charger les recommandations."));
+        setError(
+          friendlyError(err, "Impossible de charger les recommandations."),
+        );
         return;
       }
       // Sinon → fallback TMDB ; si lui aussi échoue, l'API est injoignable.
@@ -115,12 +125,36 @@ export default function SwipePage() {
         setActiveIndex(0);
       } catch {
         setMovies([]);
-        setError(friendlyError(err, "Impossible de charger les recommandations."));
+        setError(
+          friendlyError(err, "Impossible de charger les recommandations."),
+        );
       }
     } finally {
       setLoading(false);
     }
   }, [user, availability, providerId, loadTmdbPopular]);
+
+  // ── Page suivante : ajout en fin de liste, sans squelette ni reset d'index ──
+  const appendMovies = useCallback((incoming: Movie[]) => {
+    setMovies((prev) => {
+      const ids = new Set(prev.map((m) => m.id));
+      return [...prev, ...incoming.filter((m) => !ids.has(m.id))];
+    });
+  }, []);
+
+  const loadMoreMovies = useCallback(async () => {
+    if (!user) return;
+    const excludeParam =
+      seenIds.current.size > 0
+        ? `&excludeIds=${[...seenIds.current].join(",")}`
+        : "";
+    const data = await api.get<Movie[]>(
+      `/api/recommendations` +
+        `?section=for_you&count=10&availability=${availability}${excludeParam}` +
+        (providerId ? `&provider=${providerId}` : ""),
+    );
+    if (data && data.length > 0) appendMovies(data);
+  }, [user, availability, providerId, appendMovies]);
 
   useEffect(() => {
     seenIds.current.clear();
@@ -140,24 +174,38 @@ export default function SwipePage() {
       // Marque comme vu
       seenIds.current.add(String(movie.tmdbId));
 
-      // Avance dans la liste
-      setActiveIndex((i) => {
-        const next = i + 1;
-        if (next >= movies.length - 5) {
-          if (isTmdbFallback) {
-            // Charge la page TMDB suivante
-            const nextPage = tmdbPage + 1;
-            setTmdbPage(nextPage);
-            loadTmdbPopular(nextPage).then((popular) => {
-              setMovies((prev) => [...prev.slice(next), ...popular]);
-              setActiveIndex(0);
+      // Avance dans la liste. Les rechargements sont lancés ici et non dans
+      // un updater de setState (React peut l'exécuter deux fois).
+      const next = activeIndex + 1;
+      if (next >= movies.length - 5 && !loadingMoreRef.current) {
+        loadingMoreRef.current = true;
+        if (isTmdbFallback) {
+          const nextPage = tmdbPage + 1;
+          setTmdbPage(nextPage);
+          loadTmdbPopular(nextPage)
+            .then(appendMovies)
+            .catch((err) =>
+              toast.error(
+                actionError(err, "Impossible de charger plus de films."),
+              ),
+            )
+            .finally(() => {
+              loadingMoreRef.current = false;
             });
-          } else {
-            loadMovies();
-          }
+        } else {
+          loadMoreMovies()
+            .catch((err) =>
+              toast.error(
+                actionError(err, "Impossible de charger plus de films."),
+              ),
+            )
+            .finally(() => {
+              loadingMoreRef.current = false;
+            });
         }
-        return next % movies.length;
-      });
+      }
+      // Pas de retour au début de la liste : on resterait sur un film déjà swipé.
+      setActiveIndex(Math.min(next, Math.max(movies.length - 1, 0)));
 
       const newCount = swipeCount + 1;
       setSwipeCount(newCount);
@@ -170,8 +218,13 @@ export default function SwipePage() {
           durationMs,
           context: 0,
         });
-      } catch {
-        /* silencieux */
+      } catch (err) {
+        toast.error(
+          actionError(
+            err,
+            `« ${movie.title} » : ton avis n'a pas été enregistré.`,
+          ),
+        );
       }
 
       // Mise à jour profil auto
@@ -185,7 +238,16 @@ export default function SwipePage() {
         }
       }
     },
-    [movies, swipeCount, loadMovies],
+    [
+      movies,
+      activeIndex,
+      swipeCount,
+      loadMoreMovies,
+      appendMovies,
+      isTmdbFallback,
+      tmdbPage,
+      loadTmdbPopular,
+    ],
   );
 
   // ── Raccourcis clavier ────────────────────────────────────────
@@ -211,19 +273,15 @@ export default function SwipePage() {
       <div className="border-border flex flex-shrink-0 items-center justify-between border-b px-4 py-3 md:px-12">
         <div className="flex gap-2">
           {AVAILABILITY_OPTIONS.map((opt) => (
-            <Button
+            <FilterChip
               key={opt.value}
-              variant="secondary"
+              selected={availability === opt.value}
               size="sm"
               onClick={() => setAvailability(opt.value)}
-              className={cn(
-                "rounded-pill px-3 py-1 text-xs whitespace-nowrap",
-                availability === opt.value &&
-                  "border-accent bg-accent/15 text-accent shadow-glow-sm",
-              )}
             >
-              <opt.icon className="size-4" aria-hidden="true" /> {opt.label}
-            </Button>
+              <opt.icon className="size-4" aria-hidden="true" />{" "}
+              {opt.label}{" "}
+            </FilterChip>
           ))}
         </div>
 
@@ -231,15 +289,14 @@ export default function SwipePage() {
           {/* Badge fallback TMDB */}
           {isTmdbFallback && (
             <span className="text-text-secondary/60 border-border rounded-pill hidden items-center gap-1.5 border px-2.5 py-1 text-xs sm:flex">
-              <Globe className="size-4" aria-hidden="true" /> TMDB ·
-              Populaires
+              <Globe className="size-4" aria-hidden="true" /> TMDB · Populaires
             </span>
           )}
           {/* Badge profil mis à jour */}
           {profileUpdated && (
             <span className="text-success flex animate-pulse items-center gap-1.5 text-xs">
-              <CircleCheck className="size-4" aria-hidden="true" />{" "}
-              Profil mis à jour
+              <CircleCheck className="size-4" aria-hidden="true" /> Profil mis à
+              jour
             </span>
           )}
           {/* Compteur swipes */}
@@ -251,21 +308,19 @@ export default function SwipePage() {
 
       {/* ── Filtre plateforme ── */}
       {providers.length > 0 && (
-        <div className="border-border scrollbar-none flex flex-shrink-0 gap-1.5 overflow-x-auto border-b px-4 py-2 md:px-12">
-          {[{ id: null as number | null, name: "Toutes plateformes" }, ...providers].map((p) => (
-            <Button
+        <div className="border-border flex flex-shrink-0 scrollbar-none gap-1.5 overflow-x-auto border-b px-4 py-2 md:px-12">
+          {[
+            { id: null as number | null, name: "Toutes plateformes" },
+            ...providers,
+          ].map((p) => (
+            <FilterChip
               key={p.id ?? "all"}
-              variant="secondary"
+              selected={providerId === p.id}
               size="sm"
               onClick={() => setProviderId(p.id)}
-              aria-pressed={providerId === p.id}
-              className={cn(
-                "rounded-pill px-3 py-1 text-xs whitespace-nowrap",
-                providerId === p.id && "border-accent bg-accent/15 text-accent",
-              )}
             >
-              {p.name}
-            </Button>
+              {p.name}{" "}
+            </FilterChip>
           ))}
         </div>
       )}
@@ -293,7 +348,11 @@ export default function SwipePage() {
           {loading ? (
             <SwipeCardSkeleton />
           ) : error ? (
-            <ErrorState message={error} onRetry={loadMovies} className="h-full" />
+            <ErrorState
+              message={error}
+              onRetry={loadMovies}
+              className="h-full"
+            />
           ) : movies.length === 0 ? (
             <EmptyState
               icon={Layers}
@@ -309,12 +368,20 @@ export default function SwipePage() {
               action={
                 <>
                   {providerId && (
-                    <Button variant="outline" size="sm" onClick={() => setProviderId(null)}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setProviderId(null)}
+                    >
                       Toutes plateformes
                     </Button>
                   )}
                   {availability !== 0 && (
-                    <Button variant="outline" size="sm" onClick={() => setAvailability(0)}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setAvailability(0)}
+                    >
                       Voir tout (Mix)
                     </Button>
                   )}
@@ -336,10 +403,8 @@ export default function SwipePage() {
 
         {/* ── Infos film central ── */}
 
-
-
         {/* ── Boutons Like / Dislike ── */}
-        <div className="flex justify-center flex-shrink-0 gap-fluid-swipe-actions px-4 pt-3 pb-6">
+        <div className="gap-fluid-swipe-actions flex flex-shrink-0 justify-center px-4 pt-3 pb-6">
           <SwipeActionButtons
             swipeState={
               lastAction === "like"
@@ -351,13 +416,14 @@ export default function SwipePage() {
             onSwipe={(direction) =>
               currentMovie && handleSwipe(currentMovie, direction)
             }
-            className=" scale-150"
+            className="scale-150"
             disabled={!currentMovie || loading}
           />
         </div>
-          <p className="text-text-secondary hidden text-xs text-center pb-2 md:block">
-            Utilise ← / → ou J / L pour décider — clique une carte latérale pour naviguer
-          </p>
+        <p className="text-text-secondary hidden pb-2 text-center text-xs md:block">
+          Utilise ← / → ou J / L pour décider — clique une carte latérale pour
+          naviguer
+        </p>
       </div>
     </div>
   );

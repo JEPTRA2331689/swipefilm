@@ -10,7 +10,7 @@ import React, {
 } from "react";
 import { useRouter } from "next/navigation";
 import { Permission, hasPermission as checkPerm } from "@/lib/permissions";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 
 interface AuthUser {
   id: string;
@@ -26,6 +26,8 @@ interface AuthContextType {
   isAdmin: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** Revalidation silencieuse : ne déconnecte que sur un 401. */
+  revalidate: () => Promise<void>;
 }
 
 const defaultCtx: AuthContextType = {
@@ -35,6 +37,7 @@ const defaultCtx: AuthContextType = {
   isAdmin: false,
   login: async (_username: string, _password: string) => {},
   logout: async () => {},
+  revalidate: async () => {},
 };
 
 const AuthContext = createContext<AuthContextType>(defaultCtx);
@@ -74,6 +77,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .finally(() => setLoading(false));
   }, []);
 
+  // ✅ Pas de `loading` ici : la page reste affichée pendant la revalidation.
+  // Une erreur réseau/5xx ne doit pas déconnecter — seul un 401 le fait.
+  const revalidate = useCallback(async () => {
+    try {
+      const raw = await api.get<MeResponse>("/api/auth/me");
+      setUser(toAuthUser(raw));
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) setUser(null);
+    }
+  }, []);
+
   const login = useCallback(async (username: string, password: string) => {
     try {
       const res = await api.post<MeResponse>(
@@ -107,8 +121,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isAdmin = hasPermission(Permission.Admin);
 
   const value = useMemo(
-    () => ({ user, loading, hasPermission, isAdmin, login, logout }),
-    [user, loading, hasPermission, isAdmin, login, logout],
+    () => ({
+      user,
+      loading,
+      hasPermission,
+      isAdmin,
+      login,
+      logout,
+      revalidate,
+    }),
+    [user, loading, hasPermission, isAdmin, login, logout, revalidate],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

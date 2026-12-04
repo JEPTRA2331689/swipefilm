@@ -13,13 +13,18 @@ interface SectionRowProps {
   providerId?: number | null;
 }
 
-export function SectionRow({ section, availability = 0, providerId = null }: SectionRowProps) {
+export function SectionRow({
+  section,
+  availability = 0,
+  providerId = null,
+}: SectionRowProps) {
   const { containerRef, canScrollLeft, canScrollRight, scrollByPage } =
     useHorizontalScroll<HTMLDivElement>();
 
   if (!section.movies.length) return null;
 
-  const seeMoreHref = `/browse?section=${encodeURIComponent(section.id)}&title=${encodeURIComponent(section.title)}&availability=${availability}` +
+  const seeMoreHref =
+    `/browse?section=${encodeURIComponent(section.id)}&title=${encodeURIComponent(section.title)}&availability=${availability}` +
     (providerId ? `&provider=${providerId}` : "");
 
   return (
@@ -27,8 +32,8 @@ export function SectionRow({ section, availability = 0, providerId = null }: Sec
       <div className="mb-3 flex items-baseline justify-between gap-2 px-3 sm:gap-3 sm:px-6 md:px-12">
         <div className="flex items-center gap-3">
           {/* Accent bar */}
-          <div className="bg-accent h-5 w-0.5 rounded-full opacity-70" />
-          <h2 className="font-display text-text-primary text-base sm:text-[17px] lg:text-[19px]">
+          <div className="bg-accent h-5 w-0.5 opacity-70" />
+          <h2 className="font-display text-text-primary sm:text-section lg:text-section-lg text-base">
             {section.title}
           </h2>
         </div>
@@ -72,8 +77,8 @@ export function SectionRowSkeleton() {
   return (
     <section className="border-border border-t pt-5 pb-2 sm:pt-7">
       <div className="mb-3 flex items-center gap-3 px-3 sm:px-6 md:px-12">
-        <div className="bg-surface-alt h-5 w-0.5 animate-pulse rounded-full" />
-        <div className="bg-surface-alt h-4 w-36 animate-pulse rounded sm:h-5 sm:w-44" />
+        <div className="bg-surface-alt h-5 w-0.5 animate-pulse" />
+        <div className="bg-surface-alt h-4 w-36 animate-pulse sm:h-5 sm:w-44" />
       </div>
       <div className="flex gap-2.5 px-3 pb-3 sm:gap-3 sm:px-6 md:gap-3.5 md:px-12">
         {Array.from({ length: 7 }).map((_, i) => (

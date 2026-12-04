@@ -64,14 +64,14 @@ export function TopNav() {
         <div className="flex items-center gap-2">
           <Link
             href="/settings"
-            className="bg-surface-alt border-border text-text-secondary hover:text-text-primary flex h-9 w-9 items-center justify-center rounded-full border text-sm font-medium transition-colors"
+            className="bg-surface-alt border-border text-text-secondary hover:text-text-primary flex h-9 w-9 items-center justify-center border text-sm font-medium transition-colors"
             title="Paramètres"
           >
             <Settings className="size-4" aria-hidden="true" />
           </Link>
           <Link
             href="/profile"
-            className="bg-surface-alt border-border text-text-secondary hover:text-text-primary flex h-9 w-9 items-center justify-center rounded-full border text-sm font-medium transition-colors"
+            className="bg-surface-alt border-border text-text-secondary hover:text-text-primary flex h-9 w-9 items-center justify-center border text-sm font-medium transition-colors"
           >
             <User className="size-4" aria-hidden="true" />
           </Link>

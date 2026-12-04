@@ -1,5 +1,7 @@
 "use client";
 
+import { ErrorState } from "@/components/ui/States";
+import { friendlyError } from "@/lib/api";
 import { useState, useEffect, useCallback } from "react";
 import { Settings2, Play } from "lucide-react";
 import { getJobs, runJob, type JobDefinition } from "@/features/jobs/api";
@@ -13,15 +15,17 @@ import {
 export function JobsSection() {
   const [jobs, setJobs] = useState<JobDefinition[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [running, setRunning] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       setJobs(await getJobs());
-    } catch {
-      /* silencieux */
+    } catch (err) {
+      setLoadError(friendlyError(err, "Chargement impossible."));
     } finally {
       setLoading(false);
     }
@@ -55,6 +59,15 @@ export function JobsSection() {
     });
   }
 
+  if (loadError)
+    return (
+      <SectionCard>
+        <CardBody>
+          <ErrorState message={loadError} onRetry={load} />
+        </CardBody>
+      </SectionCard>
+    );
+
   if (loading)
     return (
       <SectionCard>
@@ -77,15 +90,15 @@ export function JobsSection() {
         <ul className="divide-border divide-y">
           {jobs.map((job) => (
             <li key={job.id} className="flex items-center gap-4 px-6 py-4">
-              <div className="bg-accent/10 border-accent/20 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border">
-                <Settings2 className="size-4 text-accent" />
+              <div className="bg-accent/10 border-accent/20 flex h-9 w-9 flex-shrink-0 items-center justify-center border">
+                <Settings2 className="text-accent size-4" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-text-primary truncate text-sm font-semibold">
                   {job.label}
                 </p>
                 <p className="text-text-secondary text-xs">{job.description}</p>
-                <p className="text-text-secondary/70 mt-1 text-[11px]">
+                <p className="text-text-secondary/70 text-caption mt-1">
                   Dernière exécution : {formatDate(job.lastExecution)} ·
                   Prochaine : {formatDate(job.nextExecution)}
                 </p>
@@ -97,11 +110,7 @@ export function JobsSection() {
                 onClick={() => handleRun(job.id)}
                 disabled={running === job.id}
               >
-                {running === job.id ? (
-                  <Spinner />
-                ) : (
-                  <Play className="size-4" />
-                )}
+                {running === job.id ? <Spinner /> : <Play className="size-4" />}
                 Lancer
               </BtnSecondary>
             </li>

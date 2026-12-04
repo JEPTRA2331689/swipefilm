@@ -16,6 +16,9 @@ import {
   BtnPrimary,
   Spinner,
 } from "@/shared/ui/FormPrimitives";
+import { PermToggle } from "@/features/users/components/PermToggle";
+import { actionError } from "@/lib/api";
+import { toast } from "@/shared/ui/Toaster";
 
 export function MyProfileSection() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -51,6 +54,20 @@ export function MyProfileSection() {
     }
   }
 
+  async function handleToggleAdult() {
+    if (!profile) return;
+    const next = !(profile.blockAdultContent ?? true);
+    setProfile({ ...profile, blockAdultContent: next });
+    try {
+      await updateMyProfile({ blockAdultContent: next });
+    } catch (err) {
+      setProfile((p) => (p ? { ...p, blockAdultContent: !next } : p));
+      toast.error(
+        actionError(err, "Impossible de modifier le blocage du contenu pour adultes"),
+      );
+    }
+  }
+
   if (loading)
     return (
       <SectionCard>
@@ -65,7 +82,7 @@ export function MyProfileSection() {
       <CardBody>
         {/* Avatar + identité */}
         <div className="border-border mb-6 flex items-center gap-4 border-b pb-6">
-          <div className="bg-accent/10 border-accent/30 flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full border-2">
+          <div className="bg-accent/10 border-accent/30 flex h-16 w-16 flex-shrink-0 items-center justify-center border-2">
             <span className="text-accent text-2xl font-bold">
               {(profile?.displayName ?? "?")[0].toUpperCase()}
             </span>
@@ -95,11 +112,19 @@ export function MyProfileSection() {
             />
           </div>
         </div>
-        {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+        <div className="mt-5">
+          <PermToggle
+            label="Bloquer le contenu pour adultes"
+            description="Masque les films marqués adultes et refuse leur demande."
+            checked={profile?.blockAdultContent ?? true}
+            onChange={handleToggleAdult}
+          />
+        </div>
+        {error && <p className="text-error mt-3 text-sm">{error}</p>}
       </CardBody>
       <CardFooter>
         {saved && (
-          <span className="mr-auto flex items-center gap-1.5 text-sm text-green-400">
+          <span className="text-success mr-auto flex items-center gap-1.5 text-sm">
             <CircleCheck className="size-4" /> Enregistré
           </span>
         )}

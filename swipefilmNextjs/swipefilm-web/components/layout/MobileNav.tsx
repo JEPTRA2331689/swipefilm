@@ -22,11 +22,17 @@ export function MobileNav() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
-                  active ? "text-accent" : "text-text-secondary hover:text-text-primary",
+                  "text-caption flex h-full flex-col items-center justify-center gap-1 font-medium transition-colors",
+                  active
+                    ? "text-accent"
+                    : "text-text-secondary hover:text-text-primary",
                 )}
               >
-                <Icon className="size-5" aria-hidden="true" strokeWidth={active ? 2.5 : 2} />
+                <Icon
+                  className="size-5"
+                  aria-hidden="true"
+                  strokeWidth={active ? 2.5 : 2}
+                />
                 {label}
               </Link>
             </li>

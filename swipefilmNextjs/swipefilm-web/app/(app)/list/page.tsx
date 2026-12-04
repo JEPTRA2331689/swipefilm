@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Film, Filter, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { Film, Filter, ChevronLeft, ChevronRight } from "lucide-react";
 import { TopNav } from "@/components/layout/TopNav";
 import { useWatchlist, type WatchlistMovie } from "@/hooks/useWatchlist";
 import { MovieRequestCard } from "@/features/catalog/components/MovieRequestCard";
@@ -20,7 +20,12 @@ import { friendlyError } from "@/lib/api";
 import { Permission } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { Button, ButtonLink, IconButton } from "@/components/ui/Button";
-import { EmptyState, ErrorState, ListRowsSkeleton, PartialHint } from "@/components/ui/States";
+import {
+  EmptyState,
+  ErrorState,
+  ListRowsSkeleton,
+  PartialHint,
+} from "@/components/ui/States";
 
 type SortKey = "date" | "rating" | "title";
 type FilterKey = "all" | "available" | "unavailable";
@@ -87,7 +92,8 @@ export default function ListPage() {
   const { hasPermission } = useAuth();
   const seerr = useSeerrStatus();
   // Sans Seerr configuré, pas de bouton « Demander » (il serait refusé).
-  const canRequest = hasPermission(Permission.CanRequest) && !!seerr?.isConfigured;
+  const canRequest =
+    hasPermission(Permission.CanRequest) && !!seerr?.isConfigured;
 
   const [filter, setFilter] = useState<FilterKey>("all");
   const [sort, setSort] = useState<SortKey>("date");
@@ -154,7 +160,9 @@ export default function ListPage() {
       );
       setRequestMap((prev) => ({ ...prev, [movie.tmdbId]: created }));
     } catch (err) {
-      showError(friendlyError(err, "La demande a échoué. Réessaie dans un instant."));
+      showError(
+        friendlyError(err, "La demande a échoué. Réessaie dans un instant."),
+      );
     } finally {
       setSubmitting((s) => {
         const n = new Set(s);
@@ -181,7 +189,12 @@ export default function ListPage() {
         };
       });
     } catch (err) {
-      showError(friendlyError(err, "Impossible d'annuler la demande. Réessaie dans un instant."));
+      showError(
+        friendlyError(
+          err,
+          "Impossible d'annuler la demande. Réessaie dans un instant.",
+        ),
+      );
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -211,7 +224,7 @@ export default function ListPage() {
         {actionError && (
           <div
             role="alert"
-            className="border-error/30 bg-error/10 text-error mb-4 rounded px-4 py-2 text-sm"
+            className="border-error/30 bg-error/10 text-error mb-4 px-4 py-2 text-sm"
           >
             {actionError}
           </div>
@@ -232,7 +245,7 @@ export default function ListPage() {
                 variant={filter === f.value ? "primary" : "secondary"}
                 size="sm"
                 className={cn(
-                  "gap-1.5 rounded-lg whitespace-nowrap",
+                  "gap-1.5 whitespace-nowrap",
                   filter === f.value &&
                     "bg-accent text-white shadow-sm hover:brightness-110",
                 )}
@@ -241,7 +254,7 @@ export default function ListPage() {
                 {f.label}
                 <span
                   className={cn(
-                    "rounded-full px-1.5 py-0.5 text-[11px] font-semibold",
+                    "text-caption px-1.5 py-0.5 font-semibold",
                     filter === f.value ? "bg-white/20" : "bg-surface-alt",
                   )}
                 >
@@ -264,7 +277,7 @@ export default function ListPage() {
                 key={o.value}
                 variant={sort === o.value ? "accent-soft" : "secondary"}
                 size="sm"
-                className="min-h-9 rounded-lg px-3 py-1.5 text-xs whitespace-nowrap"
+                className="min-h-9 px-3 py-1.5 text-xs whitespace-nowrap"
                 onClick={() => setSort(o.value)}
               >
                 {o.label}
@@ -301,7 +314,11 @@ export default function ListPage() {
                 : "Tous tes likes sont déjà disponibles sur ton serveur."
             }
             action={
-              <Button variant="outline" size="sm" onClick={() => changeFilter("all")}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => changeFilter("all")}
+              >
                 Voir tous mes likes
               </Button>
             }
@@ -320,7 +337,11 @@ export default function ListPage() {
               let request: MovieRequest;
               let canShowRequest: boolean;
 
-              if (realRequest && realRequest.status >= 0 && !isClosedRequest(realRequest.status)) {
+              if (
+                realRequest &&
+                realRequest.status >= 0 &&
+                !isClosedRequest(realRequest.status)
+              ) {
                 // Demande active (ni refusée, ni en échec, ni annulée) — vraies données
                 request = realRequest;
                 canShowRequest = false;
@@ -345,15 +366,8 @@ export default function ListPage() {
                     onCancel={
                       realRequest?.status === 0 ? handleCancel : undefined
                     }
+                    onRemove={() => handleRemove(movie.id)}
                   />
-                  {/* Bouton retirer (discret, apparaît au hover) */}
-                  <button
-                    onClick={() => handleRemove(movie.id)}
-                    aria-label="Retirer de la liste"
-                    className="bg-surface-alt border-border text-text-secondary absolute top-2 right-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border opacity-100 transition-all hover:border-red-500/30 hover:text-red-400 md:opacity-0 md:group-hover:opacity-100"
-                  >
-                    <X className="size-3.5" />
-                  </button>
                 </div>
               );
             })}
@@ -361,25 +375,30 @@ export default function ListPage() {
         )}
 
         {/* État partiel : une liste très courte, on montre comment l'enrichir. */}
-        {!loading && !error && movies.length > 0 && movies.length < 3 && filter === "all" && (
-          <PartialHint
-            className="mx-0 md:mx-0"
-            action={
-              <ButtonLink href="/swipe" variant="accent-soft" size="sm">
-                Swiper
-              </ButtonLink>
-            }
-          >
-            Like d&apos;autres films dans Swipe pour remplir ta liste et affiner tes recommandations.
-          </PartialHint>
-        )}
+        {!loading &&
+          !error &&
+          movies.length > 0 &&
+          movies.length < 3 &&
+          filter === "all" && (
+            <PartialHint
+              className="mx-0 md:mx-0"
+              action={
+                <ButtonLink href="/swipe" variant="accent-soft" size="sm">
+                  Swiper
+                </ButtonLink>
+              }
+            >
+              Like d&apos;autres films dans Swipe pour remplir ta liste et
+              affiner tes recommandations.
+            </PartialHint>
+          )}
 
         {/* ── Pagination ── */}
         {totalPages > 1 && (
           <div className="mt-8 flex items-center justify-center gap-3">
             <IconButton
               variant="neutral"
-              className="hover:border-accent/40 h-9 w-9 rounded-lg"
+              className="hover:border-accent/40 h-9 w-9"
               onClick={() => goTo(safePage - 1)}
               disabled={safePage === 1}
             >
@@ -405,7 +424,7 @@ export default function ListPage() {
                   key={p}
                   variant="neutral"
                   className={cn(
-                    "hover:border-accent/40 h-9 w-9 rounded-lg text-sm font-medium",
+                    "hover:border-accent/40 h-9 w-9 text-sm font-medium",
                     isActive &&
                       "bg-accent border-accent hover:bg-accent text-white",
                   )}
@@ -418,7 +437,7 @@ export default function ListPage() {
 
             <IconButton
               variant="neutral"
-              className="hover:border-accent/40 h-9 w-9 rounded-lg"
+              className="hover:border-accent/40 h-9 w-9"
               onClick={() => goTo(safePage + 1)}
               disabled={safePage === totalPages}
             >

@@ -23,7 +23,9 @@ export function SeerrOnboardingStep({
 }) {
   const [url, setUrl] = useState("");
   const [apiKey, setApiKey] = useState("");
-  const [testState, setTestState] = useState<"idle" | "testing" | "ok" | "error">("idle");
+  const [testState, setTestState] = useState<
+    "idle" | "testing" | "ok" | "error"
+  >("idle");
   const [testMessage, setTestMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,14 +61,16 @@ export function SeerrOnboardingStep({
   return (
     <div className="mx-auto w-full max-w-md">
       <div className="mb-1 flex items-center gap-3">
-        <div className="bg-accent/10 border-accent/20 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border">
+        <div className="bg-accent/10 border-accent/20 flex h-9 w-9 flex-shrink-0 items-center justify-center border">
           <Inbox className="text-accent size-5" aria-hidden />
         </div>
-        <h2 className="font-display text-text-primary text-xl font-bold">Connecter Seerr</h2>
+        <h2 className="font-display text-text-primary text-xl font-bold">
+          Connecter Seerr
+        </h2>
       </div>
       <p className="text-text-secondary mb-6 ml-12 text-sm">
-        Facultatif — pour demander des films et séries. Seerr gère l&apos;approbation,
-        les quotas et l&apos;envoi à Radarr/Sonarr.
+        Facultatif — pour demander des films et séries. Seerr gère
+        l&apos;approbation, les quotas et l&apos;envoi à Radarr/Sonarr.
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -119,7 +123,7 @@ export function SeerrOnboardingStep({
         >
           {testState === "testing" ? (
             <>
-              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              <span className="h-3.5 w-3.5 animate-spin border-2 border-current border-t-transparent" />
               Test en cours…
             </>
           ) : testState === "ok" ? (
@@ -145,7 +149,7 @@ export function SeerrOnboardingStep({
           className="rounded-button bg-accent hover:bg-accent/90 flex w-full items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white transition-all disabled:cursor-not-allowed disabled:opacity-40"
         >
           {submitting ? (
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            <span className="h-3.5 w-3.5 animate-spin border-2 border-white border-t-transparent" />
           ) : (
             "Enregistrer"
           )}

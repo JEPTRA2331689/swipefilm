@@ -1,8 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CircleCheck, CircleAlert, ExternalLink, Inbox, Plug } from "lucide-react";
+import {
+  CircleCheck,
+  CircleAlert,
+  ExternalLink,
+  Inbox,
+  Plug,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Pill } from "@/components/ui/Badges";
 import { friendlyError } from "@/lib/api";
 import {
   SectionCard,
@@ -81,7 +88,9 @@ export function SeerrSettingsSection() {
       await saveSeerr(url, apiKey);
       invalidateSeerrStatus();
       setSaveState("ok");
-      setMessage("Seerr enregistré. Les comptes et les demandes existantes sont rattachés en arrière-plan.");
+      setMessage(
+        "Seerr enregistré. Les comptes et les demandes existantes sont rattachés en arrière-plan.",
+      );
       await load();
     } catch (e) {
       setSaveState("error");
@@ -90,7 +99,12 @@ export function SeerrSettingsSection() {
   }
 
   async function handleRemove() {
-    if (!confirm("Déconnecter Seerr ? Les utilisateurs ne pourront plus faire de demandes.")) return;
+    if (
+      !confirm(
+        "Déconnecter Seerr ? Les utilisateurs ne pourront plus faire de demandes.",
+      )
+    )
+      return;
     await removeSeerr();
     invalidateSeerrStatus();
     setSaveState("idle");
@@ -112,28 +126,24 @@ export function SeerrSettingsSection() {
       <div className="border-border flex items-center gap-4 border-b px-6 py-5">
         <div
           className={cn(
-            "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg",
+            "flex h-10 w-10 flex-shrink-0 items-center justify-center",
             isConfigured ? "bg-accent/10" : "bg-surface-alt",
           )}
         >
           <Inbox
-            className={cn("size-5", isConfigured ? "text-accent" : "text-text-secondary")}
+            className={cn(
+              "size-5",
+              isConfigured ? "text-accent" : "text-text-secondary",
+            )}
             aria-hidden="true"
           />
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <span className="text-text-primary font-semibold">Seerr</span>
-            <span
-              className={cn(
-                "rounded-full px-2 py-0.5 text-[10px] font-medium tracking-wider uppercase",
-                isConfigured
-                  ? "bg-green-500/15 text-green-400"
-                  : "bg-surface-alt text-text-secondary/60",
-              )}
-            >
+            <Pill variant={isConfigured ? "success" : "neutral"}>
               {isConfigured ? "Connecté" : "Non configuré"}
-            </span>
+            </Pill>
           </div>
           <p className="text-text-secondary mt-0.5 text-xs">
             Approbation, quotas, qualité et Radarr/Sonarr se règlent dans Seerr.
@@ -183,22 +193,29 @@ export function SeerrSettingsSection() {
         </div>
 
         <p className="text-text-secondary text-xs">
-          Chaque demande est envoyée au nom de l&apos;utilisateur : ses droits et quotas
-          Seerr s&apos;appliquent. Les comptes sont retrouvés par leur identifiant
-          Jellyfin/Plex et importés dans Seerr s&apos;ils n&apos;y sont pas encore.
+          Chaque demande est envoyée au nom de l&apos;utilisateur : ses droits
+          et quotas Seerr s&apos;appliquent. Les comptes sont retrouvés par leur
+          identifiant Jellyfin/Plex et importés dans Seerr s&apos;ils n&apos;y
+          sont pas encore.
         </p>
 
         {message && (
           <p
             className={cn(
               "flex items-start gap-1.5 text-sm",
-              saveState === "error" ? "text-red-400" : "text-green-400",
+              saveState === "error" ? "text-error" : "text-success",
             )}
           >
             {saveState === "error" ? (
-              <CircleAlert className="mt-0.5 size-4 flex-shrink-0" aria-hidden="true" />
+              <CircleAlert
+                className="mt-0.5 size-4 flex-shrink-0"
+                aria-hidden="true"
+              />
             ) : (
-              <CircleCheck className="mt-0.5 size-4 flex-shrink-0" aria-hidden="true" />
+              <CircleCheck
+                className="mt-0.5 size-4 flex-shrink-0"
+                aria-hidden="true"
+              />
             )}
             {message}
           </p>
@@ -208,10 +225,17 @@ export function SeerrSettingsSection() {
       <CardFooter>
         <div className="flex w-full flex-wrap items-center gap-2">
           <BtnSecondary onClick={handleTest} disabled={!canSubmit || testing}>
-            {testing ? <Spinner /> : <Plug className="size-4" aria-hidden="true" />}
+            {testing ? (
+              <Spinner />
+            ) : (
+              <Plug className="size-4" aria-hidden="true" />
+            )}
             Tester
           </BtnSecondary>
-          <BtnPrimary onClick={handleSave} disabled={!canSubmit || saveState === "saving"}>
+          <BtnPrimary
+            onClick={handleSave}
+            disabled={!canSubmit || saveState === "saving"}
+          >
             {saveState === "saving" ? (
               <>
                 <Spinner />

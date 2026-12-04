@@ -10,6 +10,7 @@ export interface UserProfile {
   avatarUrl?: string | null;
   createdAt?: string;
   isAdmin?: boolean;
+  blockAdultContent?: boolean;
 }
 
 // ✅ Correspond à GET /api/users/me/preferences (UserSettingsController.GetPreferences)
@@ -34,7 +35,9 @@ export async function getMyProfile(): Promise<UserProfile> {
 }
 
 export async function updateMyProfile(
-  data: Partial<Pick<UserProfile, "email" | "displayName">>,
+  data: Partial<
+    Pick<UserProfile, "email" | "displayName" | "blockAdultContent">
+  >,
 ): Promise<UserProfile> {
   return api.put<UserProfile>("/api/users/me", data);
 }

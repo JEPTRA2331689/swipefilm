@@ -7,6 +7,7 @@ export interface UserListItem {
   displayName: string;
   permissions: number;
   createdAt?: string;
+  blockAdultContent?: boolean;
 }
 
 export async function getUsers(): Promise<UserListItem[]> {
@@ -19,7 +20,9 @@ export async function getUser(userId: string): Promise<UserListItem> {
 
 export async function updateUser(
   userId: string,
-  data: Partial<Pick<UserProfile, "email" | "displayName">>,
+  data: Partial<
+    Pick<UserProfile, "email" | "displayName" | "blockAdultContent">
+  >,
 ): Promise<UserListItem> {
   return api.put<UserListItem>(`/api/users/${userId}`, data);
 }

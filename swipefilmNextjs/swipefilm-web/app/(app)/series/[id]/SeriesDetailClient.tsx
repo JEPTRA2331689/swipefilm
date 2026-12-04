@@ -1,10 +1,18 @@
 "use client";
 
+import { actionError } from "@/lib/api";
+import { toast } from "@/shared/ui/Toaster";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { ArrowLeft, CircleCheck, PlusCircle, PlayCircle, Star } from "lucide-react";
+import {
+  ArrowLeft,
+  CircleCheck,
+  PlusCircle,
+  PlayCircle,
+  Star,
+} from "lucide-react";
 import { TopNav } from "@/components/layout/TopNav";
 import { DetailSkeleton, ErrorState } from "@/components/ui/States";
 import { useSeriesDetail } from "@/hooks/useSeriesDetail";
@@ -41,7 +49,8 @@ export default function SeriesDetailClient() {
   } = useSeriesSeasons(id);
   const { hasPermission } = useAuth();
   const seerr = useSeerrStatus();
-  const canRequest = hasPermission(Permission.CanRequest) && !!seerr?.isConfigured;
+  const canRequest =
+    hasPermission(Permission.CanRequest) && !!seerr?.isConfigured;
 
   const [swipeState, setSwipeState] = useState<"idle" | "liked" | "disliked">(
     "idle",
@@ -61,8 +70,12 @@ export default function SeriesDetailClient() {
         durationMs: 2000,
         context: 0,
       });
-    } catch {
-      /* silencieux */
+    } catch (err) {
+      setSwipeState("idle");
+      toast.error(actionError(err, "Ton avis n'a pas été enregistré."), {
+        label: "Réessayer",
+        onClick: () => handleSwipe(direction),
+      });
     }
   }
 
@@ -81,7 +94,9 @@ export default function SeriesDetailClient() {
       setShowRequestModal(false);
       reloadSeasons();
     } catch (err) {
-      setRequestError(friendlyError(err, "La demande a échoué. Réessaie dans un instant."));
+      setRequestError(
+        friendlyError(err, "La demande a échoué. Réessaie dans un instant."),
+      );
     } finally {
       setRequesting(false);
     }
@@ -92,7 +107,8 @@ export default function SeriesDetailClient() {
     if (!series?.tmdbId) return;
     getRequestBySeries(series.tmdbId).then((r) => {
       // Série entière demandée par le foyer ; sinon d'autres saisons restent demandables.
-      if (r && !isClosedRequest(r.status) && !r.seasonNumbers?.length) setRequested(true);
+      if (r && !isClosedRequest(r.status) && !r.seasonNumbers?.length)
+        setRequested(true);
     });
   }, [series?.tmdbId]);
 
@@ -297,11 +313,12 @@ export default function SeriesDetailClient() {
                         {series.isAvailable ? "Disponible" : "Non disponible"}
                       </Pill>
                     </DetailRow>
-                    {series.streamingProviders && series.streamingProviders.length > 0 && (
-                      <DetailRow label="Aussi sur">
-                        {series.streamingProviders.join(", ")}
-                      </DetailRow>
-                    )}
+                    {series.streamingProviders &&
+                      series.streamingProviders.length > 0 && (
+                        <DetailRow label="Aussi sur">
+                          {series.streamingProviders.join(", ")}
+                        </DetailRow>
+                      )}
                     {series.genres?.length > 0 && (
                       <DetailRow label="Genres">
                         <div className="flex flex-wrap gap-1.5">
@@ -330,7 +347,7 @@ export default function SeriesDetailClient() {
                     <div className="space-y-3">
                       {series.castTop10.slice(0, 5).map((name) => (
                         <div key={name} className="flex items-center gap-2.5">
-                          <div className="size-fluid-avatar bg-surface border-border/60 relative aspect-square flex-shrink-0 overflow-hidden rounded-full border shadow-sm">
+                          <div className="size-fluid-avatar bg-surface border-border/60 relative aspect-square flex-shrink-0 overflow-hidden border shadow-sm">
                             <div className="text-text-secondary flex h-full items-center justify-center text-xs font-medium">
                               {name[0]}
                             </div>
@@ -352,7 +369,7 @@ export default function SeriesDetailClient() {
         {/* ── Synopsis ── */}
         {series.overview && (
           <div className="mt-8">
-            <p className="font-display text-fluid-heading text-text-primary mb-3 ">
+            <p className="font-display text-fluid-heading text-text-primary mb-3">
               Synopsis
             </p>
             <p className="text-fluid-body text-text-secondary max-w-6xl leading-relaxed">
@@ -364,13 +381,13 @@ export default function SeriesDetailClient() {
         {/* ── Saisons ── */}
         {(seasonsLoading || seasons.length > 0) && (
           <div className="mt-8">
-            <p className="font-display text-fluid-heading text-text-primary mb-4 ">
+            <p className="font-display text-fluid-heading text-text-primary mb-4">
               Saisons
             </p>
 
             {seasonsLoading ? (
               <div className="text-text-secondary flex items-center gap-2 text-sm">
-                <div className="border-accent h-4 w-4 animate-spin rounded-full border-2 border-t-transparent" />
+                <div className="border-accent h-4 w-4 animate-spin border-2 border-t-transparent" />
                 Chargement des saisons…
               </div>
             ) : (
@@ -391,7 +408,11 @@ export default function SeriesDetailClient() {
         )}
 
         {/* ── Séries similaires ── */}
-        <SimilarMedia id={series.id} title={series.title} contentType="series" />
+        <SimilarMedia
+          id={series.id}
+          title={series.title}
+          contentType="series"
+        />
 
         <div className="border-border/40 mt-8 border-t pb-20" />
       </div>
@@ -472,7 +493,9 @@ function DetailRow({
       <dt className="text-fluid-label text-text-secondary flex-shrink-0 pt-0.5 tracking-wider uppercase">
         {label}
       </dt>
-      <dd className="text-fluid-value text-text-primary flex-1 m-0">{children}</dd>
+      <dd className="text-fluid-value text-text-primary m-0 flex-1">
+        {children}
+      </dd>
     </div>
   );
 }

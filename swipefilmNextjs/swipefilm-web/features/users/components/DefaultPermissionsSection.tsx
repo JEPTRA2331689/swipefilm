@@ -69,7 +69,7 @@ export function DefaultPermissionsSection() {
       </CardBody>
       <CardFooter>
         {saved && (
-          <span className="mr-auto flex items-center gap-1.5 text-sm text-green-400">
+          <span className="text-success mr-auto flex items-center gap-1.5 text-sm">
             <CircleCheck className="size-4" /> Enregistré
           </span>
         )}

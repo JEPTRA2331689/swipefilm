@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { api } from "@/lib/api";
+import { useAuth } from "@/features/auth/AuthContext";
 import { Permission, hasPermission } from "@/lib/permissions";
 import { MobileNav } from "@/components/layout/MobileNav";
 
@@ -14,7 +14,10 @@ import { MobileNav } from "@/components/layout/MobileNav";
 const ROUTE_PERMISSIONS: Array<{ pattern: RegExp; permission: Permission }> = [
   { pattern: /^\/admin\/users(\/|$)/, permission: Permission.ManageUsers },
   { pattern: /^\/admin\/servers(\/|$)/, permission: Permission.Admin },
-  { pattern: /^\/admin\/permissions(\/|$)/, permission: Permission.ManageUsers },
+  {
+    pattern: /^\/admin\/permissions(\/|$)/,
+    permission: Permission.ManageUsers,
+  },
   { pattern: /^\/admin(\/|$)/, permission: Permission.ViewAdminDashboard },
   { pattern: /^\/settings(\/|$)/, permission: Permission.CanSwipe },
   { pattern: /^\/movie(\/|$)/, permission: Permission.CanSwipe },
@@ -29,49 +32,38 @@ const ROUTE_PERMISSIONS: Array<{ pattern: RegExp; permission: Permission }> = [
   { pattern: /^\/platform(\/|$)/, permission: Permission.CanSwipe },
 ];
 
-// ✅ Le cookie de session est HttpOnly — plus moyen de décoder un token
-// côté client pour savoir si on est connecté/quelles permissions on a.
-// Seul le backend le sait : /api/auth/me sert à la fois de vérif de
-// session et de source des permissions pour le contrôle de route.
-interface MeResponse {
-  permissions: number;
-}
-
-export default function AppLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+// ✅ La session est vérifiée une seule fois par AuthProvider (au montage).
+// Ce layout lit le résultat depuis le contexte : plus de fetch bloquant à
+// chaque navigation, donc plus de démontage des pages.
+export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [checking, setChecking] = useState(true);
+  const { user, loading, revalidate } = useAuth();
+
+  const required = ROUTE_PERMISSIONS.find(({ pattern }) =>
+    pattern.test(pathname),
+  )?.permission;
+  const authorized =
+    !!user &&
+    (required === undefined || hasPermission(user.permissions, required));
+
+  // Revalidation en arrière-plan à chaque navigation (sans spinner) —
+  // AuthProvider ne remet `user` à null que sur un 401.
+  useEffect(() => {
+    if (!loading) void revalidate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   useEffect(() => {
-    setChecking(true);
+    if (loading) return;
+    if (!user) router.replace("/login");
+    else if (!authorized) router.replace("/unauthorized");
+  }, [loading, user, authorized, router]);
 
-    api
-      .get<MeResponse>("/api/auth/me")
-      .then((me) => {
-        for (const { pattern, permission } of ROUTE_PERMISSIONS) {
-          if (pattern.test(pathname)) {
-            if (!hasPermission(me.permissions, permission)) {
-              router.replace("/unauthorized");
-              return;
-            }
-            break;
-          }
-        }
-        setChecking(false);
-      })
-      .catch(() => {
-        router.replace("/login");
-      });
-  }, [pathname, router]);
-
-  if (checking) {
+  if (loading || !authorized) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <div className="border-accent h-8 w-8 animate-spin rounded-full border-2 border-t-transparent" />
+        <div className="border-accent h-8 w-8 animate-spin border-2 border-t-transparent" />
       </div>
     );
   }

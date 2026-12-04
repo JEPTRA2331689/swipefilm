@@ -62,20 +62,26 @@ export function MatchesReveal({ matches }: { matches: SessionMatchResult[] }) {
           const poster = tmdbImage(m.posterPath, "w342");
           return (
             <div key={key} className="flex flex-col gap-2">
-              <div className="bg-surface-alt relative aspect-[2/3] overflow-hidden rounded-lg">
+              <div className="bg-surface-alt relative aspect-[2/3] overflow-hidden">
                 {poster ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={poster} alt={m.title} className="h-full w-full object-cover" />
+                  <img
+                    src={poster}
+                    alt={m.title}
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
                   <div className="text-text-secondary flex h-full items-center justify-center p-2 text-center text-xs">
                     {m.title}
                   </div>
                 )}
-                <div className="absolute top-2 right-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">
+                <div className="absolute top-2 right-2 bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">
                   {Math.round(m.agreePct * 100)}%
                 </div>
               </div>
-              <p className="text-text-primary line-clamp-1 text-sm font-medium">{m.title}</p>
+              <p className="text-text-primary line-clamp-1 text-sm font-medium">
+                {m.title}
+              </p>
               <p className="text-text-secondary text-xs">
                 {m.agreeCount}/{m.memberCount} ont aimé
               </p>
@@ -87,7 +93,7 @@ export function MatchesReveal({ matches }: { matches: SessionMatchResult[] }) {
                   href={(m.jellyfinUrl ?? m.plexUrl)!}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border-swipe-star/40 bg-swipe-star/10 text-swipe-star hover:bg-swipe-star/20 gap-1.5 rounded-md border px-2 py-1.5 text-xs font-medium"
+                  className="border-swipe-star/40 bg-swipe-star/10 text-swipe-star hover:bg-swipe-star/20 gap-1.5 border px-2 py-1.5 text-xs font-medium"
                 >
                   <PlayCircle className="size-3.5" aria-hidden />
                   {m.jellyfinUrl ? "Ouvrir dans Jellyfin" : "Ouvrir dans Plex"}
@@ -97,7 +103,7 @@ export function MatchesReveal({ matches }: { matches: SessionMatchResult[] }) {
                   type="button"
                   onClick={() => handleRequest(m, key)}
                   disabled={requested.has(key) || submitting === key}
-                  className="border-accent/40 bg-accent/10 text-accent hover:bg-accent/20 rounded-md border px-2 py-1.5 text-xs font-medium disabled:opacity-40"
+                  className="border-accent/40 bg-accent/10 text-accent hover:bg-accent/20 border px-2 py-1.5 text-xs font-medium disabled:opacity-40"
                 >
                   {requested.has(key)
                     ? "Demandé ✓"
@@ -110,7 +116,6 @@ export function MatchesReveal({ matches }: { matches: SessionMatchResult[] }) {
           );
         })}
       </div>
-
     </div>
   );
 }

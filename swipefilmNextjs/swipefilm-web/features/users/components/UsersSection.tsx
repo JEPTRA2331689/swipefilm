@@ -1,5 +1,8 @@
 "use client";
 
+import { ErrorState } from "@/components/ui/States";
+import { actionError, friendlyError } from "@/lib/api";
+import { toast } from "@/shared/ui/Toaster";
 import { useState, useEffect, useCallback } from "react";
 import { Trash2 } from "lucide-react";
 import {
@@ -31,6 +34,7 @@ type UserTab = "permissions" | "profil";
 export function UsersSection() {
   const [users, setUsers] = useState<UserListItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<UserTab>("permissions");
   const [editPerms, setEditPerms] = useState(0);
@@ -42,10 +46,11 @@ export function UsersSection() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       setUsers(await getUsers());
-    } catch {
-      /* silencieux */
+    } catch (err) {
+      setLoadError(friendlyError(err, "Chargement impossible."));
     } finally {
       setLoading(false);
     }
@@ -109,6 +114,27 @@ export function UsersSection() {
     }
   }
 
+  async function handleToggleAdult(user: UserListItem) {
+    const next = !(user.blockAdultContent ?? true);
+    setUsers((list) =>
+      list.map((u) =>
+        u.id === user.id ? { ...u, blockAdultContent: next } : u,
+      ),
+    );
+    try {
+      await updateUser(user.id, { blockAdultContent: next });
+    } catch (err) {
+      setUsers((list) =>
+        list.map((u) =>
+          u.id === user.id ? { ...u, blockAdultContent: !next } : u,
+        ),
+      );
+      toast.error(
+        actionError(err, "Impossible de modifier le blocage du contenu pour adultes"),
+      );
+    }
+  }
+
   async function handleDelete(userId: string) {
     if (!confirm("Supprimer cet utilisateur ?")) return;
     setDeleting(userId);
@@ -122,6 +148,15 @@ export function UsersSection() {
     }
   }
 
+  if (loadError)
+    return (
+      <SectionCard>
+        <CardBody>
+          <ErrorState message={loadError} onRetry={load} />
+        </CardBody>
+      </SectionCard>
+    );
+
   if (loading)
     return (
       <SectionCard>
@@ -133,7 +168,7 @@ export function UsersSection() {
 
   return (
     <div className="space-y-3">
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-error text-sm">{error}</p>}
 
       {users.map((user) => {
         const isEditingThis = editing === user.id;
@@ -143,7 +178,7 @@ export function UsersSection() {
           <SectionCard key={user.id}>
             {/* User row */}
             <div className="flex items-center gap-4 px-6 py-4">
-              <div className="bg-surface-alt border-border flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border">
+              <div className="bg-surface-alt border-border flex h-10 w-10 flex-shrink-0 items-center justify-center border">
                 <span className="text-text-secondary text-sm font-bold">
                   {user.displayName[0]?.toUpperCase()}
                 </span>
@@ -154,7 +189,7 @@ export function UsersSection() {
                     {user.displayName}
                   </p>
                   {userIsAdmin && (
-                    <span className="bg-accent/10 text-accent flex-shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium tracking-wider uppercase">
+                    <span className="bg-accent/10 text-accent text-micro flex-shrink-0 px-2 py-0.5 font-medium tracking-wider uppercase">
                       Admin
                     </span>
                   )}
@@ -189,22 +224,20 @@ export function UsersSection() {
               <div className="border-border border-t">
                 {/* Tabs */}
                 <div className="border-border flex border-b px-6">
-                  {(["permissions", "profil"] as UserTab[]).map(
-                    (tab) => (
-                      <button
-                        key={tab}
-                        onClick={() => setActiveTab(tab)}
-                        className={cn(
-                          "-mb-px cursor-pointer border-b-2 px-4 py-3 text-sm font-medium capitalize transition-colors",
-                          activeTab === tab
-                            ? "border-accent text-accent"
-                            : "text-text-secondary hover:text-text-primary border-transparent",
-                        )}
-                      >
-                        {tab}
-                      </button>
-                    ),
-                  )}
+                  {(["permissions", "profil"] as UserTab[]).map((tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => setActiveTab(tab)}
+                      className={cn(
+                        "-mb-px cursor-pointer border-b-2 px-4 py-3 text-sm font-medium capitalize transition-colors",
+                        activeTab === tab
+                          ? "border-accent text-accent"
+                          : "text-text-secondary hover:text-text-primary border-transparent",
+                      )}
+                    >
+                      {tab}
+                    </button>
+                  ))}
                 </div>
 
                 <CardBody className="space-y-4">
@@ -218,7 +251,7 @@ export function UsersSection() {
                             onClick={() => handleApplyPreset(user.id, p.value)}
                             disabled={saving}
                             className={cn(
-                              "cursor-pointer rounded-lg border px-3 py-1.5 text-xs transition-colors disabled:opacity-40",
+                              "cursor-pointer border px-3 py-1.5 text-xs transition-colors disabled:opacity-40",
                               p.color,
                               "bg-transparent hover:opacity-80",
                             )}
@@ -227,7 +260,7 @@ export function UsersSection() {
                           </button>
                         ))}
                       </div>
-                      <div className="border-border overflow-hidden rounded-lg border">
+                      <div className="border-border overflow-hidden border">
                         {PERMISSION_BITS.map(
                           ({ value, label, description }) => (
                             <PermToggle
@@ -275,6 +308,14 @@ export function UsersSection() {
                           />
                         </div>
                       </div>
+                      <div className="border-border border px-4">
+                        <PermToggle
+                          label="Bloquer le contenu pour adultes"
+                          description="Masque les films marqués adultes et refuse leur demande."
+                          checked={user.blockAdultContent ?? true}
+                          onChange={() => handleToggleAdult(user)}
+                        />
+                      </div>
                       <div className="flex justify-end">
                         <BtnPrimary
                           onClick={() => handleSaveProfil(user.id)}
@@ -285,7 +326,6 @@ export function UsersSection() {
                       </div>
                     </>
                   )}
-
                 </CardBody>
               </div>
             )}

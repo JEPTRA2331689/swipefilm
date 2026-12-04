@@ -90,7 +90,7 @@ export function AuthForm({
         ))}
 
         {error && (
-          <p className="bg-error/10 border-error/30 text-error rounded-md border px-3 py-2 text-xs">
+          <p className="bg-error/10 border-error/30 text-error border px-3 py-2 text-xs">
             {error}
           </p>
         )}

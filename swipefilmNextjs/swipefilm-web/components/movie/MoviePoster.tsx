@@ -76,7 +76,7 @@ export function MoviePoster({
 
           {/* Badge de disponibilité — seul élément visible en tout temps */}
           <div className="absolute top-2 left-2 z-10">
-            <AvailabilityDot isAvailable={movie.isAvailable}/>
+            <AvailabilityDot isAvailable={movie.isAvailable} />
           </div>
 
           {/* Dégradé + texte — révélés uniquement au survol */}
@@ -97,11 +97,11 @@ export function MoviePoster({
               </p>
               {size !== "sm" && (
                 <div className="flex flex-row gap-1.5">
-                  <span className="font-body text-fluid-poster-meta text-text-primary-inside-poster rounded-full bg-black/40 px-2 py-1 font-medium backdrop-blur-sm">
+                  <span className="font-body text-fluid-poster-meta text-text-primary-inside-poster bg-black/40 px-2 py-1 font-medium backdrop-blur-sm">
                     {year}
                   </span>
                   {movie.runtimeMinutes && (
-                    <span className="font-body text-fluid-poster-meta text-text-primary-inside-poster rounded-full bg-black/40 px-2 py-1 backdrop-blur-sm">
+                    <span className="font-body text-fluid-poster-meta text-text-primary-inside-poster bg-black/40 px-2 py-1 backdrop-blur-sm">
                       {movie.runtimeMinutes} min
                     </span>
                   )}

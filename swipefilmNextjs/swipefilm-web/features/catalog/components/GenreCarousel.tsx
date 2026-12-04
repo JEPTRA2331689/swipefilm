@@ -37,8 +37,8 @@ export function GenreCarousel({
     <section className="border-border border-t pt-5 pb-2 sm:pt-7">
       <div className="mb-3 flex items-baseline justify-between gap-2 px-3 sm:gap-3 sm:px-6 md:px-12">
         <div className="flex items-center gap-3">
-          <div className="bg-accent h-5 w-0.5 rounded-full opacity-70" />
-          <h2 className="font-display text-text-primary text-base sm:text-[17px] lg:text-[19px]">
+          <div className="bg-accent h-5 w-0.5 opacity-70" />
+          <h2 className="font-display text-text-primary sm:text-section lg:text-section-lg text-base">
             Parcourir par genre
           </h2>
         </div>
@@ -62,7 +62,7 @@ export function GenreCarousel({
             ? Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className="bg-surface-alt aspect-video w-[400px] flex-shrink-0 animate-pulse rounded-lg"
+                  className="bg-surface-alt aspect-video w-[400px] flex-shrink-0 animate-pulse"
                 />
               ))
             : genres.map((g) => {
@@ -71,7 +71,7 @@ export function GenreCarousel({
                   <Link
                     key={g.genre}
                     href={`/browse?genre=${encodeURIComponent(g.genre)}&title=${encodeURIComponent(g.genre)}&availability=${availability}${providerId ? `&provider=${providerId}` : ""}`}
-                    className="group relative aspect-video w-[400px] flex-shrink-0 snap-start overflow-hidden rounded-lg"
+                    className="group relative aspect-video w-[400px] flex-shrink-0 snap-start overflow-hidden"
                   >
                     <div className="bg-surface-alt absolute inset-0">
                       {backdrop && (

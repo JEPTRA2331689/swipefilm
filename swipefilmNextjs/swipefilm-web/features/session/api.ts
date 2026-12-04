@@ -41,8 +41,29 @@ export async function createSession(): Promise<SessionState> {
   return api.post<SessionState>("/api/sessions");
 }
 
-export async function getSessionState(code: string): Promise<SessionState> {
-  return api.get<SessionState>(`/api/sessions/${code}`);
+// ✅ Non-participant (invité anonyme qui arrive par le code, ou compte pas
+// encore membre) : le backend ne renvoie qu'un aperçu pour rejoindre.
+export interface SessionPreview {
+  code: string;
+  status: SessionStatus;
+  memberCount: number;
+  isPreview: true;
+}
+
+export function isSessionPreview(
+  s: SessionState | SessionPreview,
+): s is SessionPreview {
+  return "isPreview" in s && s.isPreview === true;
+}
+
+export async function getSessionState(
+  code: string,
+): Promise<SessionState | SessionPreview> {
+  return api.get<SessionState | SessionPreview>(`/api/sessions/${code}`);
+}
+
+export async function leaveSession(code: string): Promise<void> {
+  await api.post(`/api/sessions/${code}/leave`);
 }
 
 // ✅ Connecté (cookie déjà présent) → displayName ignoré côté backend. Sans

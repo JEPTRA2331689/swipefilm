@@ -11,7 +11,8 @@ import { useHomeSections } from "@/hooks/useHomeSections";
 import { useAppStore } from "@/lib/store";
 import { cn, interleave } from "@/lib/utils";
 import { Film, Tv } from "lucide-react";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { FilterChip } from "@/components/ui/FilterChip";
+import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState, ErrorState, PartialHint } from "@/components/ui/States";
 import type { AvailabilityFilter, ContentTypeFilter } from "@/types";
 
@@ -29,7 +30,11 @@ const CONTENT_FILTERS: { value: ContentTypeFilter; label: string }[] = [
 
 // Contenu de l'accueil. Avec providerId, toutes les sections sont limitées au
 // catalogue de cette plateforme (page /platform).
-export function HomeFeed({ providerId = null }: { providerId?: number | null }) {
+export function HomeFeed({
+  providerId = null,
+}: {
+  providerId?: number | null;
+}) {
   const user = useAppStore((s) => s.user);
   const [availability, setAvailability] = useState<AvailabilityFilter>(0);
   const [contentType, setContentType] = useState<ContentTypeFilter>(0);
@@ -62,19 +67,13 @@ export function HomeFeed({ providerId = null }: { providerId?: number | null }) 
           {/* Filtre disponibilité */}
           <div className="flex gap-1.5">
             {AVAILABILITY_FILTERS.map((f) => (
-              <Button
+              <FilterChip
                 key={f.value}
-                variant="secondary"
-                size="sm"
+                selected={availability === f.value}
                 onClick={() => setAvailability(f.value)}
-                className={cn(
-                  "rounded-pill px-4 py-1.5 text-[13px]",
-                  availability === f.value &&
-                    "border-accent bg-accent/15 text-accent",
-                )}
               >
-                {f.label}
-              </Button>
+                {f.label}{" "}
+              </FilterChip>
             ))}
           </div>
 
@@ -83,19 +82,14 @@ export function HomeFeed({ providerId = null }: { providerId?: number | null }) 
           {/* Filtre type de contenu */}
           <div className="flex gap-1.5">
             {CONTENT_FILTERS.map((f) => (
-              <Button
+              <FilterChip
                 key={f.value}
-                variant="secondary"
-                size="sm"
+                selected={contentType === f.value}
+                tone="secondary"
                 onClick={() => setContentType(f.value)}
-                className={cn(
-                  "rounded-pill px-4 py-1.5 text-[13px]",
-                  contentType === f.value &&
-                    "border-secondary bg-secondary/10 text-secondary",
-                )}
               >
-                {f.label}
-              </Button>
+                {f.label}{" "}
+              </FilterChip>
             ))}
           </div>
 
@@ -110,7 +104,9 @@ export function HomeFeed({ providerId = null }: { providerId?: number | null }) 
 
       <GenreCarousel availability={availability} providerId={providerId} />
 
-      {error && sections.length === 0 && <ErrorState message={error} onRetry={reload} />}
+      {error && sections.length === 0 && (
+        <ErrorState message={error} onRetry={reload} />
+      )}
 
       {loading &&
         sections.length === 0 &&
@@ -128,7 +124,11 @@ export function HomeFeed({ providerId = null }: { providerId?: number | null }) 
       {!loading && !error && sections.length === 0 && !hasMore && (
         <EmptyState
           icon={providerId ? Tv : Film}
-          title={providerId ? "Rien sur cette plateforme ici" : "Pas encore de recommandations"}
+          title={
+            providerId
+              ? "Rien sur cette plateforme ici"
+              : "Pas encore de recommandations"
+          }
           description={
             providerId
               ? availability !== 0
@@ -151,17 +151,22 @@ export function HomeFeed({ providerId = null }: { providerId?: number | null }) 
       )}
 
       {/* État partiel : peu de sections, on explique comment en obtenir plus. */}
-      {!loading && !error && !hasMore && sections.length > 0 && sections.length < 3 && (
-        <PartialHint
-          action={
-            <ButtonLink href="/swipe" variant="accent-soft" size="sm">
-              Swiper
-            </ButtonLink>
-          }
-        >
-          Plus tu swipes, plus l&apos;accueil se remplit : chaque like ou dislike affine tes sections.
-        </PartialHint>
-      )}
+      {!loading &&
+        !error &&
+        !hasMore &&
+        sections.length > 0 &&
+        sections.length < 3 && (
+          <PartialHint
+            action={
+              <ButtonLink href="/swipe" variant="accent-soft" size="sm">
+                Swiper
+              </ButtonLink>
+            }
+          >
+            Plus tu swipes, plus l&apos;accueil se remplit : chaque like ou
+            dislike affine tes sections.
+          </PartialHint>
+        )}
 
       {loadingMore &&
         Array.from({ length: 2 }).map((_, i) => (

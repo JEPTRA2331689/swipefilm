@@ -2,11 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Clapperboard, Calendar, Check, X, Plus } from "lucide-react";
+import { Clapperboard, Calendar, Check, X, Plus, Trash2 } from "lucide-react";
 import { cn, tmdbImage } from "@/lib/utils";
 import { statusFromCode, requestMedia } from "@/features/catalog/api";
 import type { MovieRequest } from "@/features/catalog/api";
-import { getStatusConfig, RequestStatusBadge } from "@/components/ui/Badges";
+import {
+  getStatusConfig,
+  Pill,
+  RequestStatusBadge,
+} from "@/components/ui/Badges";
 import { IconButton, Button } from "@/components/ui/Button";
 
 interface MovieRequestCardProps {
@@ -17,6 +21,9 @@ interface MovieRequestCardProps {
   onDecline?: (id: string) => void;
   onCancel?: (id: string) => void;
   onRequest?: () => void;
+  /** Retirer le titre de « Ma liste » — dans la colonne d'actions plutôt
+      qu'en surimpression, où il masquait le badge de statut. */
+  onRemove?: () => void;
   requesting?: boolean;
   className?: string;
 }
@@ -31,6 +38,7 @@ export function MovieRequestCard({
   onDecline,
   onCancel,
   onRequest,
+  onRemove,
   requesting = false,
   className,
 }: MovieRequestCardProps) {
@@ -52,12 +60,14 @@ export function MovieRequestCard({
 
   const requester = request.requestedBy;
   const href =
-    media.contentType === "series" ? `/series/${media.id}` : `/movie/${media.id}`;
+    media.contentType === "series"
+      ? `/series/${media.id}`
+      : `/movie/${media.id}`;
 
   return (
     <div
       className={cn(
-        "border-border bg-surface relative flex overflow-hidden rounded-xl border",
+        "border-border bg-surface relative flex overflow-hidden border",
         "min-h-[200px]",
         className,
       )}
@@ -83,7 +93,7 @@ export function MovieRequestCard({
       {/* ── Poster ── */}
       <Link
         href={href}
-        className="bg-surface-alt border-border/60 relative my-3 mr-0 ml-3 aspect-[2/3] h-50 flex-shrink-0 overflow-hidden rounded-lg border shadow-md"
+        className="bg-surface-alt border-border/60 relative my-3 mr-0 ml-3 aspect-[2/3] h-50 flex-shrink-0 overflow-hidden border shadow-md"
       >
         {poster ? (
           <Image
@@ -95,7 +105,7 @@ export function MovieRequestCard({
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <Clapperboard className="size-5 text-text-secondary" />
+            <Clapperboard className="text-text-secondary size-5" />
           </div>
         )}
       </Link>
@@ -103,17 +113,24 @@ export function MovieRequestCard({
       {/* ── Contenu ── */}
       <div className="relative flex min-w-0 flex-1 flex-col justify-start gap-1.5 px-4 py-3">
         {/* Titre */}
-        <Link href={href} className="hover:text-accent w-fit">
-          <p className="text-text-primary truncate text-sm leading-tight font-semibold sm:text-base">
+        <Link href={href} className="hover:text-accent max-w-full min-w-0">
+          <p className="text-text-primary line-clamp-2 text-sm leading-tight font-semibold sm:line-clamp-1 sm:text-base">
             {media.title}
           </p>
         </Link>
 
+        {/* Mobile : le badge passe sous le titre — dans la colonne de droite
+            il ne laissait plus de place au titre. */}
+        <div className="sm:hidden">
+          <RequestStatusBadge
+            statusCode={request.status}
+            forced={forcedVariant}
+          />
+        </div>
+
         {/* Meta : type + date */}
         <div className="text-text-secondary flex flex-wrap items-center gap-2 text-xs">
-          <span className="bg-surface-alt border-border/60 rounded border px-1.5 py-0.5 text-[11px] font-medium capitalize">
-            {media.contentType === "movie" ? "Film" : "Série"}
-          </span>
+          <Pill>{media.contentType === "movie" ? "Film" : "Série"}</Pill>
           <span className="flex items-center gap-1">
             <Calendar className="size-4" />
             {requestedDate}
@@ -123,17 +140,17 @@ export function MovieRequestCard({
         {/* Demandé par */}
         {requester?.displayName && (
           <div className="text-text-secondary flex items-center gap-1.5 text-xs">
-            <div className="bg-accent/20 border-accent/30 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full border">
+            <div className="bg-accent/20 border-accent/30 flex h-4 w-4 flex-shrink-0 items-center justify-center border">
               {requester.avatarUrl ? (
                 <Image
                   src={requester.avatarUrl}
                   alt={requester.displayName}
                   width={16}
                   height={16}
-                  className="rounded-full object-cover"
+                  className="object-cover"
                 />
               ) : (
-                <span className="text-accent text-[8px] font-bold">
+                <span className="text-accent text-micro font-bold">
                   {requester.displayName[0].toUpperCase()}
                 </span>
               )}
@@ -144,20 +161,34 @@ export function MovieRequestCard({
       </div>
 
       {/* ── Actions (droite) ── */}
-      <div className="relative flex flex-shrink-0 flex-col items-end justify-between gap-2 px-4 py-3">
-        {/* Badge de statut */}
-        <RequestStatusBadge
-          statusCode={request.status}
-          forced={forcedVariant}
-        />
+      <div className="relative flex flex-shrink-0 flex-col items-end justify-end gap-2 px-3 py-3 sm:justify-between sm:px-4">
+        {/* Badge de statut (sm+) */}
+        <div className="hidden sm:block">
+          <RequestStatusBadge
+            statusCode={request.status}
+            forced={forcedVariant}
+          />
+        </div>
 
         {/* Boutons d'action */}
         <div className="flex items-center gap-1.5">
+          {onRemove && (
+            <IconButton
+              variant="neutral"
+              size="md"
+              onClick={onRemove}
+              title="Retirer de ma liste"
+              aria-label="Retirer de ma liste"
+              // Zone tactile de 44px autour du bouton de 36px.
+              className="relative after:absolute after:-inset-1 after:content-['']"
+            >
+              <Trash2 className="size-4" aria-hidden />
+            </IconButton>
+          )}
           {isPending && isManager && (
             <>
               <IconButton
                 variant="success"
-                className="rounded-lg"
                 onClick={() => onApprove?.(request.id)}
                 title="Approuver"
               >
@@ -165,7 +196,6 @@ export function MovieRequestCard({
               </IconButton>
               <IconButton
                 variant="danger"
-                className="rounded-lg"
                 onClick={() => onDecline?.(request.id)}
                 title="Refuser"
               >
@@ -177,7 +207,6 @@ export function MovieRequestCard({
           {isPending && !isManager && onCancel && (
             <IconButton
               variant="neutral"
-              className="rounded-lg"
               onClick={() => onCancel(request.id)}
               title="Annuler"
             >
@@ -189,12 +218,12 @@ export function MovieRequestCard({
             <Button
               variant="accent-soft"
               size="sm"
-              className="rounded-lg px-3 py-1.5 text-xs"
+              className="px-3 py-1.5 text-xs"
               onClick={onRequest}
               disabled={requesting}
             >
               {requesting ? (
-                <span className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                <span className="h-3 w-3 animate-spin border-2 border-current border-t-transparent" />
               ) : (
                 <Plus className="size-4" />
               )}

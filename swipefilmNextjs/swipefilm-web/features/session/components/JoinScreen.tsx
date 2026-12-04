@@ -5,13 +5,21 @@ import { LogIn, UserRound } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthContext";
 import { AuthForm } from "@/features/auth/components/AuthForm";
 import { Button } from "@/components/ui/Button";
-import { getSessionState, joinSession, type SessionState } from "@/features/session/api";
+import {
+  getSessionState,
+  isSessionPreview,
+  type SessionPreview,
+  joinSession,
+  type SessionState,
+} from "@/features/session/api";
 
 type Choice = "none" | "login" | "guest";
 
 export function JoinScreen({ code }: { code: string }) {
   const { user, loading: authLoading, login } = useAuth();
-  const [session, setSession] = useState<SessionState | null>(null);
+  const [session, setSession] = useState<SessionState | SessionPreview | null>(
+    null,
+  );
   const [notFound, setNotFound] = useState(false);
   const [choice, setChoice] = useState<Choice>("none");
   const [guestName, setGuestName] = useState("");
@@ -67,7 +75,8 @@ export function JoinScreen({ code }: { code: string }) {
     return (
       <div className="flex min-h-screen items-center justify-center px-4">
         <p className="text-text-secondary text-sm">
-          Session introuvable ou expirée — demande un nouveau code à l&apos;hôte.
+          Session introuvable ou expirée — demande un nouveau code à
+          l&apos;hôte.
         </p>
       </div>
     );
@@ -76,7 +85,7 @@ export function JoinScreen({ code }: { code: string }) {
   if (authLoading || !session) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <div className="border-accent h-8 w-8 animate-spin rounded-full border-2 border-t-transparent" />
+        <div className="border-accent h-8 w-8 animate-spin border-2 border-t-transparent" />
       </div>
     );
   }
@@ -84,6 +93,10 @@ export function JoinScreen({ code }: { code: string }) {
   // ✅ status !== 0 (Active) — la session est dans sa fenêtre de consultation
   // de 2h post-fin (GetViewableSessionByCodeAsync) : l'état reste lisible
   // mais on ne peut plus la rejoindre pour swiper.
+  const memberCount = isSessionPreview(session)
+    ? session.memberCount
+    : session.members.length;
+
   if (session.status !== 0) {
     return (
       <div className="flex min-h-screen items-center justify-center px-4">
@@ -108,12 +121,12 @@ export function JoinScreen({ code }: { code: string }) {
           Rejoindre la session
         </h1>
         <p className="text-text-secondary mt-1 text-center text-sm">
-          Code {session.code} — {session.members.length} participant
-          {session.members.length !== 1 ? "s" : ""}
+          Code {session.code} — {memberCount} participant
+          {memberCount !== 1 ? "s" : ""}
         </p>
 
         {error && (
-          <p className="bg-error/10 border-error/30 text-error mt-4 rounded-md border px-3 py-2 text-xs">
+          <p className="bg-error/10 border-error/30 text-error mt-4 border px-3 py-2 text-xs">
             {error}
           </p>
         )}
@@ -125,7 +138,9 @@ export function JoinScreen({ code }: { code: string }) {
             onClick={handleJoinConnected}
             disabled={joining}
           >
-            {joining ? "Connexion…" : `Rejoindre en tant que ${user.displayName}`}
+            {joining
+              ? "Connexion…"
+              : `Rejoindre en tant que ${user.displayName}`}
           </Button>
         ) : choice === "none" ? (
           <div className="mt-6 space-y-3">
@@ -151,8 +166,18 @@ export function JoinScreen({ code }: { code: string }) {
               title=""
               subtitle=""
               fields={[
-                { name: "username", label: "Nom d'utilisateur", type: "text", placeholder: "votre_nom_utilisateur" },
-                { name: "password", label: "Mot de passe", type: "password", placeholder: "••••••••" },
+                {
+                  name: "username",
+                  label: "Nom d'utilisateur",
+                  type: "text",
+                  placeholder: "votre_nom_utilisateur",
+                },
+                {
+                  name: "password",
+                  label: "Mot de passe",
+                  type: "password",
+                  placeholder: "••••••••",
+                },
               ]}
               submitLabel="Se connecter et rejoindre"
               onSubmit={handleLoginThenJoin}
@@ -174,7 +199,12 @@ export function JoinScreen({ code }: { code: string }) {
                 className="rounded-input border-border bg-surface-alt text-text-primary placeholder:text-text-secondary/50 focus:border-accent w-full border px-3.5 py-2.5 text-sm transition-colors outline-none"
               />
             </div>
-            <Button type="submit" variant="primary" className="w-full" disabled={joining}>
+            <Button
+              type="submit"
+              variant="primary"
+              className="w-full"
+              disabled={joining}
+            >
               {joining ? "Connexion…" : "Rejoindre"}
             </Button>
           </form>

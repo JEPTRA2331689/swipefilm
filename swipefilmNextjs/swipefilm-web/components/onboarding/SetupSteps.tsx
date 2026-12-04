@@ -25,7 +25,7 @@ export function SetupSteps({
       <div className="flex items-center gap-4 px-6 py-4 text-sm font-medium">
         <div
           className={cn(
-            "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-2",
+            "flex h-10 w-10 flex-shrink-0 items-center justify-center border-2",
             active && "border-accent",
             !active && !completed && "border-border-strong",
             completed && "border-accent bg-accent",

@@ -166,7 +166,7 @@ export function FocusRail({
               <motion.div
                 key={absIndex}
                 className={cn(
-                  "absolute aspect-[3/4] w-[260px] rounded-2xl border-t border-white/20 bg-neutral-900 shadow-2xl transition-shadow duration-300 md:w-[300px]",
+                  "absolute aspect-[3/4] w-[260px] border-t border-white/20 bg-neutral-900 shadow-2xl transition-shadow duration-300 md:w-[300px]",
                   isCenter ? "z-20 shadow-white/10" : "z-10",
                 )}
                 initial={false}
@@ -187,10 +187,10 @@ export function FocusRail({
                 <img
                   src={item.imageSrc}
                   alt={item.title}
-                  className="pointer-events-none h-full w-full rounded-2xl object-cover"
+                  className="pointer-events-none h-full w-full object-cover"
                 />
-                <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-b from-white/10 to-transparent" />
-                <div className="pointer-events-none absolute inset-0 rounded-2xl bg-black/10 mix-blend-multiply" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 to-transparent" />
+                <div className="pointer-events-none absolute inset-0 bg-black/10 mix-blend-multiply" />
               </motion.div>
             );
           })}
@@ -209,7 +209,7 @@ export function FocusRail({
                 className="space-y-2"
               >
                 {activeItem.meta && (
-                  <span className="text-xs font-medium tracking-wider text-emerald-400 uppercase">
+                  <span className="text-success text-xs font-medium tracking-wider uppercase">
                     {activeItem.meta}
                   </span>
                 )}
@@ -226,10 +226,10 @@ export function FocusRail({
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1 rounded-full bg-neutral-900/80 p-1 ring-1 ring-white/10 backdrop-blur-md">
+            <div className="flex items-center gap-1 bg-neutral-900/80 p-1 ring-1 ring-white/10 backdrop-blur-md">
               <button
                 onClick={handlePrev}
-                className="rounded-full p-3 text-neutral-400 transition hover:bg-white/10 hover:text-white active:scale-95"
+                className="p-3 text-neutral-400 transition hover:bg-white/10 hover:text-white active:scale-95"
                 aria-label="Previous"
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -239,7 +239,7 @@ export function FocusRail({
               </span>
               <button
                 onClick={handleNext}
-                className="rounded-full p-3 text-neutral-400 transition hover:bg-white/10 hover:text-white active:scale-95"
+                className="p-3 text-neutral-400 transition hover:bg-white/10 hover:text-white active:scale-95"
                 aria-label="Next"
               >
                 <ChevronRight className="h-5 w-5" />
@@ -249,7 +249,7 @@ export function FocusRail({
             {activeItem.href && (
               <Link
                 href={activeItem.href}
-                className="group flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-black transition-transform hover:scale-105 active:scale-95"
+                className="group flex items-center gap-2 bg-white px-5 py-3 text-sm font-semibold text-black transition-transform hover:scale-105 active:scale-95"
               >
                 Explore
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

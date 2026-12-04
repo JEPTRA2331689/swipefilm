@@ -87,7 +87,7 @@ export function SeriesRequestModal({
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.96 }}
           onClick={(e) => e.stopPropagation()}
-          className="border-border bg-bg-primary w-full max-w-2xl overflow-hidden rounded-xl border shadow-xl"
+          className="border-border bg-bg-primary w-full max-w-2xl overflow-hidden border shadow-xl"
         >
           {/* ── Header : backdrop + titre ── */}
           <div className="bg-surface relative h-36 w-full flex-shrink-0 overflow-hidden">
@@ -110,7 +110,7 @@ export function SeriesRequestModal({
               <X className="size-4" />
             </IconButton>
             <div className="absolute right-14 bottom-3 left-4">
-              <p className="text-text-secondary text-[11px] tracking-widest uppercase">
+              <p className="text-text-secondary text-caption tracking-widest uppercase">
                 Demander
               </p>
               <p className="text-text-primary truncate text-lg font-bold">
@@ -124,7 +124,7 @@ export function SeriesRequestModal({
             <div className="p-4">
               {seasonsLoading ? (
                 <div className="text-text-secondary flex items-center justify-center gap-2 py-6 text-sm">
-                  <div className="border-accent h-4 w-4 animate-spin rounded-full border-2 border-t-transparent" />
+                  <div className="border-accent h-4 w-4 animate-spin border-2 border-t-transparent" />
                   Chargement des saisons…
                 </div>
               ) : seasons.length === 0 ? (
@@ -132,7 +132,7 @@ export function SeriesRequestModal({
                   Aucune saison trouvée.
                 </p>
               ) : (
-                <div className="border-border overflow-hidden rounded-lg border">
+                <div className="border-border overflow-hidden border">
                   <table className="w-full text-sm">
                     <thead className="bg-surface">
                       <tr>
@@ -141,7 +141,7 @@ export function SeriesRequestModal({
                             <button
                               onClick={toggleAll}
                               className={cn(
-                                "flex h-4 w-4 items-center justify-center rounded-full border",
+                                "flex h-4 w-4 items-center justify-center border",
                                 allSelected
                                   ? "border-accent bg-accent"
                                   : "border-border-strong bg-transparent",
@@ -154,13 +154,13 @@ export function SeriesRequestModal({
                             </button>
                           )}
                         </th>
-                        <th className="text-text-secondary px-3 py-2 text-left text-[11px] font-semibold tracking-wider uppercase">
+                        <th className="text-text-secondary text-caption px-3 py-2 text-left font-semibold tracking-wider uppercase">
                           Saison
                         </th>
-                        <th className="text-text-secondary px-3 py-2 text-left text-[11px] font-semibold tracking-wider uppercase">
+                        <th className="text-text-secondary text-caption px-3 py-2 text-left font-semibold tracking-wider uppercase">
                           Épisodes
                         </th>
-                        <th className="text-text-secondary px-3 py-2 text-left text-[11px] font-semibold tracking-wider uppercase">
+                        <th className="text-text-secondary text-caption px-3 py-2 text-left font-semibold tracking-wider uppercase">
                           Statut
                         </th>
                       </tr>
@@ -190,7 +190,7 @@ export function SeriesRequestModal({
                               {selectable && (
                                 <div
                                   className={cn(
-                                    "flex h-4 w-4 items-center justify-center rounded-full border",
+                                    "flex h-4 w-4 items-center justify-center border",
                                     isSelected
                                       ? "border-accent bg-accent"
                                       : "border-border-strong bg-transparent",
@@ -220,7 +220,6 @@ export function SeriesRequestModal({
                 </div>
               )}
             </div>
-
           </div>
 
           {/* ── Footer ── */}

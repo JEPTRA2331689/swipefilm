@@ -42,7 +42,7 @@ export default function RootPage() {
   if (checking) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <div className="border-accent h-8 w-8 animate-spin rounded-full border-2 border-t-transparent" />
+        <div className="border-accent h-8 w-8 animate-spin border-2 border-t-transparent" />
       </div>
     );
   }

@@ -26,7 +26,7 @@ export function AvailabilityDot({
   return (
     <div
       className={cn(
-        "ring-bg-primary/60 h-4 aspect-square ring-2",
+        "ring-bg-primary/60 aspect-square h-4 ring-2",
         isAvailable ? "bg-success" : "bg-swipe-star",
         className,
       )}
@@ -66,12 +66,13 @@ export function ScoreBadge({
 // ── Pill générique — tags neutres (genre, certification, année, type) ──
 
 export const pillVariants = cva(
-  "rounded-pill border px-2 py-0.5 text-[11px] font-medium",
+  "rounded-pill border px-2 py-0.5 text-caption font-medium",
   {
     variants: {
       variant: {
         neutral: "border-border-strong bg-surface text-text-secondary",
         accent: "border-accent/20 bg-accent/10 text-accent/90",
+        success: "border-success/30 bg-success/10 text-success",
         available: "border-swipe-star/40 bg-swipe-star/10 text-swipe-star",
         unavailable: "border-border bg-surface text-text-secondary",
       },
@@ -113,8 +114,8 @@ export function getStatusConfig(
     case "pending":
       return {
         label: "En attente",
-        stripe: "bg-yellow-500",
-        badge: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
+        stripe: "bg-warning",
+        badge: "bg-warning/20 text-warning border-warning/30",
         icon: Clock,
       };
     case "approved":
@@ -141,22 +142,22 @@ export function getStatusConfig(
     case "available":
       return {
         label: "Disponible",
-        stripe: "bg-green-500",
-        badge: "bg-green-500/20 text-green-400 border-green-500/30",
+        stripe: "bg-success",
+        badge: "bg-success/20 text-success border-success/30",
         icon: CircleCheck,
       };
     case "declined":
       return {
         label: "Refusée",
-        stripe: "bg-red-500",
-        badge: "bg-red-500/20 text-red-400 border-red-500/30",
+        stripe: "bg-error",
+        badge: "bg-error/20 text-error border-error/30",
         icon: XCircle,
       };
     case "failed":
       return {
         label: "Échec",
-        stripe: "bg-red-500",
-        badge: "bg-red-500/20 text-red-400 border-red-500/30",
+        stripe: "bg-error",
+        badge: "bg-error/20 text-error border-error/30",
         icon: TriangleAlert,
       };
     case "none":
@@ -183,7 +184,7 @@ export function RequestStatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap",
+        "text-caption inline-flex items-center gap-1.5 border px-2.5 py-1 font-medium whitespace-nowrap",
         status.badge,
         className,
       )}
@@ -204,9 +205,9 @@ export function LogLevelBadge({
   className?: string;
 }) {
   const colors: Record<string, string> = {
-    Error: "border-red-500/30 bg-red-500/10 text-red-400",
-    Fatal: "border-red-500/30 bg-red-500/10 text-red-400",
-    Warning: "border-yellow-500/30 bg-yellow-500/10 text-yellow-400",
+    Error: "border-error/30 bg-error/10 text-error",
+    Fatal: "border-error/30 bg-error/10 text-error",
+    Warning: "border-warning/30 bg-warning/10 text-warning",
     Debug: "border-border bg-surface text-text-secondary",
     Verbose: "border-border bg-surface text-text-secondary",
   };
@@ -214,7 +215,7 @@ export function LogLevelBadge({
   return (
     <span
       className={cn(
-        "rounded-pill flex-shrink-0 border px-2 py-0.5 text-[11px] font-medium",
+        "rounded-pill text-caption flex-shrink-0 border px-2 py-0.5 font-medium",
         colors[level] ?? "border-accent/30 bg-accent/10 text-accent",
         className,
       )}

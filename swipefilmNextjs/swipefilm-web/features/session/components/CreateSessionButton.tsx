@@ -26,7 +26,7 @@ export function CreateSessionButton() {
       size="sm"
       onClick={handleClick}
       disabled={loading}
-      className="rounded-pill px-4 py-1.5 text-[13px]"
+      className="rounded-pill text-label px-4 py-1.5"
     >
       <Users className="size-4" aria-hidden />
       {loading ? "Création…" : "Session groupe"}
