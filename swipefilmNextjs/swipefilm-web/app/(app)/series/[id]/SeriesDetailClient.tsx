@@ -35,6 +35,11 @@ import {
 import { SimilarMedia } from "@/features/catalog/components/SimilarMedia";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { AvailabilityDot, Pill } from "@/components/ui/Badges";
+import {
+  TrailerButton,
+  TrailerLayer,
+  useDetailTrailer,
+} from "@/features/catalog/components/DetailTrailer";
 import { SwipeActionButtons } from "@/components/movie/SwipeActionButtons";
 import type { SeriesSeason } from "@/types";
 
@@ -42,6 +47,7 @@ export default function SeriesDetailClient() {
   const id = useStaticRouteId();
   const router = useRouter();
   const { series, loading, error, reload } = useSeriesDetail(id);
+  const trailer = useDetailTrailer("series", series?.id);
   const {
     seasons,
     loading: seasonsLoading,
@@ -174,7 +180,8 @@ export default function SeriesDetailClient() {
         ) : (
           <div className="bg-surface absolute inset-0" />
         )}
-        <div className="to-bg-primary absolute inset-0 bg-gradient-to-b from-transparent via-transparent" />
+        <TrailerLayer trailer={trailer} title={series.title} />
+        <div className="pointer-events-none to-bg-primary absolute inset-0 bg-gradient-to-b from-transparent via-transparent" />
 
         <button
           onClick={() => router.back()}
@@ -230,6 +237,8 @@ export default function SeriesDetailClient() {
                 onSwipe={handleSwipe}
                 className="text-fluid-label"
               />
+
+              <TrailerButton trailer={trailer} />
 
               {!series.isAvailable && canRequest && (
                 <Button

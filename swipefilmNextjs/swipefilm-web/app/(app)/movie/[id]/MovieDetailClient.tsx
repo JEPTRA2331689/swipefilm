@@ -29,12 +29,18 @@ import { Permission } from "@/lib/permissions";
 import { SimilarMedia } from "@/features/catalog/components/SimilarMedia";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Badges";
+import {
+  TrailerButton,
+  TrailerLayer,
+  useDetailTrailer,
+} from "@/features/catalog/components/DetailTrailer";
 import { SwipeActionButtons } from "@/components/movie/SwipeActionButtons";
 
 export default function MovieDetailClient() {
   const id = useStaticRouteId();
   const router = useRouter();
   const { movie, extra, loading, error, reload } = useMovieDetail(id);
+  const trailer = useDetailTrailer("movie", movie?.id);
   const { hasPermission } = useAuth();
   const seerr = useSeerrStatus();
   const canRequest =
@@ -152,7 +158,8 @@ export default function MovieDetailClient() {
         ) : (
           <div className="bg-surface absolute inset-0" />
         )}
-        <div className="to-bg-primary absolute inset-0 bg-gradient-to-b from-transparent via-transparent" />
+        <TrailerLayer trailer={trailer} title={movie.title} />
+        <div className="pointer-events-none to-bg-primary absolute inset-0 bg-gradient-to-b from-transparent via-transparent" />
 
         {/* Bouton retour */}
         <button
@@ -202,6 +209,8 @@ export default function MovieDetailClient() {
                 onSwipe={handleSwipe}
                 className="text-fluid-label"
               />
+
+              <TrailerButton trailer={trailer} />
 
               {!movie.isAvailable && canRequest && (
                 <Button
