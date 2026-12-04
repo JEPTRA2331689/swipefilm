@@ -42,15 +42,21 @@ builder.Host.UseSerilog((context, configuration) => configuration
         retainedFileCountLimit: 7,
         fileSizeLimitBytes: 20 * 1024 * 1024));
 
-builder.Services.AddCors(options =>
+// Pas de CORS : le frontend est servi par ce même processus (même origine),
+// et en dev Next.js proxifie /api (rewrites). Toute autre origine est refusée.
+
+// Limite les tentatives de connexion (force brute) : 10 par minute et par IP.
+builder.Services.AddRateLimiter(options =>
 {
-    options.AddPolicy("AllowAll", policy =>
-    {
-        policy
-            .AllowAnyOrigin()
-            .AllowAnyMethod()
-            .AllowAnyHeader();
-    });
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", ctx =>
+        System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+            ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+            }));
 });
 
 // ─── PostgreSQL + EF ──────────────────────────────────────────
@@ -254,7 +260,7 @@ if (app.Environment.IsDevelopment())
 // ✅ Pas de UseHttpsRedirection — comme Radarr/Sonarr/Overseerr, cette appli
 // ne termine pas TLS elle-même (http seul, en dev comme en Docker). Pour du
 // HTTPS, mettre un reverse proxy (Nginx/Caddy/Traefik) devant avec un vrai certificat.
-app.UseCors("AllowAll"); // ← ajoute ici
+app.UseRateLimiter();
 app.UseAuthentication(); // ← doit être avant UseAuthorization
 app.UseAuthorization();
 

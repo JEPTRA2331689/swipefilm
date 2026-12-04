@@ -1267,15 +1267,18 @@ namespace swipefilm.Auth
                 .Select(s => s.Series!.TmdbId)
                 .ToListAsync();
 
-            // Séries dont l'utilisateur a fini toutes les saisons possédées
-            var watchedIds = await db.SeriesWatchHistory.AsNoTracking()
-                .Where(w => w.UserId == userId)
-                .Join(db.SeriesSeasons, w => w.SeriesSeasonId, s => s.Id,
-                    (w, s) => new { w.WatchedEpisodeCount, s.EpisodeCount, s.SeriesId })
-                .Where(x => x.EpisodeCount > 0
-                    && (float)x.WatchedEpisodeCount / x.EpisodeCount >= 0.9f)
-                .Join(db.Series, x => x.SeriesId, sr => sr.Id, (x, sr) => sr.TmdbId)
-                .Distinct()
+            // Séries dont l'utilisateur a vu à >= 90 % toutes les saisons connues (hors saison 0)
+            var watchedIds = await db.Series.AsNoTracking()
+                .Where(sr => db.SeriesWatchHistory.Any(w => w.UserId == userId
+                                && w.SeriesSeason.SeriesId == sr.Id)
+                    && db.SeriesSeasons.Any(s => s.SeriesId == sr.Id && s.SeasonNumber > 0)
+                    && db.SeriesSeasons
+                        .Where(s => s.SeriesId == sr.Id && s.SeasonNumber > 0)
+                        .All(s => s.EpisodeCount > 0
+                            && db.SeriesWatchHistory.Any(w => w.UserId == userId
+                                && w.SeriesSeasonId == s.Id
+                                && w.WatchedEpisodeCount * 10 >= s.EpisodeCount * 9)))
+                .Select(sr => sr.TmdbId)
                 .ToListAsync();
 
             var rightSwipeIds = new List<int>();

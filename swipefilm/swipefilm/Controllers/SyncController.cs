@@ -39,6 +39,7 @@ namespace swipefilm.Controllers
 
 
         [HttpPost]
+        [RequirePermission(Permission.Admin)]
         public async Task<IActionResult> SyncServer()
         {
             var server = _config.GetServer();

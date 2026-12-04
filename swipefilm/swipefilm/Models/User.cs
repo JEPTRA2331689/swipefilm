@@ -40,6 +40,9 @@ public class User : IdentityUser<Guid>
     /// <summary>Compte éphémère provisionné pour rejoindre une session de
     /// groupe sans créer de vrai compte — nettoyable par job planifié.</summary>
     public bool IsGuest { get; set; } = false;
+
+    /// <summary>Contrôle parental : masque le contenu marqué adulte (TMDB) et refuse sa demande.</summary>
+    public bool BlockAdultContent { get; set; } = true;
     /// <summary>Vérifie une permission spécifique</summary>
     public bool HasPermission(Permission permission)
         => PermissionHelper.HasPermission(Permissions, permission);

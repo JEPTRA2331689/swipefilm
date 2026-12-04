@@ -54,6 +54,9 @@ namespace swipefilm.Controllers
             var currentPerms = CurrentUserPermissions;
             var isCurrentAdmin = PermissionHelper.HasPermission(currentPerms, Permission.Admin);
 
+            if (userId == CurrentUserId)
+                return StatusCode(403, new { error = "Impossible de modifier vos propres permissions" });
+
             var target = await _db.Users.FindAsync(userId);
             if (target is null) return NotFound();
 
@@ -70,6 +73,12 @@ namespace swipefilm.Controllers
                 return StatusCode(403, new
                 {
                     error = "Seul un Admin peut accorder le rôle Admin"
+                });
+
+            if (!isCurrentAdmin && !OnlyOwnedFlagsChanged(target.Permissions, dto.Permissions, currentPerms))
+                return StatusCode(403, new
+                {
+                    error = "Vous ne pouvez accorder ou retirer que des permissions que vous possédez"
                 });
 
             target.Permissions = dto.Permissions;
@@ -90,11 +99,20 @@ namespace swipefilm.Controllers
         public async Task<IActionResult> SetPreset(
             Guid userId, [FromBody] SetPresetDto dto)
         {
+            if (userId == CurrentUserId)
+                return StatusCode(403, new { error = "Impossible de modifier vos propres permissions" });
+
             var target = await _db.Users.FindAsync(userId);
             if (target is null) return NotFound();
 
             var currentPerms = CurrentUserPermissions;
             var isCurrentAdmin = PermissionHelper.HasPermission(currentPerms, Permission.Admin);
+
+            if (target.IsAdmin && !isCurrentAdmin)
+                return StatusCode(403, new
+                {
+                    error = "Impossible de modifier les permissions d'un Admin"
+                });
 
             // ✅ Switch statement au lieu de switch expression
             // — permet les early returns sans erreur de compilation
@@ -126,6 +144,12 @@ namespace swipefilm.Controllers
                     });
             }
 
+            if (!isCurrentAdmin && !OnlyOwnedFlagsChanged(target.Permissions, newPermissions, currentPerms))
+                return StatusCode(403, new
+                {
+                    error = "Vous ne pouvez accorder ou retirer que des permissions que vous possédez"
+                });
+
             target.Permissions = newPermissions;
             await _db.SaveChangesAsync();
 
@@ -136,6 +160,10 @@ namespace swipefilm.Controllers
                 Permissions = target.Permissions
             });
         }
+
+        // ✅ Les bits modifiés (ajoutés ou retirés) doivent tous être détenus par l'appelant
+        private static bool OnlyOwnedFlagsChanged(long oldPerms, long newPerms, long callerPerms)
+            => ((oldPerms ^ newPerms) & ~callerPerms) == 0;
 
         // ─── Permissions par défaut ───────────────────────────────────
 

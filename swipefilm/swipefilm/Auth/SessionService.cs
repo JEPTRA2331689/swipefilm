@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -60,6 +61,7 @@ namespace swipefilm.Auth
                 Id = Guid.NewGuid(),
                 SessionId = session.Id,
                 UserId = hostUserId,
+                JoinedAt = DateTime.UtcNow,
             });
             await _db.SaveChangesAsync();
 
@@ -68,11 +70,12 @@ namespace swipefilm.Auth
 
         private async Task<string> GenerateUniqueCodeAsync()
         {
-            var rng = Random.Shared;
+            // ✅ RandomNumberGenerator (CSPRNG) — Random.Shared est prévisible,
+            // un code devinable donnerait accès à la session.
             for (var attempt = 0; attempt < 20; attempt++)
             {
                 var code = new string(Enumerable.Range(0, CodeLength)
-                    .Select(_ => CodeAlphabet[rng.Next(CodeAlphabet.Length)])
+                    .Select(_ => CodeAlphabet[RandomNumberGenerator.GetInt32(CodeAlphabet.Length)])
                     .ToArray());
 
                 var taken = await _db.Sessions.AnyAsync(s =>
@@ -163,8 +166,49 @@ namespace swipefilm.Auth
                 Id = Guid.NewGuid(),
                 SessionId = sessionId,
                 UserId = userId,
+                JoinedAt = DateTime.UtcNow,
             });
             await _db.SaveChangesAsync();
+        }
+
+        public Task<bool> IsMemberAsync(Guid sessionId, Guid userId) =>
+            _db.SessionMembers.AnyAsync(m => m.SessionId == sessionId && m.UserId == userId);
+
+        // ─── Quitter ────────────────────────────────────────────────────
+        // Si l'hôte part, le rôle passe au participant restant le plus ancien
+        // (JoinedAt, puis Id pour départager les lignes antérieures où
+        // JoinedAt n'était pas renseigné). Plus personne → session expirée.
+
+        public async Task<LeaveResult> LeaveAsync(Guid sessionId, Guid userId)
+        {
+            var session = await _db.Sessions.FirstOrDefaultAsync(s => s.Id == sessionId)
+                ?? throw new InvalidOperationException("Session introuvable");
+
+            var member = await _db.SessionMembers
+                .FirstOrDefaultAsync(m => m.SessionId == sessionId && m.UserId == userId)
+                ?? throw new InvalidOperationException("Tu ne participes pas à cette session");
+
+            _db.SessionMembers.Remove(member);
+
+            Guid? newHostId = null;
+            if (session.CreatedByUserId == userId)
+            {
+                var next = await _db.SessionMembers
+                    .Where(m => m.SessionId == sessionId && m.UserId != userId)
+                    .OrderBy(m => m.JoinedAt).ThenBy(m => m.Id)
+                    .FirstOrDefaultAsync();
+
+                if (next is null)
+                    session.Status = SessionStatus.Expired;
+                else
+                {
+                    session.CreatedByUserId = next.UserId;
+                    newHostId = next.UserId;
+                }
+            }
+
+            await _db.SaveChangesAsync();
+            return new LeaveResult(session.Status == SessionStatus.Expired, newHostId);
         }
 
         // ─── Lancement — hôte seul ──────────────────────────────────────
@@ -230,6 +274,13 @@ namespace swipefilm.Auth
         }
 
         // ─── État ───────────────────────────────────────────────────────
+
+        /// <summary>Aperçu pour un non-participant : juste de quoi rejoindre.</summary>
+        public async Task<SessionPreviewDto> GetSessionPreviewAsync(Session session)
+        {
+            var memberCount = await _db.SessionMembers.CountAsync(m => m.SessionId == session.Id);
+            return new SessionPreviewDto(session.Code, session.Status, memberCount, IsPreview: true);
+        }
 
         public async Task<SessionStateDto?> GetSessionStateAsync(Guid sessionId)
         {
@@ -426,10 +477,16 @@ namespace swipefilm.Auth
             var memberCount = await _db.SessionMembers.CountAsync(m => m.SessionId == sessionId);
             if (memberCount == 0) return [];
 
+            // ✅ Seuls les participants encore présents comptent — un membre
+            // parti ne doit pas gonfler AgreeCount au-delà de MemberCount.
+            var memberIds = _db.SessionMembers
+                .Where(m => m.SessionId == sessionId)
+                .Select(m => m.UserId);
             var rightSwipes = await _db.Swipes
                 .Include(s => s.Movie)
                 .Include(s => s.Series)
-                .Where(s => s.SessionId == sessionId && s.Direction == SwipeDirection.Right)
+                .Where(s => s.SessionId == sessionId && s.Direction == SwipeDirection.Right
+                    && memberIds.Contains(s.UserId))
                 .ToListAsync();
 
             var byMovie = rightSwipes
@@ -532,6 +589,10 @@ namespace swipefilm.Auth
 
     public record SessionMemberDto(
         Guid UserId, string DisplayName, string? AvatarUrl, bool IsGuest, bool IsHost, int SwipeCount);
+
+    public record LeaveResult(bool SessionEnded, Guid? NewHostUserId);
+
+    public record SessionPreviewDto(string Code, SessionStatus Status, int MemberCount, bool IsPreview);
 
     public record SessionStateDto(
         Guid Id, string Code, SessionStatus Status, Guid HostUserId,

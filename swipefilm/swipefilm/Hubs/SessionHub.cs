@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using swipefilm.Auth;
@@ -24,10 +25,17 @@ namespace swipefilm.Hubs
         public async Task JoinGroup(string code)
         {
             var normalized = code.Trim().ToUpperInvariant();
-            await Groups.AddToGroupAsync(Context.ConnectionId, normalized);
-
-            var session = await _sessions.GetActiveSessionByCodeAsync(normalized);
+            var session = await _sessions.GetViewableSessionByCodeAsync(normalized);
             if (session is null) return;
+
+            // ✅ Seuls les participants reçoivent les événements du groupe.
+            var rawId = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(rawId, out var userId)
+                || !await _sessions.IsMemberAsync(session.Id, userId))
+                return;
+
+            await Groups.AddToGroupAsync(Context.ConnectionId, normalized);
+            if (session.Status != Models.SessionStatus.Active) return;
 
             var state = await _sessions.GetSessionStateAsync(session.Id);
             if (state != null)

@@ -60,6 +60,9 @@ namespace swipefilm.Controllers
             if (!string.IsNullOrWhiteSpace(dto.AvatarUrl))
                 user.AvatarUrl = dto.AvatarUrl.Trim();
 
+            if (dto.BlockAdultContent is { } blockAdult)
+                user.BlockAdultContent = blockAdult;
+
             await _db.SaveChangesAsync();
 
             // ✅ Plus besoin de "régénérer un token" comme avec le JWT — les
@@ -150,6 +153,15 @@ namespace swipefilm.Controllers
                     errors = result.Errors.Select(e => e.Description)
                 });
 
+            // ✅ Révoque toutes les autres sessions, garde la courante
+            var sidClaim = User.FindFirstValue("sid");
+            Guid.TryParse(sidClaim, out var currentSid);
+            var others = await _db.AuthSessions
+                .Where(s => s.UserId == user.Id && s.Id != currentSid)
+                .ToListAsync();
+            _db.AuthSessions.RemoveRange(others);
+            await _db.SaveChangesAsync();
+
             return Ok(new { Message = "Mot de passe mis à jour" });
         }
 
@@ -209,6 +221,9 @@ namespace swipefilm.Controllers
 
             if (!string.IsNullOrWhiteSpace(dto.AvatarUrl))
                 user.AvatarUrl = dto.AvatarUrl.Trim();
+
+            if (dto.BlockAdultContent is { } blockAdult)
+                user.BlockAdultContent = blockAdult;
 
             await _db.SaveChangesAsync();
             return Ok(new { Message = "Utilisateur mis à jour", User = MapToDto(user) });
@@ -270,7 +285,7 @@ namespace swipefilm.Controllers
         // Désactiver un utilisateur (soft delete)
 
         [HttpDelete("{userId:guid}")]
-        [RequirePermission(Permission.ManageUsers)]
+        [RequirePermission(Permission.Admin)]
         public async Task<IActionResult> DeleteUser(Guid userId)
         {
             // ✅ Impossible de se supprimer soi-même
@@ -317,6 +332,7 @@ namespace swipefilm.Controllers
             user.SeerrUserId,
             user.DiscordId,
             user.TelegramChatId,
+            user.BlockAdultContent,
         };
     }
 
@@ -324,7 +340,8 @@ namespace swipefilm.Controllers
 
     public record UpdateUserDto(
         string? DisplayName,
-        string? AvatarUrl
+        string? AvatarUrl,
+        bool? BlockAdultContent = null
     );
 
     public record UpdatePreferencesDto(

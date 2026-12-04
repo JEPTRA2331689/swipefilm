@@ -1,4 +1,5 @@
 ﻿using Hangfire.Dashboard;
+using swipefilm.Models;
 
 namespace swipefilm.Auth
 {
@@ -14,8 +15,11 @@ namespace swipefilm.Auth
                 .IsDevelopment())
                 return true;
 
-            // ✅ En prod → seulement les users authentifiés
-            return httpContext.User.Identity?.IsAuthenticated ?? false;
+            // En prod → admins seulement : le dashboard permet de supprimer
+            // ou relancer n'importe quel job (même règle que JobsController).
+            return httpContext.User.Identity?.IsAuthenticated == true
+                && PermissionHelper.HasPermission(
+                    AuthManager.GetPermissions(httpContext.User), Permission.Admin);
         }
     }
 }

@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using swipefilm.Auth.swipefilm.Services;
@@ -136,7 +136,7 @@ namespace swipefilm.Auth
             var url = $"https://api.themoviedb.org/3/discover/{kind}?api_key={_apiKey}" +
                       $"&language=fr-FR&watch_region={region}&with_watch_providers={providerId}" +
                       $"&with_watch_monetization_types=flatrate&sort_by=popularity.desc" +
-                      $"&page={page}{yearFilter}";
+                      $"&page={page}{yearFilter}&include_adult=false";
 
             for (var attempt = 0; attempt < 3; attempt++)
             {

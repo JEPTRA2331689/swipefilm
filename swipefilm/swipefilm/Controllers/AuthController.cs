@@ -39,6 +39,14 @@ namespace swipefilm.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterDto dto)
         {
+            // ✅ Inscription libre fermée une fois le setup terminé
+            // (le premier admin est créé par SetupController, pas ici).
+            // Seul un admin connecté peut encore créer un compte.
+            if (_config.IsSetupComplete
+                && !(User.Identity?.IsAuthenticated == true
+                     && PermissionHelper.HasPermission(AuthManager.GetPermissions(User), Permission.Admin)))
+                return StatusCode(403, new { error = "Les inscriptions sont fermées" });
+
             var user = new User
             {
                 Email = dto.Email,
@@ -51,11 +59,16 @@ namespace swipefilm.Controllers
             if (!result.Succeeded)
                 return BadRequest(result.Errors);
 
+            // ✅ Un admin qui crée un compte ne doit pas être déconnecté
+            if (User.Identity?.IsAuthenticated == true)
+                return Ok(BuildMeDto(user));
+
             await _authManager.SignInAsync(HttpContext, user);
             return Ok(BuildMeDto(user));
         }
 
         [HttpPost("login")]
+        [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto dto)
         {
             // ✅ Le serveur Jellyfin de l'instance — un seul, partagé par tous

@@ -55,6 +55,12 @@ namespace swipefilm.Controllers
             var session = await _sessions.GetViewableSessionByCodeAsync(code);
             if (session is null) return NotFound(new { error = "Session introuvable ou expirée" });
 
+            // ✅ Non-participant (anonyme ou connecté) : aperçu limité à ce qui
+            // sert à rejoindre — ni identités des membres ni filtres.
+            if (User.Identity?.IsAuthenticated != true
+                || !await _sessions.IsMemberAsync(session.Id, CurrentUserId))
+                return Ok(await _sessions.GetSessionPreviewAsync(session));
+
             var state = await _sessions.GetSessionStateAsync(session.Id);
             return Ok(state);
         }
@@ -208,9 +214,44 @@ namespace swipefilm.Controllers
         {
             var session = await _sessions.GetViewableSessionByCodeAsync(code);
             if (session is null) return NotFound(new { error = "Session introuvable ou expirée" });
+            if (!await _sessions.IsMemberAsync(session.Id, CurrentUserId))
+                return StatusCode(403, new { error = "Tu ne participes pas à cette session" });
 
             var matches = await _sessions.ComputeMatchesAsync(session.Id);
             return Ok(matches);
+        }
+
+        // ─── Quitter ────────────────────────────────────────────────────
+
+        [HttpPost("{code}/leave")]
+        public async Task<IActionResult> Leave(string code)
+        {
+            var session = await _sessions.GetViewableSessionByCodeAsync(code);
+            if (session is null) return NotFound(new { error = "Session introuvable ou expirée" });
+
+            var userId = CurrentUserId;
+            LeaveResult result;
+            try
+            {
+                result = await _sessions.LeaveAsync(session.Id, userId);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+
+            if (!result.SessionEnded)
+            {
+                var state = await _sessions.GetSessionStateAsync(session.Id);
+                await _hub.Clients.Group(session.Code).SendAsync("MemberLeft", new
+                {
+                    state,
+                    leftUserId = userId,
+                    newHostUserId = result.NewHostUserId,
+                });
+            }
+
+            return NoContent();
         }
 
         // ─── Révélation — hôte uniquement ───────────────────────────────

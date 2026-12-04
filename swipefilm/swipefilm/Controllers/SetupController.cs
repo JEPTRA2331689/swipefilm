@@ -88,6 +88,11 @@ namespace swipefilm.Controllers
         [HttpPost("public-url")]
         public async Task<IActionResult> ConfigurePublicUrl([FromBody] SetupPublicUrlDto dto)
         {
+            // Anonyme pendant l'onboarding seulement ; ensuite c'est
+            // PUT /api/settings/public-url, réservé aux admins.
+            if (_config.IsSetupComplete)
+                return BadRequest(new { Error = "L'application est déjà configurée" });
+
             var admins = await _userManager.GetUsersInRoleAsync("Admin");
             if (!admins.Any())
                 return BadRequest(new { Error = "Créez d'abord le compte admin (étape 1)" });

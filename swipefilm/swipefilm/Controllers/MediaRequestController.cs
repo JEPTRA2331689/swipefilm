@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using swipefilm.Auth;
+using swipefilm.Auth.swipefilm.Services;
 using swipefilm.Models;
 
 namespace swipefilm.Controllers
@@ -19,11 +20,13 @@ namespace swipefilm.Controllers
     {
         private readonly AppDbContext _db;
         private readonly MediaRequestService _requestService;
+        private readonly TmdbService _tmdb;
 
-        public MediaRequestController(AppDbContext db, MediaRequestService requestService)
+        public MediaRequestController(AppDbContext db, MediaRequestService requestService, TmdbService tmdb)
         {
             _db = db;
             _requestService = requestService;
+            _tmdb = tmdb;
         }
 
         private Guid CurrentUserId =>
@@ -79,6 +82,23 @@ namespace swipefilm.Controllers
         [RequirePermission(Permission.CanRequest)]
         public async Task<IActionResult> CreateRequest([FromBody] CreateRequestDto dto)
         {
+            // Contrôle parental : refuse la demande d'un film marqué adulte.
+            if (dto.MovieId is { } movieId)
+            {
+                var blockAdult = await _db.Users.Where(u => u.Id == CurrentUserId)
+                    .Select(u => u.BlockAdultContent).FirstOrDefaultAsync();
+                if (blockAdult)
+                {
+                    var tmdbId = await _db.Movies.Where(m => m.Id == movieId)
+                        .Select(m => (int?)m.TmdbId).FirstOrDefaultAsync();
+                    if (tmdbId is { } tid && await _tmdb.IsMovieAdultAsync(tid) == true)
+                        return StatusCode(403, new
+                        {
+                            error = "Ce film est réservé aux adultes : le blocage du contenu pour adultes est activé sur ton compte."
+                        });
+                }
+            }
+
             try
             {
                 var created = await _requestService.CreateRequestAsync(

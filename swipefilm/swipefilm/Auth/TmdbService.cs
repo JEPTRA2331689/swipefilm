@@ -14,6 +14,18 @@
         {
             // Étiquettes TMDB qui décrivent la production, pas le contenu : elles
             // dominaient les profils (presque tous les blockbusters les portent).
+            // TMDB classe les spectacles d'humour en « Comédie » : ils gonflaient
+            // ce genre dans le profil et ramenaient des films de comédie (et
+            // inversement). On les isole dans un genre « Stand-up » à part.
+            public const string StandUpKeyword = "stand-up comedy";
+            public const string StandUpGenre = "Stand-up";
+
+            public static string[] TagStandUp(string[] genres, string[] keywords) =>
+                keywords.Contains(StandUpKeyword)
+                    ? genres.Select(g => g is "Comédie" or "Comedy" ? StandUpGenre : g)
+                        .Append(StandUpGenre).Distinct().ToArray()
+                    : genres;
+
             public static readonly HashSet<string> NoiseKeywords =
             [
                 "duringcreditsstinger", "aftercreditsstinger", "post-credits scene",
@@ -48,6 +60,27 @@
             // d'accueil chargée — pas d'append_to_response (credits/keywords
             // inutiles ici), et un cache court en mémoire pour ne pas refaire
             // le même appel TMDB à chaque utilisateur qui voit le même titre.
+
+            /// <summary>true si TMDB marque le film « adult ». null si TMDB est injoignable.</summary>
+            public async Task<bool?> IsMovieAdultAsync(int tmdbId)
+            {
+                var cacheKey = $"movieadult:{tmdbId}";
+                if (_cache.TryGetValue(cacheKey, out bool cachedAdult)) return cachedAdult;
+                try
+                {
+                    var response = await _http.GetAsync(
+                        $"https://api.themoviedb.org/3/movie/{tmdbId}?api_key={_apiKey}");
+                    if (!response.IsSuccessStatusCode) return null;
+                    var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+                    var adult = json.TryGetProperty("adult", out var a) && a.ValueKind == JsonValueKind.True;
+                    _cache.Set(cacheKey, adult, TimeSpan.FromHours(24));
+                    return adult;
+                }
+                catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+                {
+                    return null;
+                }
+            }
 
             public async Task<MovieCardDto?> GetMovieCardAsync(int tmdbId, string locale)
             {
@@ -339,6 +372,7 @@
                         .Take(10)
                         .ToArray();
                 }
+                movie.Genres = TagStandUp(movie.Genres, movie.Keywords);
 
 
                 // Credits (réalisateurs + casting)
@@ -450,6 +484,7 @@
                         .Where(k => k is not null && !NoiseKeywords.Contains(k))
                         .Take(10)
                         .ToArray();
+                series.Genres = TagStandUp(series.Genres, series.Keywords);
 
                 if (json.TryGetProperty("credits", out var credits)
                     && credits.TryGetProperty("cast", out var cast))
@@ -700,6 +735,7 @@
                     $"?api_key={_apiKey}" +
                     $"&query={Uri.EscapeDataString(title)}" +
                     $"&language=fr-FR" +
+                    $"&include_adult=false" +
                     yearParam
                 );
 
