@@ -220,13 +220,13 @@ export function AutoCarousel({
       <div className="rounded-card overflow-hidden" ref={emblaRef}>
         <div className="flex">
           {movies.map((movie, i) => {
-            const backdrop = tmdbImage(movie.backdropPath, "original");
+            const backdrop = tmdbImage(movie.backdropPath, "w1280");
             const isSelected = selectedIndex === i;
 
             return (
               <div
                 key={movie.id}
-                className="flex-[0_0_90%] px-2 sm:flex-[0_0_70%] md:flex-[0_0_60%]"
+                className="max-w-[1100px] flex-[0_0_90%] px-2 sm:flex-[0_0_75%] lg:flex-[0_0_60%]"
               >
                 <Link
                   href={
@@ -237,7 +237,7 @@ export function AutoCarousel({
                 >
                   <div
                     className={cn(
-                      "rounded-card h-fill relative aspect-video overflow-hidden border transition-all duration-300",
+                      "rounded-card relative aspect-[4/3] overflow-hidden border transition-all duration-300 sm:aspect-video",
                       isSelected
                         ? "border-accent shadow-glow-lg scale-100 opacity-100"
                         : "border-border scale-95 opacity-40 hover:opacity-60",
@@ -263,7 +263,7 @@ export function AutoCarousel({
                         src={backdrop}
                         alt={movie.title}
                         fill
-                        sizes="(max-width: 640px) 90vw, (max-width: 768px) 70vw, 60vw"
+                        sizes="(max-width: 640px) 90vw, (max-width: 1024px) 75vw, 1100px"
                         className="object-cover transition-transform duration-500 hover:scale-105"
                       />
                     ) : (
@@ -276,7 +276,7 @@ export function AutoCarousel({
                     {/* Gradient bas — disparaît aussi pendant la bande-annonce */}
                     <div
                       className={cn(
-                        "from-bg-primary/95 absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t to-transparent transition-opacity duration-300",
+                        "absolute inset-x-0 bottom-0 h-4/5 bg-gradient-to-t from-black/90 via-black/50 to-transparent transition-opacity duration-300",
                         trailerCardId === movie.id
                           ? "opacity-0"
                           : "opacity-100",
@@ -288,30 +288,30 @@ export function AutoCarousel({
                     {isSelected && (
                       <div
                         className={cn(
-                          "absolute right-4 bottom-3 left-4 flex h-3/5 flex-col justify-end transition-opacity duration-300 sm:gap-3",
+                          "absolute right-4 bottom-3 left-4 flex flex-col justify-end gap-1.5 transition-opacity duration-300 sm:gap-3",
                           trailerCardId === movie.id
                             ? "pointer-events-none opacity-0"
                             : "opacity-100",
                         )}
                       >
-                        <p className="font-display text-text-primary line-clamp-1 text-lg font-semibold drop-shadow md:text-xl lg:text-4xl xl:text-6xl">
+                        <p className="font-display line-clamp-2 text-2xl font-semibold text-white drop-shadow sm:line-clamp-1 lg:text-4xl xl:text-6xl">
                           {movie.title}
                         </p>
-                        <p className="font-body text-text-primary text-sm drop-shadow md:line-clamp-3 lg:line-clamp-3 lg:w-1/2 xl:line-clamp-10">
+                        <p className="font-body hidden text-sm text-white/90 drop-shadow sm:line-clamp-2 lg:line-clamp-3 lg:w-2/3">
                           {movie.overview}
                         </p>
 
-                        <div className="text-text-secondary mt-0.5 flex items-center gap-2 text-xs">
+                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-white">
                           {movie.genres?.slice(0, 4).map((g) => (
                             <span
                               key={g}
-                              className="text-text-secondary-500 border-accent sm:py-0.5, sm:text-micro md:text-micro border-2 bg-black/40 backdrop-blur-sm sm:px-1.5 md:px-2 md:py-1 lg:px-3 lg:py-1.5 lg:text-sm"
+                              className="border border-white/30 bg-black/40 px-2 py-0.5 backdrop-blur-sm lg:px-3 lg:py-1 lg:text-sm"
                             >
                               {g}
                             </span>
                           ))}
                           {releaseYear(movie.releaseDate) && (
-                            <span className="font-body text-text-primary border-accent sm:py-0.5, sm:text-micro md:text-micro border-2 font-medium backdrop-blur-sm sm:px-1.5 md:px-2 md:py-1 lg:px-3 lg:py-1.5 lg:text-sm">
+                            <span className="border border-white/30 bg-black/40 px-2 py-0.5 font-medium backdrop-blur-sm lg:px-3 lg:py-1 lg:text-sm">
                               {releaseYear(movie.releaseDate)}
                             </span>
                           )}
@@ -337,7 +337,7 @@ export function AutoCarousel({
 
                       <span
                         className={cn(
-                          "font-display text-text-primary drop-shadow",
+                          "font-display relative bg-black/50 px-2 text-white",
                           "text-2xl font-bold",
                         )}
                       >

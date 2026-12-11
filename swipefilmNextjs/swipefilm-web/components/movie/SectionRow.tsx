@@ -57,15 +57,16 @@ export function SectionRow({
           className="scrollbar-hide flex snap-x snap-proximity gap-2.5 overflow-x-auto scroll-smooth px-3 pb-3 sm:gap-3 sm:px-6 md:gap-3.5 md:px-12"
         >
           {section.movies.map((movie) => (
-            <div key={movie.id} className="snap-start">
-              <div className="aspect-[2/3] h-100 flex-shrink-0">
-                <MoviePoster movie={movie} size="original" />
-              </div>
-            </div>
+            <MoviePoster
+              key={movie.id}
+              movie={movie}
+              size="lg"
+              className="w-poster-row snap-start"
+            />
           ))}
           <SeeMoreCard
             href={seeMoreHref}
-            className="aspect-[2/3] h-100 w-[110px] snap-start"
+            className="w-poster-row aspect-[2/3] snap-start"
           />
         </div>
       </div>
@@ -84,7 +85,7 @@ export function SectionRowSkeleton() {
         {Array.from({ length: 7 }).map((_, i) => (
           <div
             key={i}
-            className="rounded-card bg-surface-alt aspect-[2/3] w-[104px] flex-shrink-0 animate-pulse sm:w-[120px] md:w-[152px]"
+            className="rounded-card bg-surface-alt w-poster-row aspect-[2/3] flex-shrink-0 animate-pulse"
           />
         ))}
       </div>

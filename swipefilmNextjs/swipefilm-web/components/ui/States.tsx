@@ -107,19 +107,9 @@ const pulse = "bg-surface-alt animate-pulse";
 
 export function PosterGridSkeleton({ count = 12 }: { count?: number }) {
   return (
-    <div
-      aria-busy="true"
-      aria-label="Chargement"
-      className="flex flex-wrap gap-4"
-    >
+    <div aria-busy="true" aria-label="Chargement" className="grid-posters">
       {Array.from({ length: count }).map((_, i) => (
-        <div
-          key={i}
-          className={cn(
-            pulse,
-            "rounded-card aspect-[2/3] w-[140px] sm:w-[152px]",
-          )}
-        />
+        <div key={i} className={cn(pulse, "rounded-card aspect-[2/3]")} />
       ))}
     </div>
   );

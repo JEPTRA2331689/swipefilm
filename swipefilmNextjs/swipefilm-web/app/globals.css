@@ -226,6 +226,46 @@
   width: clamp(0.7rem, 5vw + 0.5rem, 4.5rem);
 }
 
+/* Largeurs d'affiche partagées par les cartes ET leurs squelettes : les deux
+   doivent rester identiques, sinon la page saute à la fin du chargement. */
+@utility w-poster-row {
+  width: 140px;
+  @variant sm {
+    width: 180px;
+  }
+  @variant lg {
+    width: 220px;
+  }
+  @variant 2xl {
+    width: 267px;
+  }
+}
+
+@utility w-poster-similar {
+  width: 120px;
+  @variant sm {
+    width: 140px;
+  }
+  @variant lg {
+    width: 152px;
+  }
+}
+
+@utility grid-posters {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  @variant sm {
+    gap: 1rem;
+  }
+  @variant md {
+    grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+  }
+  @variant 2xl {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+
 /* ─────────────────────────────────────────────────────────────────
    Fluide — page Swipe (deck de cartes /swipe). Largeur du poster
    central et écart des boutons like/dislike doivent rester proportionnés
@@ -380,7 +420,13 @@ body {
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  background: linear-gradient(0deg, transparent, rgba(255, 255, 255, 0.18) 45%, rgba(255, 255, 255, 0.18) 55%, transparent);
+  background: linear-gradient(
+    0deg,
+    transparent,
+    rgba(255, 255, 255, 0.18) 45%,
+    rgba(255, 255, 255, 0.18) 55%,
+    transparent
+  );
   transform: translateY(-100%);
   transition: transform 0.65s ease;
 }

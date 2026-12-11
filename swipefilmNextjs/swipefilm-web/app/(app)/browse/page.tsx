@@ -205,11 +205,12 @@ function BrowseContent() {
         )}
 
         {!loading && movies.length > 0 && (
-          <div className="flex flex-wrap gap-4">
+          <div className="grid-posters">
             {movies.map((m, i) => (
               <MoviePoster
                 key={`${m.contentType}-${m.id}-${i}`}
                 size="md"
+                className="w-full"
                 movie={m}
               />
             ))}
@@ -217,11 +218,11 @@ function BrowseContent() {
         )}
 
         {loadingMore && (
-          <div className="mt-4 flex flex-wrap gap-4">
+          <div className="grid-posters mt-4">
             {Array.from({ length: 6 }).map((_, i) => (
               <div
                 key={`more-${i}`}
-                className="bg-surface-alt aspect-[2/3] w-[152px] flex-shrink-0 animate-pulse"
+                className="bg-surface-alt aspect-[2/3] animate-pulse"
               />
             ))}
           </div>

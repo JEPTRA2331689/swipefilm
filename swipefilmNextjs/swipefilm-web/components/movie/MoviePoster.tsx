@@ -42,7 +42,7 @@ export function MoviePoster({
       : size === "md"
         ? "w-[152px]"
         : size === "lg"
-          ? "w-[200px]"
+          ? "" // largeur fournie par l'appelant (w-poster-row)
           : "w-full flex-1 max-w-full";
 
   return (
@@ -63,7 +63,9 @@ export function MoviePoster({
                   ? "120px"
                   : size === "original"
                     ? "665px"
-                    : "152px"
+                    : size === "lg"
+                      ? "267px"
+                      : "200px"
               }
               className="object-cover transition-transform duration-300 group-hover:scale-105"
               priority={priority}

@@ -62,7 +62,7 @@ export function GenreCarousel({
             ? Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className="bg-surface-alt aspect-video w-[400px] flex-shrink-0 animate-pulse"
+                  className="bg-surface-alt aspect-video w-[280px] flex-shrink-0 animate-pulse sm:w-[400px]"
                 />
               ))
             : genres.map((g) => {
@@ -71,7 +71,7 @@ export function GenreCarousel({
                   <Link
                     key={g.genre}
                     href={`/browse?genre=${encodeURIComponent(g.genre)}&title=${encodeURIComponent(g.genre)}&availability=${availability}${providerId ? `&provider=${providerId}` : ""}`}
-                    className="group relative aspect-video w-[400px] flex-shrink-0 snap-start overflow-hidden"
+                    className="group relative aspect-video w-[280px] flex-shrink-0 snap-start overflow-hidden sm:w-[400px]"
                   >
                     <div className="bg-surface-alt absolute inset-0">
                       {backdrop && (
@@ -79,7 +79,7 @@ export function GenreCarousel({
                           src={backdrop}
                           alt=""
                           fill
-                          sizes="280px"
+                          sizes="(min-width: 640px) 400px, 280px"
                           className="object-cover transition-transform duration-300 group-hover:scale-105"
                           aria-hidden
                         />

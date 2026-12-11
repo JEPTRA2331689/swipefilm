@@ -78,7 +78,7 @@ export function SimilarMedia({ id, title, contentType }: SimilarMediaProps) {
             ? Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className="rounded-card bg-surface-alt aspect-[2/3] w-1/10 flex-shrink-0 animate-pulse"
+                  className="rounded-card bg-surface-alt w-poster-similar aspect-[2/3] flex-shrink-0 animate-pulse"
                 />
               ))
             : items.map((m) => (
@@ -91,7 +91,7 @@ export function SimilarMedia({ id, title, contentType }: SimilarMediaProps) {
 }
 
 function SimilarCard({ movie }: { movie: Movie }) {
-  const poster = tmdbImage(movie.posterPath, "original");
+  const poster = tmdbImage(movie.posterPath, "w342");
   const genre = movie.genres?.[0] ?? null;
   const rating = Math.round(movie.tmdbRating / 2);
   const href =
@@ -100,7 +100,7 @@ function SimilarCard({ movie }: { movie: Movie }) {
       : `/movie/${movie.id}`;
 
   return (
-    <Link href={href} className="group w-1/10 flex-shrink-0">
+    <Link href={href} className="group w-poster-similar flex-shrink-0">
       <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.15 }}>
         <div className="rounded-card bg-surface border-border group-hover:border-accent/50 relative aspect-[2/3] overflow-hidden border shadow-md transition-colors">
           {poster ? (
@@ -108,7 +108,7 @@ function SimilarCard({ movie }: { movie: Movie }) {
               src={poster}
               alt={movie.title}
               fill
-              sizes="fill"
+              sizes="152px"
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (

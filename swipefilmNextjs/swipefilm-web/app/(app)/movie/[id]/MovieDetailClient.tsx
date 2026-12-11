@@ -159,7 +159,7 @@ export default function MovieDetailClient() {
           <div className="bg-surface absolute inset-0" />
         )}
         <TrailerLayer trailer={trailer} title={movie.title} />
-        <div className="pointer-events-none to-bg-primary absolute inset-0 bg-gradient-to-b from-transparent via-transparent" />
+        <div className="to-bg-primary pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent" />
 
         {/* Bouton retour */}
         <button
@@ -341,7 +341,7 @@ export default function MovieDetailClient() {
                               </div>
                             )}
                           </div>
-                          <div>
+                          <div className="min-w-0">
                             <p className="text-fluid-cast text-text-primary truncate leading-tight font-medium">
                               {actor.name}
                             </p>

@@ -132,11 +132,12 @@ export default function SearchPage() {
         )}
 
         {!loading && results.length > 0 && (
-          <div className="flex flex-wrap gap-4">
+          <div className="grid-posters">
             {results.map((r) => (
               <MoviePoster
                 key={`${r.contentType}-${r.id}`}
                 size="md"
+                className="w-full"
                 movie={{
                   id: r.id,
                   tmdbId: r.tmdbId,
