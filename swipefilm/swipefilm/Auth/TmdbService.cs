@@ -45,13 +45,12 @@
                 IHttpClientFactory httpClientFactory,
                 AppDbContext db,
                 IMemoryCache cache,
-                IConfiguration config)
+                IAppConfigService config)
             {
                 _http = httpClientFactory.CreateClient("Tmdb");
                 _db = db;
                 _cache = cache;
-                _apiKey = config["Tmdb:ApiKey"]
-                    ?? throw new InvalidOperationException("Tmdb:ApiKey manquant");
+                _apiKey = config.GetTmdbApiKey() ?? ""; // vide avant la fin de l'assistant
             }
 
             // ─── Cartes légères (feed/recommandations) ─────────────────────

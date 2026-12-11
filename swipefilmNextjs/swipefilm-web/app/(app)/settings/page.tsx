@@ -6,6 +6,7 @@ import {
   Lock,
   Paintbrush,
   Inbox,
+  Clapperboard,
   Globe,
   HardDrive,
   ShieldCheck,
@@ -21,6 +22,7 @@ import { usePermission } from "@/features/auth/usePermission";
 import { useAuth } from "@/features/auth/AuthContext";
 import { Permission } from "@/lib/permissions";
 import { SeerrSettingsSection } from "@/features/seerr/components/SeerrSettingsSection";
+import { TmdbSettingsSection } from "@/features/tmdb/components/TmdbSettingsSection";
 import { PublicUrlSettingsSection } from "@/features/public-url/components/PublicUrlSettingsSection";
 import { ServersSection } from "@/features/media-server/components/ServersSection";
 import { MyProfileSection } from "@/features/profile/components/MyProfileSection";
@@ -39,6 +41,7 @@ type SectionId =
   | "password"
   | "appearance"
   | "seerr"
+  | "tmdb"
   | "public-url"
   | "servers"
   | "default-perms"
@@ -92,6 +95,14 @@ const NAV_ITEMS: NavItem[] = [
     label: "Seerr",
     icon: Inbox,
     description: "Demandes de films et séries",
+    adminOnly: true,
+    group: "Administration",
+  },
+  {
+    id: "tmdb",
+    label: "TMDB",
+    icon: Clapperboard,
+    description: "Clé qui fournit affiches et recommandations",
     adminOnly: true,
     group: "Administration",
   },
@@ -159,6 +170,11 @@ const SECTION_META: Record<SectionId, { title: string; description: string }> =
       title: "Seerr",
       description:
         "Connectez Seerr pour que les utilisateurs puissent demander des films et séries.",
+    },
+    tmdb: {
+      title: "TMDB",
+      description:
+        "Source des affiches, des résumés et des recommandations de SwipeFilm.",
     },
     "public-url": {
       title: "Adresse publique",
@@ -332,6 +348,7 @@ export default function SettingsPage() {
               {active === "profile" && <MyProfileSection />}
               {active === "password" && <MyPasswordSection />}
               {active === "seerr" && <SeerrSettingsSection />}
+              {active === "tmdb" && <TmdbSettingsSection />}
               {active === "public-url" && <PublicUrlSettingsSection />}
               {active === "servers" && <ServersSection />}
               {active === "default-perms" && <DefaultPermissionsSection />}

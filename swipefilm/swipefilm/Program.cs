@@ -3,6 +3,7 @@ using Hangfire;
 using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -15,9 +16,9 @@ using swipefilm.Data;
 // ✅ Charge .env (jamais commité) dans les variables d'environnement — les
 // clés/mots de passe sortent de appsettings.json. IConfiguration lit déjà
 // les variables d'environnement par défaut (format Section__Cle), donc rien
-// d'autre à câbler : ConnectionStrings__DefaultConnection,
-// Encryption__Secret, Tmdb__ApiKey. (L'URL et la clé Seerr vivent dans
-// config/settings.json, voir AppConfigService.)
+// d'autre à câbler : ConnectionStrings__DefaultConnection, et Tmdb__ApiKey
+// (facultative : sinon saisie dans l'assistant). Le reste vit dans
+// settings.json, voir AppConfigService.
 // ✅ Optionnel — en Docker il n'y a pas de fichier .env dans l'image (les
 // secrets arrivent déjà comme vraies variables d'env via docker-compose),
 // Env.Load() planterait sinon en cherchant un fichier qui n'existe pas.
@@ -29,7 +30,10 @@ var builder = WebApplication.CreateBuilder(args);
 // ✅ Un fichier par jour, JSON (une ligne = un événement) — lu tel quel par
 // GET /api/logs, pas de parsing de format texte fragile. Même principe que
 // Winston chez Overseerr (transport "machinelogs").
-var logsDirectory = Path.Combine(builder.Environment.ContentRootPath, "logs");
+var paths = new AppPaths(
+    builder.Environment.ContentRootPath,
+    Environment.GetEnvironmentVariable("SWIPEFILM_CONFIG_DIR"));
+builder.Services.AddSingleton(paths);
 builder.Host.UseSerilog((context, configuration) => configuration
     .MinimumLevel.Information()
     // Les URLs sortantes portent api_key / X-Plex-Token en query string.
@@ -37,7 +41,7 @@ builder.Host.UseSerilog((context, configuration) => configuration
     .WriteTo.Console()
     .WriteTo.File(
         new JsonFormatter(renderMessage: true),
-        Path.Combine(logsDirectory, "swipefilm-.json"),
+        Path.Combine(paths.Logs, "swipefilm-.json"),
         rollingInterval: RollingInterval.Day,
         retainedFileCountLimit: 7,
         fileSizeLimitBytes: 20 * 1024 * 1024));
@@ -168,6 +172,13 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+// Sans ça, les clés des cookies disparaissent avec le conteneur : chaque mise
+// à jour déconnecterait tout le monde.
+if (paths.Keys is not null)
+    builder.Services.AddDataProtection()
+        .SetApplicationName("swipefilm")
+        .PersistKeysToFileSystem(new DirectoryInfo(paths.Keys));
+
 builder.Services.AddAuthorization();
 
 // ─── Hangfire ─────────────────────────────────────────────────
@@ -202,7 +213,6 @@ builder.Services.AddSignalR();
 
 // ─── Services ─────────────────────────────────────────────────
 builder.Services.AddScoped<AuthManager>();
-builder.Services.AddScoped<IEncryptionService, EncryptionService>();
 // ✅ Singleton — charge config/settings.json une seule fois en mémoire au
 // démarrage, pas à chaque requête (contrairement aux services Scoped).
 builder.Services.AddSingleton<IAppConfigService, AppConfigService>();

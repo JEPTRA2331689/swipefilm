@@ -10,6 +10,8 @@ import { AuthForm } from "@/features/auth/components/AuthForm";
 import { PublicUrlStep } from "@/features/public-url/components/PublicUrlStep";
 import { setupPublicUrl, skipPublicUrl } from "@/features/public-url/api";
 import { SeerrOnboardingStep } from "@/features/seerr/components/SeerrOnboardingStep";
+import { getTmdbConfig } from "@/features/tmdb/api";
+import { TmdbOnboardingStep } from "@/features/tmdb/components/TmdbOnboardingStep";
 import { setupAdmin, fetchMe, checkSetupStatus } from "@/features/auth/api";
 import { setupServer, normalizeServer } from "@/features/media-server/api";
 import { useAppStore } from "@/lib/store";
@@ -21,10 +23,18 @@ import type { UserServer } from "@/types";
 // part (fondu dans l'étape 1, comme LoginWithPlex chez eux). "syncing" n'est
 // pas une étape de config — écran de chargement plein cadre après Seerr,
 // pas affiché dans la nav (voir STEPS plus bas, qui l'exclut).
-type Step = "admin" | "public-url" | "media-server" | "seerr" | "syncing";
+type Step =
+  "admin" | "tmdb" | "public-url" | "media-server" | "seerr" | "syncing";
+
+// Déjà fournie par la variable TMDB_API_KEY : rien à demander.
+async function stepAfterAdmin(): Promise<Step> {
+  const tmdb = await getTmdbConfig().catch(() => null);
+  return tmdb?.isConfigured ? "public-url" : "tmdb";
+}
 
 const STEPS: { key: Step; label: string }[] = [
   { key: "admin", label: "Compte admin" },
+  { key: "tmdb", label: "TMDB" },
   { key: "public-url", label: "Adresse" },
   { key: "media-server", label: "Serveur" },
   { key: "seerr", label: "Seerr" },
@@ -40,7 +50,7 @@ export default function OnboardingPage() {
   // bloquerait sur « Un administrateur existe déjà ».
   useEffect(() => {
     Promise.all([checkSetupStatus(), fetchMe().catch(() => null)])
-      .then(([{ hasAdmin }, me]) => {
+      .then(async ([{ hasAdmin }, me]) => {
         if (!hasAdmin) return;
         if (!me) {
           // Session perdue : le login renvoie ici tant qu'aucun serveur n'est configuré.
@@ -48,7 +58,8 @@ export default function OnboardingPage() {
           return;
         }
         setUser(me);
-        setStep((s) => (s === "admin" ? "public-url" : s));
+        const next = await stepAfterAdmin();
+        setStep((s) => (s === "admin" ? next : s));
       })
       .catch(() => {});
   }, [router, setUser]);
@@ -65,7 +76,7 @@ export default function OnboardingPage() {
     await setupAdmin(values.email, values.password, values.displayName);
     const me = await fetchMe();
     setUser(me);
-    setStep("public-url");
+    setStep(await stepAfterAdmin());
   }
 
   async function handlePublicUrl(url: string) {
@@ -185,6 +196,10 @@ export default function OnboardingPage() {
                 onSubmit={handleCreateAdmin}
               />
             </>
+          )}
+
+          {step === "tmdb" && (
+            <TmdbOnboardingStep onContinue={() => setStep("public-url")} />
           )}
 
           {step === "public-url" && (

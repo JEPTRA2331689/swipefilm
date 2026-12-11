@@ -39,9 +39,9 @@ COPY --from=frontend-build /app/out ./wwwroot
 
 ENV ASPNETCORE_URLS=http://+:3000
 
-# ✅ config/ (Jellyfin/Plex/Seerr, config/settings.json) et logs/ sont
-# créés au démarrage relativement à ce WORKDIR — à monter en volumes pour
-# survivre aux redéploiements du conteneur (voir docker-compose.yml).
+# Toutes les données de l'instance (réglages, clés des cookies, logs) : un seul
+# dossier à monter pour survivre aux mises à jour (voir docker-compose.yml).
+ENV SWIPEFILM_CONFIG_DIR=/config
 EXPOSE 3000
 
 HEALTHCHECK --start-period=20s --interval=15s --timeout=3s --retries=3 \

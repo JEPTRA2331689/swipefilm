@@ -16,6 +16,9 @@ namespace swipefilm.Models
         public ServerSettings? Server { get; set; }
         public SeerrSettings? Seerr { get; set; }
 
+        /// <summary>Null : repli sur la variable d'environnement Tmdb__ApiKey.</summary>
+        public string? TmdbApiKey { get; set; }
+
         /// <summary>Adresse à laquelle les autres appareils joignent SwipeFilm
         /// (QR code pour rejoindre une session) — pas forcément celle du
         /// navigateur de l'admin. Ex: "http://10.0.0.45:8000".</summary>

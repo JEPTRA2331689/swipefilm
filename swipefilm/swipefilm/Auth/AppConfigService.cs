@@ -22,6 +22,11 @@ namespace swipefilm.Auth
         (string url, string token) GetServerCredentials();
         Task UpdateServerSyncInfoAsync(string? machineIdentifier, DateTime lastSyncAt);
 
+        // ─── TMDB ───────────────────────────────────────────────────────
+        /// <summary>Clé saisie dans l'app, sinon variable Tmdb__ApiKey, sinon null.</summary>
+        string? GetTmdbApiKey();
+        Task SetTmdbApiKeyAsync(string apiKey);
+
         // ─── Seerr ──────────────────────────────────────────────────────
         SeerrSettings? GetSeerr();
         Task SetSeerrAsync(string url, string apiKey);
@@ -38,6 +43,7 @@ namespace swipefilm.Auth
     public class AppConfigService : IAppConfigService
     {
         private readonly string _path;
+        private readonly string? _envTmdbApiKey;
         private readonly SemaphoreSlim _lock = new(1, 1);
         private AppConfig _config;
 
@@ -46,11 +52,10 @@ namespace swipefilm.Auth
             WriteIndented = true,
         };
 
-        public AppConfigService(IWebHostEnvironment env)
+        public AppConfigService(AppPaths paths, IConfiguration configuration)
         {
-            var configDir = Path.Combine(env.ContentRootPath, "config");
-            Directory.CreateDirectory(configDir);
-            _path = Path.Combine(configDir, "settings.json");
+            _path = Path.Combine(paths.Config, "settings.json");
+            _envTmdbApiKey = configuration["Tmdb:ApiKey"];
             _config = Load();
         }
 
@@ -98,6 +103,19 @@ namespace swipefilm.Auth
         {
             // Un espace résiduel (copier-coller) rendrait l'URL du QR code invalide.
             _config.PublicUrl = string.IsNullOrWhiteSpace(url) ? null : url.Trim().TrimEnd('/');
+            await SaveAsync();
+        }
+
+        // ─── TMDB ───────────────────────────────────────────────────────
+
+        public string? GetTmdbApiKey() =>
+            !string.IsNullOrWhiteSpace(_config.TmdbApiKey) ? _config.TmdbApiKey
+            : !string.IsNullOrWhiteSpace(_envTmdbApiKey) ? _envTmdbApiKey.Trim()
+            : null;
+
+        public async Task SetTmdbApiKeyAsync(string apiKey)
+        {
+            _config.TmdbApiKey = apiKey.Trim();
             await SaveAsync();
         }
 

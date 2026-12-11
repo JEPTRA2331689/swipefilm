@@ -25,12 +25,12 @@ namespace swipefilm.Auth
         private readonly string _apiKey;
 
         public StreamingCatalogService(
-            IHttpClientFactory httpClientFactory, AppDbContext db, TmdbService tmdb, IConfiguration config)
+            IHttpClientFactory httpClientFactory, AppDbContext db, TmdbService tmdb, IAppConfigService config)
         {
             _http = httpClientFactory.CreateClient("Tmdb");
             _db = db;
             _tmdb = tmdb;
-            _apiKey = config["Tmdb:ApiKey"] ?? throw new InvalidOperationException("Tmdb:ApiKey manquant");
+            _apiKey = config.GetTmdbApiKey() ?? "";
         }
 
         private sealed record DiscoverItem(

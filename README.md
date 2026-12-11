@@ -6,36 +6,34 @@ Trouvez votre prochain film ou série, sans effort.
 
 ### Prérequis
 - [Docker](https://docs.docker.com/get-docker/) installé
-- Une clé API TMDB gratuite → [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api)
+- Une clé API TMDB gratuite → [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) (demandée au premier lancement)
 
 ### Démarrage rapide
 
 ```bash
-# 1. Télécharger le fichier de configuration
 curl -o docker-compose.yml https://raw.githubusercontent.com/JEPTRA2331689/swipefilm/main/docker-compose.yml
-
-# 2. Créer le fichier .env
-curl -o .env https://raw.githubusercontent.com/JEPTRA2331689/swipefilm/main/.env.example
-
-# 3. Éditer .env avec vos valeurs
-nano .env   # ou notepad .env sur Windows
-
-# 4. Lancer
 docker compose up -d
 ```
 
-L'interface est accessible sur **http://localhost:8096**
+Ouvrir **http://localhost:8000** et suivre l'assistant.
 
----
+Pour changer de port : modifier `8000` dans `docker-compose.yml`.
 
-### Variables d'environnement
+### Réglages facultatifs
 
-| Variable | Description | Requis |
-|---|---|---|
-| `POSTGRES_PASSWORD` | Mot de passe PostgreSQL | ✅ |
-| `JWT_SECRET` | Clé secrète JWT (chaîne aléatoire longue) | ✅ |
-| `TMDB_API_KEY` | Clé API The Movie Database | ✅ |
-| `PORT` | Port d'accès (défaut: `8096`) | ❌ |
+À mettre dans un fichier `.env` à côté de `docker-compose.yml` :
+
+| Variable | Description |
+|---|---|
+| `POSTGRES_PASSWORD` | Mot de passe de la base, à choisir avant le premier démarrage |
+| `TMDB_API_KEY` | Clé TMDB, pour ne pas la saisir dans l'assistant |
+
+### Données
+
+| Volume | Contenu |
+|---|---|
+| `app-config` (`/config`) | Réglages, clés de session et logs |
+| `postgres-data` | Base de données : comptes, swipes, catalogue |
 
 ### Mise à jour
 

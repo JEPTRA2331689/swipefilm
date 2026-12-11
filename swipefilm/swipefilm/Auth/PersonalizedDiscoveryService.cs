@@ -77,12 +77,12 @@ namespace swipefilm.Auth
         public PersonalizedDiscoveryService(
             AppDbContext db,
             IHttpClientFactory httpFactory,
-            IConfiguration config,
+            IAppConfigService config,
             TmdbService enrichment)
         {
             _db = db;
             _tmdb = httpFactory.CreateClient("Tmdb");
-            _apiKey = config["Tmdb:ApiKey"]!;
+            _apiKey = config.GetTmdbApiKey() ?? "";
             _enrichment = enrichment;
         }
 

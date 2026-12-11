@@ -18,11 +18,11 @@ namespace swipefilm.Controllers
     [RequirePermission(Permission.Admin)]
     public class LogsController : ControllerBase
     {
-        private readonly IWebHostEnvironment _env;
+        private readonly AppPaths _paths;
 
-        public LogsController(IWebHostEnvironment env)
+        public LogsController(AppPaths paths)
         {
-            _env = env;
+            _paths = paths;
         }
 
         public record LogEntryDto(DateTime Timestamp, string Level, string? SourceContext, string Message);
@@ -34,7 +34,7 @@ namespace swipefilm.Controllers
             [FromQuery] string? level = null,
             [FromQuery] string? search = null)
         {
-            var logsDirectory = Path.Combine(_env.ContentRootPath, "logs");
+            var logsDirectory = _paths.Logs;
             if (!Directory.Exists(logsDirectory))
                 return Ok(new { total = 0, page, pageSize, results = Array.Empty<LogEntryDto>() });
 

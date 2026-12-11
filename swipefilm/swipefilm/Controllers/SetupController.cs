@@ -135,6 +135,10 @@ namespace swipefilm.Controllers
             if (admin is null)
                 return BadRequest(new { Error = "Créez d'abord le compte admin (étape 1)" });
 
+            // La première synchronisation part juste après et a besoin de TMDB.
+            if (_config.GetTmdbApiKey() is null)
+                return BadRequest(new { Error = "Renseignez d'abord la clé TMDB" });
+
             // ✅ Configure l'unique serveur de l'instance
             ServerSettings server;
             try
