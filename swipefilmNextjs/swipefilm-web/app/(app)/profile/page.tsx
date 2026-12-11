@@ -258,7 +258,7 @@ export default function ProfilePage() {
               <Link
                 href="/settings"
                 title="Paramètres du compte"
-                className="bg-surface-alt border-border text-text-secondary hover:text-text-primary flex h-9 w-9 flex-shrink-0 items-center justify-center border transition-colors"
+                className="bg-surface-alt border-border text-text-secondary hover:text-text-primary touch-target-icon flex h-9 w-9 flex-shrink-0 items-center justify-center border transition-colors"
               >
                 <Settings2 className="size-4" />
               </Link>

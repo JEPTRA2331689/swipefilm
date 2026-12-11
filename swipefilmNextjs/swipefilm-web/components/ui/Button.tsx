@@ -43,7 +43,7 @@ function iconEdges(children: ReactNode) {
 
 export const buttonVariants = cva(
   cn(
-    "inline-flex cursor-pointer items-center justify-center gap-2 font-body font-medium tracking-wide transition-all duration-150 disabled:pointer-events-none disabled:opacity-40",
+    "touch-target inline-flex cursor-pointer items-center justify-center gap-2 font-body font-medium tracking-wide transition-all duration-150 disabled:pointer-events-none disabled:opacity-40",
     opticalIcon,
   ),
   {
@@ -128,7 +128,7 @@ ButtonLink.displayName = "ButtonLink";
 // pagination) — remplace les ActionBtn/boutons carrés dupliqués partout ──
 
 export const iconButtonVariants = cva(
-  "flex flex-shrink-0 cursor-pointer items-center justify-center transition-[color,background-color,transform] active:scale-95 disabled:pointer-events-none disabled:opacity-40",
+  "touch-target-icon flex flex-shrink-0 cursor-pointer items-center justify-center transition-[color,background-color,transform] active:scale-95 disabled:pointer-events-none disabled:opacity-40",
   {
     variants: {
       variant: {

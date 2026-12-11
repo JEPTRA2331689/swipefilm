@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { PasswordInput } from "@/shared/ui/PasswordInput";
 import { ApiError } from "@/lib/api";
 
 interface ServerOption {
@@ -45,6 +46,7 @@ export function ConnectForm({
   skipLabel,
   bare = false,
 }: ConnectFormProps) {
+  const id = useId();
   const [selected, setSelected] = useState(options[0]?.id ?? "");
   const [authMode, setAuthMode] = useState<AuthMode>("apikey");
   const [friendlyName, setFriendlyName] = useState("");
@@ -151,10 +153,14 @@ export function ConnectForm({
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         {/* Nom affiché */}
         <div>
-          <label className="text-text-secondary mb-1.5 block text-xs font-medium">
+          <label
+            htmlFor={`${id}-name`}
+            className="text-text-secondary mb-1.5 block text-xs font-medium"
+          >
             Nom affiché <span className="opacity-50">(facultatif)</span>
           </label>
           <input
+            id={`${id}-name`}
             type="text"
             value={friendlyName}
             onChange={(e) => setFriendlyName(e.target.value)}
@@ -165,10 +171,14 @@ export function ConnectForm({
 
         {/* URL */}
         <div>
-          <label className="text-text-secondary mb-1.5 block text-xs font-medium">
+          <label
+            htmlFor={`${id}-url`}
+            className="text-text-secondary mb-1.5 block text-xs font-medium"
+          >
             Adresse (URL)
           </label>
           <input
+            id={`${id}-url`}
             type="text"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
@@ -180,10 +190,14 @@ export function ConnectForm({
 
         {authMode === "apikey" ? (
           <div>
-            <label className="text-text-secondary mb-1.5 block text-xs font-medium">
+            <label
+              htmlFor={`${id}-apikey`}
+              className="text-text-secondary mb-1.5 block text-xs font-medium"
+            >
               Clé API
             </label>
             <input
+              id={`${id}-apikey`}
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
@@ -196,26 +210,35 @@ export function ConnectForm({
         ) : (
           <>
             <div>
-              <label className="text-text-secondary mb-1.5 block text-xs font-medium">
+              <label
+                htmlFor={`${id}-username`}
+                className="text-text-secondary mb-1.5 block text-xs font-medium"
+              >
                 Nom d&apos;utilisateur
               </label>
               <input
+                id={`${id}-username`}
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="votre identifiant"
                 required
                 autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
                 className="rounded-input border-border bg-surface-alt text-text-primary placeholder:text-text-secondary/50 focus:border-accent w-full border px-3.5 py-2.5 text-sm transition-colors outline-none"
               />
             </div>
 
             <div>
-              <label className="text-text-secondary mb-1.5 block text-xs font-medium">
+              <label
+                htmlFor={`${id}-password`}
+                className="text-text-secondary mb-1.5 block text-xs font-medium"
+              >
                 Mot de passe
               </label>
-              <input
-                type="password"
+              <PasswordInput
+                id={`${id}-password`}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -228,7 +251,10 @@ export function ConnectForm({
         )}
 
         {error && (
-          <p className="bg-error/10 border-error/30 text-error border px-3 py-2 text-xs">
+          <p
+            role="alert"
+            className="bg-error/10 border-error/30 text-error border px-3 py-2 text-xs"
+          >
             {error}
           </p>
         )}

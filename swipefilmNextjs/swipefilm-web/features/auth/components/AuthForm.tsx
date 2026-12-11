@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { PasswordInput } from "@/shared/ui/PasswordInput";
 
 export interface AuthField {
   name: string;
   label: string;
   type: "text" | "email" | "password";
   placeholder: string;
+  /** Défaut : "current-password" pour un mot de passe, sinon `name`. */
+  autoComplete?: string;
 }
 
 interface AuthFormProps {
@@ -37,6 +40,7 @@ export function AuthForm({
   onSubmit,
   bare = false,
 }: AuthFormProps) {
+  const id = useId();
   const [values, setValues] = useState<Record<string, string>>(
     Object.fromEntries(fields.map((f) => [f.name, ""])),
   );
@@ -70,27 +74,50 @@ export function AuthForm({
       <p className="text-text-secondary mt-1 text-center text-sm">{subtitle}</p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        {fields.map((field) => (
-          <div key={field.name}>
-            <label className="text-text-secondary mb-1.5 block text-xs font-medium">
-              {field.label}
-            </label>
-            <input
-              type={field.type}
-              value={values[field.name] ?? ""}
-              onChange={(e) => handleChange(field.name, e.target.value)}
-              placeholder={field.placeholder}
-              autoComplete={
-                field.type === "password" ? "current-password" : field.name
-              }
-              required
-              className="rounded-input border-border bg-surface-alt text-text-primary placeholder:text-text-secondary/50 focus:border-accent w-full border px-3.5 py-2.5 text-sm transition-colors outline-none"
-            />
-          </div>
-        ))}
+        {fields.map((field) => {
+          const inputProps = {
+            id: `${id}-${field.name}`,
+            name: field.name,
+            value: values[field.name] ?? "",
+            onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+              handleChange(field.name, e.target.value),
+            placeholder: field.placeholder,
+            autoComplete:
+              field.autoComplete ??
+              (field.type === "password" ? "current-password" : field.name),
+            required: true,
+            className:
+              "rounded-input border-border bg-surface-alt text-text-primary placeholder:text-text-secondary/50 focus:border-accent w-full border px-3.5 py-2.5 text-sm transition-colors outline-none",
+          };
+          return (
+            <div key={field.name}>
+              <label
+                htmlFor={inputProps.id}
+                className="text-text-secondary mb-1.5 block text-xs font-medium"
+              >
+                {field.label}
+              </label>
+              {field.type === "password" ? (
+                <PasswordInput {...inputProps} />
+              ) : (
+                <input
+                  {...inputProps}
+                  type={field.type}
+                  autoCapitalize={
+                    field.name === "username" ? "none" : undefined
+                  }
+                  spellCheck={false}
+                />
+              )}
+            </div>
+          );
+        })}
 
         {error && (
-          <p className="bg-error/10 border-error/30 text-error border px-3 py-2 text-xs">
+          <p
+            role="alert"
+            className="bg-error/10 border-error/30 text-error border px-3 py-2 text-xs"
+          >
             {error}
           </p>
         )}

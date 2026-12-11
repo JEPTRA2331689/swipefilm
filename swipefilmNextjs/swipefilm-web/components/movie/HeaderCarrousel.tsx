@@ -152,9 +152,7 @@ export function AutoCarousel({
   // ✅ Coupe/rétablit le son via l'API postMessage YouTube (enablejsapi=1)
   // au lieu de recharger l'iframe avec un nouveau paramètre mute — ça
   // couperait la lecture et redémarrerait la vidéo depuis le début.
-  const toggleTrailerMute = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const toggleTrailerMute = useCallback(() => {
     setTrailerMuted((prevMuted) => {
       const next = !prevMuted;
       trailerIframeRef.current?.contentWindow?.postMessage(
@@ -228,20 +226,23 @@ export function AutoCarousel({
                 key={movie.id}
                 className="max-w-[1100px] flex-[0_0_90%] px-2 sm:flex-[0_0_75%] lg:flex-[0_0_60%]"
               >
-                <Link
-                  href={
-                    movie.contentType === "series"
-                      ? `/series/${movie.id}`
-                      : `/movie/${movie.id}`
-                  }
+                <div
+                  className={cn(
+                    "rounded-card relative aspect-[4/3] overflow-hidden border transition-all duration-300 sm:aspect-video",
+                    isSelected
+                      ? "border-accent shadow-glow-lg scale-100 opacity-100"
+                      : "border-border scale-95 opacity-40 hover:opacity-60",
+                  )}
+                  onMouseEnter={() => handleCardMouseEnter(movie)}
+                  onMouseLeave={handleCardMouseLeave}
                 >
-                  <div
-                    className={cn(
-                      "rounded-card relative aspect-[4/3] overflow-hidden border transition-all duration-300 sm:aspect-video",
-                      isSelected
-                        ? "border-accent shadow-glow-lg scale-100 opacity-100"
-                        : "border-border scale-95 opacity-40 hover:opacity-60",
-                    )}
+                  <Link
+                    href={
+                      movie.contentType === "series"
+                        ? `/series/${movie.id}`
+                        : `/movie/${movie.id}`
+                    }
+                    className="absolute inset-0 block"
                   >
                     {trailerCardId === movie.id && trailerKey ? (
                       // ✅ modestbranding ne masque plus rien côté YouTube —
@@ -264,6 +265,9 @@ export function AutoCarousel({
                         alt={movie.title}
                         fill
                         sizes="(max-width: 640px) 90vw, (max-width: 1024px) 75vw, 1100px"
+                        // Seule la première diapo est visible au chargement.
+                        loading={i === 0 ? "eager" : "lazy"}
+                        fetchPriority={i === 0 ? "high" : "low"}
                         className="object-cover transition-transform duration-500 hover:scale-105"
                       />
                     ) : (
@@ -344,41 +348,28 @@ export function AutoCarousel({
                         {movie.tmdbRating}
                       </span>
                     </div>
+                  </Link>
 
-                    {/* ✅ Overlay invisible dédié au survol — au-dessus de
- tout, indépendant du Link et de l'iframe YouTube (dont le
- document séparé peut déclencher des mouseleave parasites).
- Le bouton son est un ENFANT de cet overlay, pas un sibling
- : mouseleave (contrairement à mouseover/mouseout) ne se
- déclenche jamais en entrant sur un descendant, donc le
- survol du bouton ne compte plus comme une sortie. */}
-                    <div
-                      className="absolute inset-0 z-30"
-                      onMouseEnter={() => handleCardMouseEnter(movie)}
-                      onMouseLeave={handleCardMouseLeave}
+                  {/* Frère du lien, jamais son enfant : un bouton dans un lien est
+                        invalide en HTML. */}
+                  {trailerCardId === movie.id && trailerKey && (
+                    <IconButton
+                      variant="dark"
+                      className="absolute right-2 bottom-2"
+                      onClick={toggleTrailerMute}
+                      aria-label={
+                        trailerMuted ? "Activer le son" : "Couper le son"
+                      }
+                      title={trailerMuted ? "Activer le son" : "Couper le son"}
                     >
-                      {trailerCardId === movie.id && trailerKey && (
-                        <IconButton
-                          variant="dark"
-                          className="absolute right-2 bottom-2"
-                          onClick={toggleTrailerMute}
-                          aria-label={
-                            trailerMuted ? "Activer le son" : "Couper le son"
-                          }
-                          title={
-                            trailerMuted ? "Activer le son" : "Couper le son"
-                          }
-                        >
-                          {trailerMuted ? (
-                            <VolumeX className="size-4" />
-                          ) : (
-                            <Volume2 className="size-4" />
-                          )}
-                        </IconButton>
+                      {trailerMuted ? (
+                        <VolumeX className="size-4" />
+                      ) : (
+                        <Volume2 className="size-4" />
                       )}
-                    </div>
-                  </div>
-                </Link>
+                    </IconButton>
+                  )}
+                </div>
               </div>
             );
           })}

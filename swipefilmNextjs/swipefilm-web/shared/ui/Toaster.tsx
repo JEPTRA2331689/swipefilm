@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { CircleCheck, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +24,23 @@ function emit() {
   for (const l of listeners) l();
 }
 
+const timers = new Map<number, ReturnType<typeof setTimeout>>();
+
+function hold(id: number) {
+  clearTimeout(timers.get(id));
+  timers.delete(id);
+}
+
+function scheduleDismiss({ id, kind }: Pick<ToastItem, "id" | "kind">) {
+  hold(id);
+  timers.set(
+    id,
+    setTimeout(() => dismiss(id), kind === "error" ? 6000 : 3000),
+  );
+}
+
 function dismiss(id: number) {
+  hold(id);
   items = items.filter((t) => t.id !== id);
   emit();
 }
@@ -35,7 +51,7 @@ function push(kind: ToastKind, message: string, action?: ToastItem["action"]) {
   const id = nextId++;
   items = [...items.slice(-2), { id, kind, message, action }];
   emit();
-  setTimeout(() => dismiss(id), kind === "error" ? 6000 : 3000);
+  scheduleDismiss({ id, kind });
 }
 
 export const toast = {
@@ -58,8 +74,34 @@ export function Toaster() {
     () => empty,
   );
 
+  const regionRef = useRef<HTMLDivElement>(null);
+  // Élément focalisé avant d'entrer dans les notifications.
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+
+  // Le bouton cliqué disparaît avec son message : on envoie le focus vers le
+  // message suivant, sinon là où se trouvait l'utilisateur.
+  function dismissFocused(id: number) {
+    const next = [
+      ...(regionRef.current?.querySelectorAll<HTMLElement>("[data-toast]") ??
+        []),
+    ].find((el) => el.dataset.toast !== String(id));
+    const target =
+      next?.querySelector<HTMLElement>("[data-toast-close]") ??
+      returnFocusRef.current;
+    dismiss(id);
+    if (target?.isConnected) target.focus();
+  }
+
   return (
     <div
+      ref={regionRef}
+      role="region"
+      aria-label="Notifications"
+      onFocus={(e) => {
+        const from = e.relatedTarget as HTMLElement | null;
+        if (from && !e.currentTarget.contains(from))
+          returnFocusRef.current = from;
+      }}
       className="pointer-events-none fixed inset-x-0 top-16 z-50 flex flex-col items-center gap-2 px-4"
       // Les erreurs passent par role="alert" sur l'item ; ici le conteneur
       // annonce les succès sans interrompre le lecteur d'écran.
@@ -68,6 +110,21 @@ export function Toaster() {
       {list.map((t) => (
         <div
           key={t.id}
+          data-toast={t.id}
+          // Pas de disparition tant qu'on lit ou utilise le message.
+          onMouseEnter={() => hold(t.id)}
+          onMouseLeave={(e) => {
+            if (!e.currentTarget.contains(document.activeElement))
+              scheduleDismiss(t);
+          }}
+          onFocus={() => hold(t.id)}
+          onBlur={(e) => {
+            if (
+              !e.currentTarget.contains(e.relatedTarget) &&
+              items.some((i) => i.id === t.id)
+            )
+              scheduleDismiss(t);
+          }}
           role={t.kind === "error" ? "alert" : "status"}
           className={cn(
             "bg-surface-alt border-border text-text-primary pointer-events-auto flex w-full max-w-sm items-center gap-3 border px-4 py-3 text-sm shadow-lg",
@@ -91,7 +148,7 @@ export function Toaster() {
               type="button"
               onClick={() => {
                 t.action!.onClick();
-                dismiss(t.id);
+                dismissFocused(t.id);
               }}
               className="text-accent-light hover:text-accent focus-visible:ring-accent min-h-11 px-2 font-medium focus-visible:ring-2 focus-visible:outline-none"
             >
@@ -100,7 +157,8 @@ export function Toaster() {
           )}
           <button
             type="button"
-            onClick={() => dismiss(t.id)}
+            data-toast-close
+            onClick={() => dismissFocused(t.id)}
             aria-label="Fermer"
             className="text-text-muted hover:text-text-primary focus-visible:ring-accent -me-2 flex size-11 items-center justify-center focus-visible:ring-2 focus-visible:outline-none"
           >

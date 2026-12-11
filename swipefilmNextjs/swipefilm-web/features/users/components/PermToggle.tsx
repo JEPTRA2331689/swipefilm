@@ -39,7 +39,7 @@ export function PermToggle({
         disabled={disabled}
         onClick={onChange}
         className={cn(
-          "focus-visible:ring-accent relative h-6 w-10 flex-shrink-0 cursor-pointer transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+          "focus-visible:ring-accent relative h-6 w-10 flex-shrink-0 cursor-pointer transition-colors after:absolute after:-inset-x-0.5 after:-inset-y-2.5 after:content-[''] focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
           checked ? "bg-accent" : "bg-surface-alt border-border border",
         )}
       >

@@ -21,12 +21,7 @@ import type { UserServer } from "@/types";
 // part (fondu dans l'étape 1, comme LoginWithPlex chez eux). "syncing" n'est
 // pas une étape de config — écran de chargement plein cadre après Seerr,
 // pas affiché dans la nav (voir STEPS plus bas, qui l'exclut).
-type Step =
-  | "admin"
-  | "public-url"
-  | "media-server"
-  | "seerr"
-  | "syncing";
+type Step = "admin" | "public-url" | "media-server" | "seerr" | "syncing";
 
 const STEPS: { key: Step; label: string }[] = [
   { key: "admin", label: "Compte admin" },
@@ -160,6 +155,7 @@ export default function OnboardingPage() {
                 fields={[
                   {
                     name: "displayName",
+                    autoComplete: "name",
                     label: "Nom affiché",
                     type: "text",
                     placeholder: "Jean Dupont",
@@ -172,12 +168,14 @@ export default function OnboardingPage() {
                   },
                   {
                     name: "password",
+                    autoComplete: "new-password",
                     label: "Mot de passe",
                     type: "password",
                     placeholder: "Minimum 8 caractères",
                   },
                   {
                     name: "confirmPassword",
+                    autoComplete: "new-password",
                     label: "Confirmer le mot de passe",
                     type: "password",
                     placeholder: "••••••••",

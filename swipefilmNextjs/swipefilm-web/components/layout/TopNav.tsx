@@ -35,7 +35,7 @@ export function TopNav() {
       )}
     >
       <div className="flex items-center justify-between gap-6 px-4 py-4 md:px-12">
-        <Link href="/home" className="flex items-baseline gap-2">
+        <Link href="/home" className="touch-target flex items-center gap-2">
           <span className="font-display text-text-primary text-xl font-bold tracking-tight">
             Swipe<span className="text-accent">Film</span>
           </span>
@@ -64,14 +64,15 @@ export function TopNav() {
         <div className="flex items-center gap-2">
           <Link
             href="/settings"
-            className="bg-surface-alt border-border text-text-secondary hover:text-text-primary flex h-9 w-9 items-center justify-center border text-sm font-medium transition-colors"
+            className="bg-surface-alt border-border text-text-secondary hover:text-text-primary touch-target-icon flex h-9 w-9 items-center justify-center border text-sm font-medium transition-colors"
             title="Paramètres"
           >
             <Settings className="size-4" aria-hidden="true" />
           </Link>
           <Link
             href="/profile"
-            className="bg-surface-alt border-border text-text-secondary hover:text-text-primary flex h-9 w-9 items-center justify-center border text-sm font-medium transition-colors"
+            aria-label="Profil"
+            className="bg-surface-alt border-border text-text-secondary hover:text-text-primary touch-target-icon flex h-9 w-9 items-center justify-center border text-sm font-medium transition-colors"
           >
             <User className="size-4" aria-hidden="true" />
           </Link>

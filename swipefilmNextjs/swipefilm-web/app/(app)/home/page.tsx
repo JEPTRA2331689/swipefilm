@@ -7,7 +7,10 @@ export default function HomePage() {
   return (
     <div className="min-h-screen">
       <TopNav />
-      <HomeFeed />
+      <main>
+        <h1 className="sr-only">Accueil</h1>
+        <HomeFeed />
+      </main>
     </div>
   );
 }

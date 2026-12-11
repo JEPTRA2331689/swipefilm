@@ -2,8 +2,8 @@
 
 :root {
   --mobile-nav-h: calc(4rem + env(safe-area-inset-bottom));
-  --font-display: "Bebas Neue", sans-serif;
-  --font-body: "Plus Jakarta Sans", sans-serif;
+  --font-display: var(--font-bebas-neue), sans-serif;
+  --font-body: var(--font-plus-jakarta), sans-serif;
 
   /* =========================
      COLORS - DARK THEME
@@ -224,6 +224,41 @@
 
 @utility size-fluid-avatar {
   width: clamp(0.7rem, 5vw + 0.5rem, 4.5rem);
+}
+
+/* Cible tactile de 44px sur mobile et écran tactile ; sans effet à la souris. */
+@utility touch-target {
+  @media (width < 48rem), (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+}
+
+/* Idem pour un bouton icône seule. Séparé : une largeur minimale sur un bouton
+   à texte l'autoriserait à rétrécir sous son libellé dans une rangée flex. */
+@utility touch-target-icon {
+  @media (width < 48rem), (pointer: coarse) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+/* Rangée d'affiches hors écran : rendu sauté. La hauteur estimée (hors marges internes) suit
+   w-poster-row ; `auto` la remplace par la vraie une fois la rangée vue. */
+@utility row-offscreen {
+  content-visibility: auto;
+  contain-intrinsic-height: auto 278px;
+  @variant sm {
+    contain-intrinsic-height: auto 338px;
+  }
+  @variant md {
+    contain-intrinsic-height: auto 326px;
+  }
+  @variant lg {
+    contain-intrinsic-height: auto 386px;
+  }
+  @variant 2xl {
+    contain-intrinsic-height: auto 457px;
+  }
 }
 
 /* Largeurs d'affiche partagées par les cartes ET leurs squelettes : les deux
@@ -455,6 +490,15 @@ body {
 }
 .light .btn-plex {
   color: #8a5a00;
+}
+
+/* La page ne défile pas derrière une fenêtre modale ouverte. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 @media (prefers-reduced-motion: reduce) {

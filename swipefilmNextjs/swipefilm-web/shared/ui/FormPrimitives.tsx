@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { PasswordInput } from "@/shared/ui/PasswordInput";
 
 // ✅ Primitives génériques utilisées par toutes les sections de Paramètres
 // (Seerr, Adresse publique, Utilisateurs, Jobs, Logs...) — extraites de
@@ -48,27 +49,39 @@ export function CardFooter({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function FieldLabel({ children }: { children: React.ReactNode }) {
+export function FieldLabel({
+  children,
+  htmlFor,
+}: {
+  children: React.ReactNode;
+  htmlFor?: string;
+}) {
   return (
-    <label className="text-text-secondary mb-1.5 block text-sm font-medium">
+    <label
+      htmlFor={htmlFor}
+      className="text-text-secondary mb-1.5 block text-sm font-medium"
+    >
       {children}
     </label>
   );
 }
 
+const fieldInputClass =
+  "border-border bg-bg-primary text-text-primary w-full border px-3 py-2.5 text-sm placeholder:text-text-secondary/40 focus:ring-accent/40 focus:border-accent/60 transition-all focus:ring-2 focus:outline-none";
+
 export function FieldInput({
   className,
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...props} className={cn(fieldInputClass, className)} />;
+}
+
+export function FieldPassword({
+  className,
+  ...props
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">) {
   return (
-    <input
-      {...props}
-      className={cn(
-        "border-border bg-bg-primary text-text-primary w-full border px-3 py-2.5 text-sm",
-        "placeholder:text-text-secondary/40 focus:ring-accent/40 focus:border-accent/60 transition-all focus:ring-2 focus:outline-none",
-        className,
-      )}
-    />
+    <PasswordInput {...props} className={cn(fieldInputClass, className)} />
   );
 }
 

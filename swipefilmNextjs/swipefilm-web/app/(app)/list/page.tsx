@@ -277,7 +277,7 @@ export default function ListPage() {
                 key={o.value}
                 variant={sort === o.value ? "accent-soft" : "secondary"}
                 size="sm"
-                className="min-h-9 px-3 py-1.5 text-xs whitespace-nowrap"
+                className="h-9 px-3 py-1.5 text-xs whitespace-nowrap"
                 onClick={() => setSort(o.value)}
               >
                 {o.label}
@@ -395,7 +395,7 @@ export default function ListPage() {
 
         {/* ── Pagination ── */}
         {totalPages > 1 && (
-          <div className="mt-8 flex items-center justify-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
             <IconButton
               variant="neutral"
               className="hover:border-accent/40 h-9 w-9"

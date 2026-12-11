@@ -432,6 +432,7 @@ export default function SeriesDetailClient() {
           seasons={seasons}
           seasonsLoading={seasonsLoading}
           submitting={requesting}
+          error={requestError}
           onSubmit={handleRequest}
           onClose={() => setShowRequestModal(false)}
         />

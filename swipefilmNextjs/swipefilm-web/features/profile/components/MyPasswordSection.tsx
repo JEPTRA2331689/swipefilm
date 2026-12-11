@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { CircleCheck } from "lucide-react";
 import { changePassword } from "@/features/profile/api";
 import {
@@ -8,12 +8,13 @@ import {
   CardBody,
   CardFooter,
   FieldLabel,
-  FieldInput,
+  FieldPassword,
   BtnPrimary,
   Spinner,
 } from "@/shared/ui/FormPrimitives";
 
 export function MyPasswordSection() {
+  const id = useId();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -48,9 +49,12 @@ export function MyPasswordSection() {
       <form onSubmit={handleSave}>
         <CardBody className="space-y-5">
           <div>
-            <FieldLabel>Mot de passe actuel</FieldLabel>
-            <FieldInput
-              type="password"
+            <FieldLabel htmlFor={`${id}-current`}>
+              Mot de passe actuel
+            </FieldLabel>
+            <FieldPassword
+              id={`${id}-current`}
+              autoComplete="current-password"
               value={current}
               onChange={(e) => setCurrent(e.target.value)}
               required
@@ -58,29 +62,42 @@ export function MyPasswordSection() {
           </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
-              <FieldLabel>Nouveau mot de passe</FieldLabel>
-              <FieldInput
-                type="password"
+              <FieldLabel htmlFor={`${id}-next`}>
+                Nouveau mot de passe
+              </FieldLabel>
+              <FieldPassword
+                id={`${id}-next`}
+                autoComplete="new-password"
                 value={next}
                 onChange={(e) => setNext(e.target.value)}
                 required
               />
             </div>
             <div>
-              <FieldLabel>Confirmer le mot de passe</FieldLabel>
-              <FieldInput
-                type="password"
+              <FieldLabel htmlFor={`${id}-confirm`}>
+                Confirmer le mot de passe
+              </FieldLabel>
+              <FieldPassword
+                id={`${id}-confirm`}
+                autoComplete="new-password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 required
               />
             </div>
           </div>
-          {error && <p className="text-error text-sm">{error}</p>}
+          {error && (
+            <p role="alert" className="text-error text-sm">
+              {error}
+            </p>
+          )}
         </CardBody>
         <CardFooter>
           {saved && (
-            <span className="text-success mr-auto flex items-center gap-1.5 text-sm">
+            <span
+              role="status"
+              className="text-success mr-auto flex items-center gap-1.5 text-sm"
+            >
               <CircleCheck className="size-4" /> Modifié
             </span>
           )}

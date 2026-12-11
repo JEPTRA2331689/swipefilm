@@ -28,7 +28,7 @@ export function SectionRow({
     (providerId ? `&provider=${providerId}` : "");
 
   return (
-    <section className="border-border border-t pt-5 pb-2 sm:pt-7">
+    <section className="border-border row-offscreen border-t pt-5 pb-2 sm:pt-7">
       <div className="mb-3 flex items-baseline justify-between gap-2 px-3 sm:gap-3 sm:px-6 md:px-12">
         <div className="flex items-center gap-3">
           {/* Accent bar */}

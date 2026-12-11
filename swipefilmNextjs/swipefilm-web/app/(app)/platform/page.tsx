@@ -72,9 +72,11 @@ export default function PlatformPage() {
   return (
     <div className="min-h-screen">
       <TopNav />
-      <Suspense fallback={null}>
-        <PlatformContent />
-      </Suspense>
+      <main>
+        <Suspense fallback={null}>
+          <PlatformContent />
+        </Suspense>
+      </main>
     </div>
   );
 }
